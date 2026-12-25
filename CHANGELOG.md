@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Realtime updates now reach every member (Broadcast instead of `postgres_changes`)
 - App updates no longer reload the page while a memory is being written, sent or exported
+- Apps installed before this release pick up the new version by themselves instead of waiting for every tab to close
 - Memories no longer repeat when new ones arrive while scrolling; hearts load in one request per page
 - Hearts use a random id instead of a browser fingerprint, which similar phones could share
 - Cancelling the theme or effect picker restores the previous choice

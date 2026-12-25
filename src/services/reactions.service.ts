@@ -1,72 +1,56 @@
 import { supabase } from '@/lib/supabase';
+import { createBatcher } from '@/utils/create-batcher';
+import { getUserId } from '@/utils/identity';
 
-export interface PostReaction {
-  id: string;
-  post_id: string;
-  team_id: string;
-  user_id: string;
-  created_at: string;
-}
-
-export interface ReactionStats {
-  count: number;
+export interface Engagement {
+  heartCount: number;
   hasHearted: boolean;
+  commentCount: number;
 }
+
+interface EngagementRow {
+  post_id: string;
+  heart_count: number;
+  has_hearted: boolean;
+  comment_count: number;
+}
+
+const loadEngagement = createBatcher<Engagement>(async (postIds) => {
+  const { data, error } = await supabase.rpc('get_posts_engagement', {
+    p_post_ids: postIds,
+    p_user_id: getUserId(),
+  });
+  if (error) throw error;
+
+  return new Map(
+    (data as EngagementRow[]).map((row) => [
+      row.post_id,
+      {
+        heartCount: row.heart_count,
+        hasHearted: row.has_hearted,
+        commentCount: row.comment_count,
+      },
+    ]),
+  );
+});
 
 export const reactionsService = {
-  async getReactionStats(
-    postId: string,
-    userId: string,
-  ): Promise<ReactionStats> {
-    const [countResponse, userResponse] = await Promise.all([
-      supabase
-        .from('post_reactions')
-        .select('*', { count: 'exact', head: true })
-        .eq('post_id', postId),
-      supabase
-        .from('post_reactions')
-        .select('id')
-        .eq('post_id', postId)
-        .eq('user_id', userId)
-        .maybeSingle(),
-    ]);
+  /** Calls made together (e.g. one per visible card) share a single request. */
+  getEngagement: loadEngagement,
 
-    if (countResponse.error) throw countResponse.error;
-    if (userResponse.error) throw userResponse.error;
-
-    return {
-      count: countResponse.count || 0,
-      hasHearted: !!userResponse.data,
-    };
-  },
-
-  async addReaction(
-    postId: string,
-    teamId: string,
-    userId: string,
-  ): Promise<PostReaction> {
-    const { data, error } = await supabase
+  async addReaction(postId: string, teamId: string): Promise<void> {
+    const { error } = await supabase
       .from('post_reactions')
-      .insert([
-        {
-          post_id: postId,
-          team_id: teamId,
-          user_id: userId,
-        },
-      ])
-      .select()
-      .single();
-
-    if (error) throw error;
-    return data;
+      .insert([{ post_id: postId, team_id: teamId, user_id: getUserId() }]);
+    // Already hearted, e.g. from another tab.
+    if (error && error.code !== '23505') throw error;
   },
 
-  async removeReaction(postId: string, userId: string): Promise<void> {
+  async removeReaction(postId: string): Promise<void> {
     const { error } = await supabase
       .from('post_reactions')
       .delete()
-      .match({ post_id: postId, user_id: userId });
-
+      .match({ post_id: postId, user_id: getUserId() });
     if (error) throw error;
   },
 };

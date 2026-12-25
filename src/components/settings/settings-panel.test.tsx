@@ -4,9 +4,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { ReactNode } from 'react';
 
 import { DEFAULT_SELECTION } from '@/components/effects/effect-utils';
+import { EFFECTS, type EffectId } from '@/components/effects/effects';
 import { ThemeProvider } from '@/components/theme/theme-provider';
+import { THEMES, type ThemeId } from '@/components/theme/themes';
 import i18n from '@/i18n';
 import { useEffectStore } from '@/store/effect.store';
+import { pickOnWheel } from '@/test/pick-on-wheel';
 import { STORAGE_KEY } from '@/utils/constants';
 
 import { SettingsPanel } from './settings-panel';
@@ -14,6 +17,10 @@ import { SettingsPanel } from './settings-panel';
 const wrapper = ({ children }: { children: ReactNode }) => (
   <ThemeProvider>{children}</ThemeProvider>
 );
+
+const themeSteps = (id: ThemeId) => THEMES.findIndex((t) => t.id === id);
+// "Auto" and "Off" come before the effects on the wheel.
+const effectSteps = (id: EffectId) => EFFECTS.findIndex((e) => e.id === id) + 2;
 
 beforeEach(async () => {
   localStorage.clear();
@@ -35,57 +42,38 @@ describe('SettingsPanel', () => {
     expect(document.documentElement.getAttribute('data-lang')).toBe('vi');
   });
 
-  it('selects a theme and persists it', () => {
+  it.each(['ocean', 'night'] as const)(
+    'selects the %s theme and persists it',
+    (id) => {
+      render(<SettingsPanel />, { wrapper });
+      pickOnWheel(/Summer/, themeSteps(id));
+      expect(document.documentElement.getAttribute('data-theme')).toBe(id);
+      expect(localStorage.getItem(STORAGE_KEY.THEME)).toBe(JSON.stringify(id));
+    },
+  );
+
+  it.each(['snow', 'spring-leaves'] as const)(
+    'selects the %s effect and persists it',
+    (id) => {
+      render(<SettingsPanel />, { wrapper });
+      pickOnWheel(/Auto/, effectSteps(id));
+      expect(useEffectStore.getState().selection).toBe(id);
+      expect(localStorage.getItem(STORAGE_KEY.EFFECT)).toContain(id);
+    },
+  );
+
+  it('discards the previewed theme when cancelled', () => {
     render(<SettingsPanel />, { wrapper });
-    fireEvent.click(screen.getByRole('combobox', { name: /theme/i }));
-    fireEvent.click(screen.getByRole('option', { name: /Ocean/i }));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('ocean');
-    expect(localStorage.getItem(STORAGE_KEY.THEME)).toBe(
-      JSON.stringify('ocean'),
-    );
+    fireEvent.click(screen.getByRole('button', { name: /Summer/ }));
+    fireEvent.keyDown(screen.getByRole('listbox'), { key: 'ArrowRight' });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('summer');
   });
 
-  it('selects an effect and persists it', () => {
+  it('switches effects from Auto (the default) to Off', () => {
     render(<SettingsPanel />, { wrapper });
-    fireEvent.click(screen.getByRole('combobox', { name: /effects/i }));
-    fireEvent.click(screen.getByRole('option', { name: /Snow/i }));
-    expect(useEffectStore.getState().selection).toBe('snow');
-    expect(localStorage.getItem(STORAGE_KEY.EFFECT)).toContain('snow');
-  });
-
-  it('selects the Spring leaves effect', () => {
-    render(<SettingsPanel />, { wrapper });
-    fireEvent.click(screen.getByRole('combobox', { name: /effects/i }));
-    fireEvent.click(screen.getByRole('option', { name: /Spring leaves/i }));
-    expect(useEffectStore.getState().selection).toBe('spring-leaves');
-    expect(localStorage.getItem(STORAGE_KEY.EFFECT)).toContain('spring-leaves');
-  });
-
-  it('selects the Night theme', () => {
-    render(<SettingsPanel />, { wrapper });
-    fireEvent.click(screen.getByRole('combobox', { name: /theme/i }));
-    fireEvent.click(screen.getByRole('option', { name: /Night/i }));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('night');
-    expect(localStorage.getItem(STORAGE_KEY.THEME)).toBe(
-      JSON.stringify('night'),
-    );
-  });
-
-  it('marks Auto as the active effect by default', () => {
-    render(<SettingsPanel />, { wrapper });
-    // Check the text content of the combobox (trigger)
-    expect(
-      screen.getByRole('combobox', { name: /effects/i }),
-    ).toHaveTextContent(/Auto/i);
-  });
-
-  it('switches effect selection to Off', () => {
-    render(<SettingsPanel />, { wrapper });
-    fireEvent.click(screen.getByRole('combobox', { name: /effects/i }));
-    fireEvent.click(screen.getByRole('option', { name: /Off/i }));
+    pickOnWheel(/Auto/, 1);
     expect(useEffectStore.getState().selection).toBe('off');
-    expect(
-      screen.getByRole('combobox', { name: /effects/i }),
-    ).toHaveTextContent(/Off/i);
+    expect(screen.getByRole('button', { name: /Off/ })).toBeInTheDocument();
   });
 });

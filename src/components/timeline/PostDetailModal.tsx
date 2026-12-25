@@ -1,6 +1,8 @@
 import dayjs from 'dayjs';
 import { Download, X } from 'lucide-react';
 
+import { useTranslation } from 'react-i18next';
+
 import { HeartButton } from '@/components/timeline/HeartButton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,9 +12,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useEngagement } from '@/hooks/use-engagement';
+import { useToast } from '@/hooks/use-toast';
 import { useDoubleTap } from '@/hooks/useDoubleTap';
-import { usePostReactions } from '@/hooks/usePostReactions';
+import { fetchBlob } from '@/services/export.service';
 import type { Post } from '@/services/posts.service';
+import { slugify } from '@/utils/slugify';
+import { getDateFormat } from '@/utils/time';
 
 interface PostDetailModalProps {
   post: Post;
@@ -27,30 +33,36 @@ export function PostDetailModal({
   isOpen,
   onOpenChange,
 }: PostDetailModalProps) {
-  const formattedDate = dayjs(post.created_at).format('MMMM D, YYYY · HH:mm');
-  const { hasHearted, heartCount, toggleHeart } = usePostReactions(
+  const { t, i18n } = useTranslation('timeline');
+  const { toast } = useToast();
+  const formattedDate = dayjs(post.taken_at).format(
+    `${getDateFormat(i18n.language)} · HH:mm`,
+  );
+  const { hasHearted, heartCount, toggleHeart } = useEngagement(
     post.id,
     post.team_id,
   );
 
   const onDoubleTap = useDoubleTap({
-    onDoubleTap: () => toggleHeart(),
+    onDoubleTap: () => {
+      if (!hasHearted) toggleHeart();
+    },
   });
 
   const handleDownload = async () => {
     try {
-      const response = await fetch(imageUrl);
-      const blob = await response.blob();
+      const blob = await fetchBlob(imageUrl);
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `memory-trip-${post.author_name}-${post.id.substring(0, 8)}.jpg`;
+      link.download = `memory-trip-${slugify(post.author_name) || 'memory'}-${post.id.substring(0, 8)}.webp`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Download failed:', error);
+      toast({ title: t('detail.downloadFailed'), variant: 'destructive' });
     }
   };
 
@@ -58,7 +70,7 @@ export function PostDetailModal({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl border-none bg-transparent p-0 shadow-none sm:rounded-none">
         <DialogHeader className="sr-only">
-          <DialogTitle>Post Detail</DialogTitle>
+          <DialogTitle>{t('detail.title')}</DialogTitle>
         </DialogHeader>
 
         <div className="relative flex h-[90vh] w-full flex-col items-center justify-center overflow-hidden">
@@ -69,7 +81,8 @@ export function PostDetailModal({
               size="icon"
               onClick={handleDownload}
               className="border-none bg-black/20 text-white backdrop-blur-md hover:bg-black/40"
-              title="Download"
+              title={t('detail.download')}
+              aria-label={t('detail.download')}
             >
               <Download className="h-5 w-5" />
             </Button>
@@ -78,7 +91,8 @@ export function PostDetailModal({
               size="icon"
               onClick={() => onOpenChange(false)}
               className="border-none bg-black/20 text-white backdrop-blur-md hover:bg-black/40"
-              title="Close"
+              title={t('common:close')}
+              aria-label={t('common:close')}
             >
               <X className="h-5 w-5" />
             </Button>
@@ -112,8 +126,9 @@ export function PostDetailModal({
                 onClick={onDoubleTap}
               >
                 <img
+                  crossOrigin="anonymous"
                   src={imageUrl}
-                  alt={post.caption || 'Post image'}
+                  alt={post.caption || t('detail.imageAlt')}
                   className="max-h-[70vh] w-auto rounded-lg shadow-2xl"
                   draggable={false}
                 />

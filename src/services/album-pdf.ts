@@ -148,7 +148,7 @@ function wrapLines(
 }
 
 function meta(post: Post): string {
-  return `@${post.author_name} · ${dayjs(post.created_at).format(getDateFormat(i18n.language))}`;
+  return `@${post.author_name} · ${dayjs(post.taken_at).format(getDateFormat(i18n.language))}`;
 }
 
 // True when an image caption won't fit the normal 2-line cell, so it would be

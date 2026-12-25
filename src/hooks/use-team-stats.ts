@@ -1,20 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
-import {
-  type TeamStats,
-  publicTeamService,
-} from '@/services/public-team.service';
+import { offlineQuery } from '@/lib/query-client';
+import { publicTeamService } from '@/services/public-team.service';
+import { queryKeys } from '@/utils/query-keys';
 
 export function useTeamStats(teamId: string | null) {
-  const [stats, setStats] = useState<TeamStats | null>(null);
-
-  useEffect(() => {
-    if (!teamId) return;
-    publicTeamService
-      .getTeamStats(teamId)
-      .then(setStats)
-      .catch((err) => console.error('Failed to fetch team stats:', err));
-  }, [teamId]);
-
-  return stats;
+  const { data } = useQuery({
+    ...offlineQuery,
+    queryKey: queryKeys.teamStats(teamId ?? ''),
+    queryFn: () => publicTeamService.getTeamStats(teamId!),
+    enabled: !!teamId,
+    refetchOnWindowFocus: true,
+  });
+  return data ?? null;
 }

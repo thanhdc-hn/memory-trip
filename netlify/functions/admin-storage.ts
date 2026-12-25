@@ -5,7 +5,7 @@ import {
   successResponse,
   supabase,
   validateAdmin,
-} from './utils';
+} from '../lib/server';
 
 export const handler: Handler = async (event) => {
   if (event.httpMethod !== 'GET') {

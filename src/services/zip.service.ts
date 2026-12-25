@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import JSZip from 'jszip';
 
-import { exportService } from '@/services/export.service';
+import { exportService, fetchBlob } from '@/services/export.service';
 import type { Post } from '@/services/posts.service';
 import type { PublicTeam } from '@/services/public-team.service';
 import { storageService } from '@/services/storage.service';
@@ -38,11 +38,6 @@ export async function fetchAllPosts(teamId: string): Promise<Post[]> {
   return all;
 }
 
-// Turns an author name into a filename-safe token.
-function sanitize(name: string): string {
-  return name.replace(/[^a-z0-9]/gi, '_');
-}
-
 /**
  * Sequentially downloads the full-resolution original (`.webp`) for every image
  * post and packs them into a single ZIP. One blob is held in memory at a time
@@ -67,12 +62,11 @@ export async function generateImagesZip(
     if (signal?.aborted) break;
     const post = targets[i];
     try {
-      const url = await storageService.getPublicUrl(post.image_path!);
-      const res = await fetch(url, { signal });
-      const blob = await res.blob();
+      const url = await storageService.getNonTransformedUrl(post.image_path!);
+      const blob = await fetchBlob(url, signal);
       const prefix = String(i + 1).padStart(3, '0');
-      const date = dayjs(post.created_at).format('YYYY-MM-DD');
-      const filename = `${prefix}_${date}_${sanitize(post.author_name)}.webp`;
+      const date = dayjs(post.taken_at).format('YYYY-MM-DD');
+      const filename = `${prefix}_${date}_${slugify(post.author_name, '_') || 'memory'}.webp`;
       zip.file(filename, blob);
     } catch (err) {
       if (signal?.aborted) break;

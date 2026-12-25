@@ -2,10 +2,11 @@ import type { Handler } from '@netlify/functions';
 
 import {
   errorResponse,
+  removeTeamImages,
   successResponse,
   supabase,
   validateAdmin,
-} from './utils';
+} from '../lib/server';
 
 export const handler: Handler = async (event) => {
   if (event.httpMethod !== 'POST') {
@@ -25,39 +26,19 @@ export const handler: Handler = async (event) => {
       };
     }
 
-    // 1. Get all posts to find image paths
-    const { data: posts, error: fetchError } = await supabase
+    // Remove images first. Continue on failure to clear the database records.
+    await removeTeamImages(id).catch((err) =>
+      console.error('Error deleting team images from storage:', err),
+    );
+
+    const { count, error } = await supabase
       .from('posts')
-      .select('image_path')
+      .delete({ count: 'exact' })
       .eq('team_id', id);
 
-    if (fetchError) throw fetchError;
+    if (error) throw error;
 
-    // 2. Delete images from storage if any
-    const imagePaths = posts
-      ?.map((p) => p.image_path)
-      .filter((path): path is string => !!path);
-
-    if (imagePaths && imagePaths.length > 0) {
-      const { error: storageError } = await supabase.storage
-        .from('memory-images')
-        .remove(imagePaths);
-
-      if (storageError) {
-        console.error('Error deleting images from storage:', storageError);
-        // We continue anyway to clear the database records
-      }
-    }
-
-    // 3. Delete posts from database
-    const { error: deleteError } = await supabase
-      .from('posts')
-      .delete()
-      .eq('team_id', id);
-
-    if (deleteError) throw deleteError;
-
-    return successResponse({ cleared: id, postsDeleted: posts?.length || 0 });
+    return successResponse({ cleared: id, postsDeleted: count ?? 0 });
   } catch (error) {
     return errorResponse(error);
   }

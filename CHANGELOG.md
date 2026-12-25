@@ -7,7 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Team ids are only given out by the `join_team` RPC; `public_team_preview` is no longer readable by clients
+- Password attempts are limited for teams and for the admin login
+- Hearts, comments and photos are limited to the caller's team; closed trips and post limits are enforced by the database
+- Admin sessions are signed on the server; `VITE_SUPABASE_ADMIN_SECRET` is gone. **Rotate `ADMIN_SECRET` and `ADMIN_PASSWORD`**
+
 ### Added
+
+- Edit and delete your own memories; short comments on memories
+- Share up to 10 photos at once, each with its own caption
+- Photo date (from EXIF) and location, with a "By photo date" timeline order. Albums and ZIP files are ordered by photo date
+- Offline: seen memories stay readable, and new ones wait in a queue until there is a connection
+- CI workflow, database access tests (`supabase/tests`) and `pnpm typecheck`
 
 - **Themed polaroid frames**: every memory photo and polaroid-style card now follows the active mood
   - Each theme tints the frame paper, ink, hairline edge, shadow and washi tape, with optional margin textures (stars, blossom dots, aged vignette) and corner radius
@@ -23,6 +36,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Realtime updates now reach every member (Broadcast instead of `postgres_changes`)
+- App updates no longer reload the page while a memory is being written, sent or exported
+- Memories no longer repeat when new ones arrive while scrolling; hearts load in one request per page
+- Hearts use a random id instead of a browser fingerprint, which similar phones could share
+- Cancelling the theme or effect picker restores the previous choice
+- The settings hint no longer blocks taps on the button behind it; a wrong team password now shows a message
+- A failed photo download no longer ends up as a broken file in the ZIP
 - `bg-paper`, `text-paper-text` and `text-paper-text-muted` were never registered with Tailwind, so polaroid frames rendered without a paper background; they are now defined in `@theme inline`
 - Moved the `--paper*` defaults before the theme blocks so they no longer override per-theme values
 

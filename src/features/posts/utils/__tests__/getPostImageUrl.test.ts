@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { getPostImageUrl, getPostImageUrlDirect } from '../getPostImageUrl';
+import { getPostImageUrl } from '../getPostImageUrl';
 
 // Mock the storage service
 vi.mock('@/services/storage.service', () => ({
@@ -35,19 +35,8 @@ describe('getPostImageUrl', () => {
     image_path: '',
   };
 
-  const mockPostWithBlob = {
-    ...mockPost,
-    image_path: 'blob:http://localhost:3000/abc123',
-  };
-
   it('returns null when post has no image path', async () => {
     expect(await getPostImageUrl(mockPostWithoutImage)).toBeNull();
-  });
-
-  it('returns blob URL unchanged for optimistic posts', async () => {
-    expect(await getPostImageUrl(mockPostWithBlob)).toBe(
-      mockPostWithBlob.image_path,
-    );
   });
 
   it('returns transformed URL by default', async () => {
@@ -68,38 +57,19 @@ describe('getPostImageUrl', () => {
     expect(url).toBe('https://example.com/public/error-path');
   });
 
+  it('throws when the original is unavailable too', async () => {
+    await expect(
+      getPostImageUrl(
+        { image_path: 'critical-error-path' },
+        { useTransformation: false },
+      ),
+    ).rejects.toThrow('Critical failure');
+  });
+
   it('accepts custom width and quality options', async () => {
     const url = await getPostImageUrl(mockPost, { width: 800, quality: 70 });
     expect(url).toBe(
       'https://example.com/transform/800/70/teams/team-1/123.webp',
     );
-  });
-});
-
-describe('getPostImageUrlDirect', () => {
-  const mockPost = {
-    id: '123',
-    team_id: 'team-1',
-    author_name: 'test-user',
-    caption: 'Test caption',
-    image_path: 'teams/team-1/123.webp',
-    created_at: '2024-01-01T00:00:00Z',
-  };
-
-  it('returns null when post has no image path', async () => {
-    expect(
-      await getPostImageUrlDirect({ ...mockPost, image_path: '' }),
-    ).toBeNull();
-  });
-
-  it('returns blob URL unchanged', async () => {
-    expect(
-      await getPostImageUrlDirect({ ...mockPost, image_path: 'blob:test' }),
-    ).toBe('blob:test');
-  });
-
-  it('always returns non-transformed URL', async () => {
-    const url = await getPostImageUrlDirect(mockPost);
-    expect(url).toBe('https://example.com/public/teams/team-1/123.webp');
   });
 });

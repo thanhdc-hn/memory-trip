@@ -13,11 +13,13 @@ import { NicknameInput } from '@/components/join/NicknameInput';
 import { PasswordInput } from '@/components/join/PasswordInput';
 import { generateRandomNickname } from '@/features/join/utils/randomNickname';
 import { usePublicTeam } from '@/hooks/use-public-team';
+import { useHoldAppUpdate } from '@/lib/app-update';
 
 export default function JoinPage() {
   const { inviteCode } = useParams<{ inviteCode: string }>();
   const { t, i18n } = useTranslation('join');
-  const { team, loading, joinTeam, verifyPassword } = usePublicTeam(inviteCode);
+  const { team, loading, failed, joinTeam } = usePublicTeam(inviteCode);
+  useHoldAppUpdate(true);
 
   const welcomeMessages = t('welcomeMessages', {
     returnObjects: true,
@@ -28,6 +30,7 @@ export default function JoinPage() {
   );
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState(false);
+  const [joinError, setJoinError] = useState<string | null>(null);
   const [isJoining, setIsJoining] = useState(false);
   const [welcomeIndex] = useState(() =>
     Math.floor(Math.random() * welcomeMessages.length),
@@ -42,22 +45,26 @@ export default function JoinPage() {
     if (!nickname.trim()) return;
 
     setIsJoining(true);
+    setJoinError(null);
 
-    // Validate password if required
-    if (team.has_password) {
-      const isValid = await verifyPassword(password);
-      if (!isValid) {
-        setPasswordError(true);
-        setIsJoining(false);
-        setTimeout(() => setPasswordError(false), 1000);
-        return;
-      }
+    const status = await joinTeam(nickname, password);
+    // The page is already navigating to the timeline.
+    if (status === 'ok') return;
+
+    setIsJoining(false);
+    if (status === 'wrong_password') {
+      setPasswordError(true);
+      setJoinError(t('errors.wrongPassword'));
+      setTimeout(() => setPasswordError(false), 1000);
+    } else if (status === 'throttled') {
+      setJoinError(t('errors.throttled'));
+    } else if (status === 'closed') {
+      setJoinError(t('archived.description'));
+    } else {
+      setJoinError(
+        t(status === 'error' ? 'errors.network' : 'errors.notFound'),
+      );
     }
-
-    // Tiny delay for success transition feel
-    await new Promise((resolve) => setTimeout(resolve, 600));
-
-    joinTeam(nickname);
   };
 
   if (loading) {
@@ -71,7 +78,13 @@ export default function JoinPage() {
   if (!team) {
     return (
       <JoinLayout>
-        <InvalidTeamState />
+        {failed ? (
+          <p className="text-text font-rounded text-center">
+            {t('errors.network')}
+          </p>
+        ) : (
+          <InvalidTeamState />
+        )}
       </JoinLayout>
     );
   }
@@ -118,6 +131,15 @@ export default function JoinPage() {
               />
             )}
           </div>
+
+          {joinError && (
+            <p
+              role="alert"
+              className="text-coral font-rounded text-center text-sm"
+            >
+              {joinError}
+            </p>
+          )}
 
           <JoinButton
             loading={isJoining}

@@ -2,11 +2,36 @@
 
 Welcome to the Memory Trip developer documentation. This guide is designed to help new developers understand the project's logic, workflow, and how to contribute to features like themes and effects.
 
-## Getting Started
+## Documents
 
-1.  **[Architecture Overview](./architecture.md):** Start here to understand the core technologies, project structure, and our "Cozy & Tactile" design philosophy.
-2.  **[Themes and Effects](./themes-and-effects.md):** A deep dive into how we handle visual moods and ambient weather layers. Learn how to add your own theme or a new particle effect.
-3.  **[Radial Wheel Picker](./radial-wheel-picker.md):** Documentation for our custom tactile selection component. Covers the math behind the circular drag and snapping logic.
+New here? Read the [Architecture Overview](./architecture/architecture.md) first, then the [App Flow](./architecture/app-flow.md).
+
+Files ending in `-plan.md` were written before the feature was built. They explain why it works the way it does, but the code may have changed since.
+
+### [`architecture/`](./architecture): how the app is built
+
+- [Architecture Overview](./architecture/architecture.md): core technologies, project structure and the "Cozy & Tactile" design philosophy.
+- [App Flow](./architecture/app-flow.md): screens, data access and security layers.
+
+### [`ui/`](./ui): look, language and home page
+
+- [Themes and Effects](./ui/themes-and-effects.md): how moods and weather layers work, and how to add one.
+- [Radial Wheel Picker](./ui/radial-wheel-picker.md): the math behind the circular drag and snapping.
+- Plans: [theme moods](./ui/theme-moods-plan.md), [ambient effects](./ui/ambient-effects-plan.md), [radial wheel picker](./ui/radial-wheel-picker-plan.md), [home page](./ui/home-page-upgrade-plan.md), [languages](./ui/i18n-plan.md).
+
+### [`timeline/`](./timeline): posts and trips
+
+- Plans: [timeline upgrade](./timeline/timeline-upgrade-plan.md), [closing trips and post limits](./timeline/trip-close-and-post-limit-plan.md).
+
+### [`export/`](./export): saving memories
+
+- Plans: [PDF album](./export/memory-album-export-plan.md), [photo ZIP](./export/download-photos-zip-plan.md).
+
+### [`operations/`](./operations): releases and upgrades
+
+- [Supabase upgrade checklist](./operations/supabase-upgrade-checklist.md) (Vietnamese).
+- [Upgrade progress](./operations/improvement-progress.md) (Vietnamese).
+- [Self-hosting and deployment](../DEPLOY.md).
 
 ## Common Tasks
 
@@ -14,13 +39,13 @@ Welcome to the Memory Trip developer documentation. This guide is designed to he
 
 1.  Register the theme in `src/components/theme/themes.ts`.
 2.  Add CSS variables in `src/style.css` under a `[data-theme='your-id']` block.
-3.  See [Themes and Effects](./themes-and-effects.md#adding-a-new-theme) for details.
+3.  See [Themes and Effects](./ui/themes-and-effects.md#adding-a-new-theme) for details.
 
 ### How to add a new Ambient Effect?
 
 1.  Register the effect in `src/components/effects/effects.ts`.
 2.  Add configuration in `src/components/effects/effect-configs.ts`.
-3.  See [Themes and Effects](./themes-and-effects.md#adding-a-new-effect) for details.
+3.  See [Themes and Effects](./ui/themes-and-effects.md#adding-a-new-effect) for details.
 
 ### How to edit UI components?
 

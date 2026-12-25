@@ -14,32 +14,54 @@ import { PostSkeleton } from '@/components/timeline/PostSkeleton';
 import { PullToRefresh } from '@/components/timeline/PullToRefresh';
 import { ScrollToTopButton } from '@/components/timeline/ScrollToTopButton';
 import { TimelineHeader } from '@/components/timeline/TimelineHeader';
+import { PendingPostCard } from '@/components/timeline/pending-post-card';
+import { TimelineSortToggle } from '@/components/timeline/timeline-sort-toggle';
+import { Button } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
+import { useOutbox } from '@/features/outbox/use-outbox';
 import { useCurrentTeam } from '@/hooks/use-current-team';
+import { useOnline } from '@/hooks/use-online';
 import { useTeamStats } from '@/hooks/use-team-stats';
-import { useTimelinePosts } from '@/hooks/use-timeline-posts';
-import type { Post } from '@/services/posts.service';
-import { POST_WAIT_TIME } from '@/utils/constants';
+import { useTimeline } from '@/hooks/use-timeline';
+import type { Post, TimelineSort } from '@/services/posts.service';
+import { POST_WAIT_TIME, STORAGE_KEY } from '@/utils/constants';
+import storage from '@/utils/storage';
 import { formatCooldown, getDateFormat } from '@/utils/time';
 
 export default function TimelinePage() {
-  const { team, loading: teamLoading } = useCurrentTeam();
+  const {
+    team,
+    loading: teamLoading,
+    unavailable,
+    retry: retryTeam,
+  } = useCurrentTeam();
   const { t, i18n } = useTranslation('timeline');
+  const online = useOnline();
   const stats = useTeamStats(team?.id || null);
+  const { items: pendingItems, sendingId } = useOutbox(team?.id || null);
+  const [sort, setSort] = useState<TimelineSort>(() =>
+    storage.get(STORAGE_KEY.TIMELINE_SORT) === 'taken_at'
+      ? 'taken_at'
+      : 'created_at',
+  );
+  const remaining = team?.post_limit
+    ? team.post_limit - (stats?.memory_count ?? 0) - pendingItems.length
+    : Infinity;
   const limitReached =
     !!team?.post_limit && !!stats && stats.memory_count >= team.post_limit;
+  const readOnly = !team || team.is_locked;
   const {
     posts,
     loading: postsLoading,
+    failed: postsFailed,
     isLoadingMore,
+    loadMoreFailed,
     hasMore,
     loadMore,
     refresh,
-    addOptimisticPost,
-    removeOptimisticPost,
     newPostsCount,
     resetNewPostsCount,
-  } = useTimelinePosts(team?.id || null);
+  } = useTimeline(team?.id || null, sort);
 
   const { ref, inView } = useInView({
     threshold: 0,
@@ -47,10 +69,10 @@ export default function TimelinePage() {
   });
 
   useEffect(() => {
-    if (inView && hasMore && !isLoadingMore && !postsLoading) {
-      loadMore();
+    if (inView && hasMore && !isLoadingMore && !loadMoreFailed) {
+      void loadMore();
     }
-  }, [inView, hasMore, isLoadingMore, postsLoading, loadMore]);
+  }, [inView, hasMore, isLoadingMore, loadMoreFailed, loadMore]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -80,7 +102,7 @@ export default function TimelinePage() {
   }, []);
 
   const handleCreatePost = () => {
-    if (team?.is_locked || limitReached) return;
+    if (readOnly || remaining <= 0) return;
     setShowCreateSheet(true);
   };
 
@@ -89,18 +111,25 @@ export default function TimelinePage() {
     resetNewPostsCount();
   }, [resetNewPostsCount]);
 
+  const handleSortChange = (next: TimelineSort) => {
+    storage.set(STORAGE_KEY.TIMELINE_SORT, next);
+    setSort(next);
+    resetNewPostsCount();
+  };
+
+  const isUnavailable = unavailable || (!!team && postsFailed);
   const loading = teamLoading || postsLoading;
 
   const dayGroups = useMemo(() => {
     const groups: { day: string; posts: Post[] }[] = [];
     for (const post of posts) {
-      const day = dayjs(post.created_at).format(getDateFormat(i18n.language));
+      const day = dayjs(post[sort]).format(getDateFormat(i18n.language));
       const last = groups[groups.length - 1];
       if (last && last.day === day) last.posts.push(post);
       else groups.push({ day, posts: [post] });
     }
     return groups;
-  }, [posts, i18n.language]);
+  }, [posts, sort, i18n.language]);
 
   return (
     <div className="bg-surface flex min-h-screen flex-col items-center">
@@ -135,7 +164,39 @@ export default function TimelinePage() {
             </div>
           )}
 
-          {loading ? (
+          {!online && !isUnavailable && (
+            <p
+              role="status"
+              className="bg-sand/20 text-text mb-6 rounded-2xl p-3 text-center text-sm"
+            >
+              {t('offline')}
+            </p>
+          )}
+
+          {pendingItems.length > 0 && (
+            <section className="mb-8 space-y-3" aria-label={t('pending.title')}>
+              {pendingItems.map((item) => (
+                <PendingPostCard
+                  key={item.id}
+                  item={item}
+                  sending={sendingId === item.id}
+                />
+              ))}
+            </section>
+          )}
+
+          {posts.length > 0 && (
+            <TimelineSortToggle value={sort} onChange={handleSortChange} />
+          )}
+
+          {isUnavailable ? (
+            <div className="space-y-4 py-16 text-center">
+              <p className="text-text">{t('unavailable')}</p>
+              <Button onClick={() => void (team ? refresh() : retryTeam())}>
+                {t('common:retry')}
+              </Button>
+            </div>
+          ) : loading ? (
             <div className="grid grid-cols-1 gap-6">
               {[1, 2, 3].map((i) => (
                 <PostSkeleton key={i} />
@@ -158,6 +219,8 @@ export default function TimelinePage() {
                           key={post.id}
                           post={post}
                           isFirst={post.id === posts[0]?.id}
+                          sort={sort}
+                          readOnly={readOnly}
                         />
                       ))}
                     </div>
@@ -174,6 +237,10 @@ export default function TimelinePage() {
                         {t('loadingMore')}
                       </p>
                     </div>
+                  ) : loadMoreFailed ? (
+                    <Button variant="outline" onClick={() => void loadMore()}>
+                      {t('common:retry')}
+                    </Button>
                   ) : (
                     <div className="h-8" /> // Invisible trigger
                   )}
@@ -181,12 +248,12 @@ export default function TimelinePage() {
               )}
             </>
           ) : (
-            <EmptyTimelineState />
+            pendingItems.length === 0 && <EmptyTimelineState />
           )}
         </main>
       </PullToRefresh>
 
-      {!team?.is_locked && !limitReached && (
+      {!readOnly && remaining > 0 && (
         <UploadFabButton
           label={
             cooldown > 0
@@ -204,8 +271,7 @@ export default function TimelinePage() {
         open={showCreateSheet}
         onOpenChange={setShowCreateSheet}
         teamId={team?.id || ''}
-        onOptimisticPost={addOptimisticPost}
-        onRollback={removeOptimisticPost}
+        remaining={remaining}
         onSuccess={handlePostSuccess}
       />
 

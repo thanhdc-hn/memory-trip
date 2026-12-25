@@ -29,7 +29,7 @@ interface EffectMeta {
 /**
  * Phase 1 ships the four seasonal effects. Phase 2 appends the "fun" effects
  * (blossom, meteor, nebula, water, fire) as pure
- * data/draw additions — no logic changes (see docs/ambient-effects-plan.md).
+ * data/draw additions — no logic changes (see docs/ui/ambient-effects-plan.md).
  */
 export const EFFECTS = [
   {

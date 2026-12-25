@@ -58,11 +58,22 @@ VITE_SUPABASE_URL=your_supabase_url
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
+Các biến phía server cho trang admin nằm trong `.env.example` và [DEPLOY.md](./DEPLOY.md).
+
 ### Chạy chế độ phát triển
 
 ```bash
 pnpm dev
 ```
+
+### Kiểm tra trước khi tạo PR
+
+```bash
+pnpm typecheck && pnpm lint && pnpm test
+```
+
+CI (`.github/workflows/ci.yml`) chạy các bước này và `pnpm build`. Test RLS trong `supabase/tests` chạy migration trên
+PGlite nên không cần Docker hay project Supabase.
 
 ### Xây dựng sản phẩm
 
@@ -112,35 +123,45 @@ Hàm `clear` có hỗ trợ tùy chọn `keep` để giữ lại các key cần 
 - Sử dụng `src/utils/storage.ts` cho tất cả các thao tác với `localStorage`.
 - Tránh sử dụng các thẻ tiêu đề như `h1`, `h2`, v.v. Ưu tiên sử dụng `div`, `span`, hoặc `p` với định dạng CSS phù hợp
   để đảm bảo tính linh hoạt và phong cách thiết kế của ứng dụng.
-- Lối vào bí mật cho Admin: Nhấp/chạm 10 lần liên tiếp vào bất kỳ đâu trên màn hình để truy cập trang `/admin`.
+- Lối vào bí mật cho Admin: Chạm 5 lần vào footer rồi 5 lần ra ngoài footer để mở trang `/admin`.
 
-### 7. Cấu trúc Database & Bảo mật (Supabase & Netlify Functions)
+### 8. Cấu trúc Database & Bảo mật (Supabase & Netlify Functions)
 
 Dự án sử dụng kiến trúc bảo mật nhiều lớp:
 
-- **Bảng `teams`**: Quản lý thông tin nhóm (id, tên, mật khẩu mời, trạng thái khóa).
-- **Bảng `posts`**: Lưu trữ bài viết.
-- **Bảng `admins`**: Lưu trữ mật khẩu quản trị.
+- **`teams`**: Thông tin nhóm. Chỉ service role đọc được; client dùng các hàm RPC.
+- **`posts`**, **`post_reactions`**, **`post_comments`**: Bài viết, tim và bình luận.
+- **`content_owners`**: Hash của thiết bị đã tạo bài/bình luận, client không đọc được.
+- **`auth_attempts`**: Đếm số lần thử mật khẩu.
 
 **Quy tắc bảo mật:**
 
-1. **Client Side (Posts)**: Khi truy vấn bài viết, bắt buộc gửi header `x-team-id`.
-2. **Admin Side (Teams CRUD)**: Mọi thao tác quản trị (Tạo/Sửa/Xóa Team) **không được** gọi trực tiếp đến Supabase từ frontend. Thay vào đó, phải sử dụng **Netlify Functions** (`/netlify/functions/admin-*`).
-   - Các function này sử dụng `SUPABASE_SERVICE_ROLE_KEY` (chỉ có ở server) để thực hiện thao tác bypass RLS.
-   - Mỗi request phải gửi kèm header `x-admin-auth` chứa mật khẩu admin.
+1. **Client**: Người dùng join qua RPC `join_team` để nhận team id. Id này là khóa truy cập, được gửi trong header
+   `x-team-id` và RLS dùng nó để giới hạn bài, tim, bình luận và ảnh trong đúng team.
+2. **Sửa/xóa nội dung của mình**: Dùng header `x-device-token`, tạo ngẫu nhiên trên từng máy. Xóa dữ liệu trình duyệt là
+   mất quyền sửa các bài cũ.
+3. **Admin (Teams CRUD)**: **Không** gọi trực tiếp Supabase từ frontend mà dùng **Netlify Functions**
+   (`/netlify/functions/admin-*`) với `SUPABASE_SERVICE_ROLE_KEY` chỉ có ở server. Mỗi request gửi token phiên trong
+   header `x-admin-auth`.
 
-### 8. Netlify Functions (Backend Layer)
+### 9. Netlify Functions (Backend Layer)
 
 Các API quản trị được đặt tại `netlify/functions/`:
 
+- `admin-login`: Kiểm tra mật khẩu, trả về token phiên có hạn 30 phút.
 - `admin-teams-list`: Lấy danh sách team.
 - `admin-teams-create`: Tạo team mới.
 - `admin-teams-update`: Cập nhật thông tin/trạng thái khóa team.
 - `admin-teams-delete`: Xóa team.
+- `admin-teams-clear-data`: Xóa toàn bộ bài và ảnh của team.
+- `admin-storage`: Xem dung lượng ảnh đã dùng.
 
 Sử dụng `src/services/team.service.ts` để gọi các API này từ giao diện.
 
 ## 📱 PWA (Progressive Web App)
 
-Dự án đã tích hợp Service Worker để hỗ trợ cài đặt ứng dụng và chạy offline. Cấu hình chi tiết nằm trong
-`vite.config.ts`.
+Dự án đã tích hợp Service Worker để hỗ trợ cài đặt ứng dụng và chạy offline (cấu hình trong `vite.config.ts`):
+
+- Bài và ảnh đã xem được lưu trên máy, mở lại được khi mất mạng.
+- Bài đăng lúc mất mạng nằm trong hàng đợi (`src/features/outbox`) và tự gửi khi có mạng, miễn là app đang mở.
+- Bản cập nhật chỉ được áp dụng khi không có việc dở dang như soạn bài hoặc xuất album (`src/lib/app-update.ts`).

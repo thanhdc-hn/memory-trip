@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { registerSW } from 'virtual:pwa-register';
 
 import { StrictMode } from 'react';
@@ -6,20 +6,17 @@ import { createRoot } from 'react-dom/client';
 
 import App from './App';
 import './i18n';
+import { queueAppUpdate } from './lib/app-update';
+import { persistOptions, queryClient } from './lib/query-client';
 import './style.css';
 
-// Register Service Worker and make sure updates are picked up as soon as
-// the app is opened, instead of waiting for the browser's own (slow/lazy)
-// update check.
 const UPDATE_CHECK_INTERVAL_MS = 60 * 1000; // 1 minute
 
-// `registerType: 'autoUpdate'` already makes the service worker activate a
-// new version and reload the page automatically as soon as it is found -
-// there is no update prompt to accept. The missing piece is asking the
-// browser to actually look for a new version at the right time, since it
-// otherwise only checks lazily on its own schedule.
-registerSW({
+// New versions apply themselves (activate + reload), but only once the user is
+// not in the middle of something. See lib/app-update.ts.
+const updateSW = registerSW({
   immediate: true,
+  onNeedRefresh: () => queueAppUpdate(() => void updateSW(true)),
   onRegisteredSW(swUrl, registration) {
     if (!registration) return;
 
@@ -50,20 +47,13 @@ registerSW({
   },
 });
 
-// Create a client
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: 1,
-    },
-  },
-});
-
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={persistOptions}
+    >
       <App />
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   </StrictMode>,
 );

@@ -1,59 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
-import { getPostImageUrl } from '@/features/posts/utils/getPostImageUrl';
+import {
+  type PostImageOptions,
+  getPostImageUrl,
+} from '@/features/posts/utils/getPostImageUrl';
+import { offlineQuery } from '@/lib/query-client';
 import type { Post } from '@/services/posts.service';
+import { SIGNED_URL_TTL_S } from '@/services/storage.service';
+import { queryKeys } from '@/utils/query-keys';
 
-interface PostImageUrlOptions {
-  width?: number;
-  quality?: number;
-  useTransformation?: boolean;
-}
+const RENEW_BEFORE_MS = 10 * 60 * 1000;
 
-export function usePostImageUrl(
-  post: Post | null | undefined,
-  options: PostImageUrlOptions = {},
-) {
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
+export function usePostImageUrl(post: Post, options: PostImageOptions = {}) {
+  const { width, quality, useTransformation } = options;
+  const { data, isError, isFetching, refetch } = useQuery({
+    ...offlineQuery,
+    queryKey: queryKeys.image(
+      post.image_path ?? '',
+      `${width}x${quality}:${useTransformation}`,
+    ),
+    queryFn: () => getPostImageUrl(post, options),
+    enabled: !!post.image_path,
+    staleTime: SIGNED_URL_TTL_S * 1000 - RENEW_BEFORE_MS,
+  });
 
-  useEffect(() => {
-    if (!post || !post.image_path) {
-      setImageUrl(null);
-      return;
-    }
-
-    let isMounted = true;
-    const fetchUrl = async () => {
-      setLoading(true);
-      try {
-        const url = await getPostImageUrl(post, options);
-        if (isMounted) {
-          setImageUrl(url);
-          setError(null);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(err instanceof Error ? err : new Error(String(err)));
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchUrl();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [
-    post?.image_path,
-    options.width,
-    options.quality,
-    options.useTransformation,
-  ]);
-
-  return { imageUrl, loading, error };
+  return {
+    imageUrl: data ?? null,
+    failed: isError && !data,
+    /** Call when the image fails to load: the signed URL may have expired. */
+    renew: () => {
+      if (!isFetching) void refetch();
+    },
+  };
 }

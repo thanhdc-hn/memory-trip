@@ -1,7 +1,6 @@
 import { LogOut } from 'lucide-react';
 
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -14,8 +13,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { STORAGE_KEY } from '@/utils/constants';
-import storage from '@/utils/storage';
+import { useOutboxStore } from '@/features/outbox/outbox-store';
+import { leaveTeam } from '@/utils/trip-session';
 
 interface QuitTeamDialogProps {
   open?: boolean;
@@ -26,14 +25,9 @@ export function QuitTeamDialog({
   open,
   onOpenChange,
 }: QuitTeamDialogProps = {}) {
-  const navigate = useNavigate();
   const { t } = useTranslation('timeline');
 
-  const handleQuit = () => {
-    storage.remove(STORAGE_KEY.TEAM_ID);
-    storage.remove(STORAGE_KEY.NICKNAME);
-    navigate('/');
-  };
+  const unsentCount = useOutboxStore((s) => s.items.length);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -59,6 +53,11 @@ export function QuitTeamDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="flex justify-center py-6 text-6xl">👋</div>
+        {unsentCount > 0 && (
+          <p className="text-coral text-center text-sm font-medium">
+            {t('quitDialog.unsent', { count: unsentCount })}
+          </p>
+        )}
         <DialogFooter className="gap-2 sm:justify-center">
           <DialogClose asChild>
             <Button variant="outline" className="flex-1 sm:flex-none">
@@ -68,7 +67,7 @@ export function QuitTeamDialog({
           <Button
             variant="destructive"
             className="flex-1 sm:flex-none"
-            onClick={handleQuit}
+            onClick={() => void leaveTeam()}
           >
             {t('quitDialog.confirm')}
           </Button>

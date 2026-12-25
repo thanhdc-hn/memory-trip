@@ -40,7 +40,7 @@ export function SettingsButton() {
 
   return (
     <>
-      <div className="fixed right-3 bottom-3 z-50 flex items-center gap-2">
+      <div className="pointer-events-none fixed right-3 bottom-3 z-50 flex items-center gap-2">
         {showHint && (
           <span
             className="bg-accent animate-in fade-in slide-in-from-right-2 rounded-full px-3 py-1.5 text-xs font-medium text-white shadow-md"
@@ -49,7 +49,7 @@ export function SettingsButton() {
             {t('settings.hint')}
           </span>
         )}
-        <span className="relative inline-flex">
+        <span className="pointer-events-auto relative inline-flex">
           {showHint && (
             <span
               className="bg-primary/40 absolute inset-0 animate-ping rounded-full"

@@ -13,10 +13,9 @@ function flatKeys(obj: Record<string, unknown>, prefix = ''): string[] {
 
 const namespaces = Object.keys(resources.en) as (keyof typeof resources.en)[];
 
-describe('locale key parity (en/vi)', () => {
+describe.each(['vi', 'ja'] as const)('locale key parity (en/%s)', (lng) => {
   it.each(namespaces)('namespace "%s" has matching keys', (ns) => {
     const en = flatKeys(resources.en[ns]).sort();
-    const vi = flatKeys(resources.vi[ns]).sort();
-    expect(vi).toEqual(en);
+    expect(flatKeys(resources[lng][ns]).sort()).toEqual(en);
   });
 });

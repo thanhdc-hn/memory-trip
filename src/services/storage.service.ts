@@ -1,32 +1,46 @@
 import { supabase } from '@/lib/supabase';
+import { createBatcher } from '@/utils/create-batcher';
+
+const BUCKET = 'memory-images';
+export const SIGNED_URL_TTL_S = 3600;
+
+const signOriginal = createBatcher<string>(async (paths) => {
+  const { data, error } = await supabase.storage
+    .from(BUCKET)
+    .createSignedUrls(paths, SIGNED_URL_TTL_S);
+  if (error) throw error;
+  return new Map(
+    data.flatMap(({ path, signedUrl }) =>
+      path && signedUrl ? [[path, signedUrl] as const] : [],
+    ),
+  );
+});
+
+// The service worker drops the changing token from its cache key, so sizes
+// need their own marker to stay apart (see vite.config.ts).
+const withVariant = (url: string, variant: string) => `${url}&v=${variant}`;
 
 export const storageService = {
+  /** Safe to retry: a photo that is already there counts as success. */
   async uploadPostImage(
     teamId: string,
     postId: string,
-    file: File,
+    image: Blob,
   ): Promise<string> {
     const filePath = `teams/${teamId}/${postId}.webp`;
 
     const { error } = await supabase.storage
-      .from('memory-images')
-      .upload(filePath, file, {
-        contentType: 'image/webp',
-        upsert: true,
-      });
+      .from(BUCKET)
+      .upload(filePath, image, { contentType: image.type || 'image/webp' });
 
-    if (error) throw error;
+    if (error && String((error as any).statusCode) !== '409') throw error;
 
     return filePath;
   },
 
-  async getPublicUrl(imagePath: string): Promise<string> {
-    const { data, error } = await supabase.storage
-      .from('memory-images')
-      .createSignedUrl(imagePath, 3600); // 1 hour expiry
-
+  async removeImage(imagePath: string): Promise<void> {
+    const { error } = await supabase.storage.from(BUCKET).remove([imagePath]);
     if (error) throw error;
-    return data.signedUrl;
   },
 
   async getOptimizedUrl(
@@ -35,8 +49,8 @@ export const storageService = {
     quality = 80,
   ): Promise<string> {
     const { data, error } = await supabase.storage
-      .from('memory-images')
-      .createSignedUrl(imagePath, 3600, {
+      .from(BUCKET)
+      .createSignedUrl(imagePath, SIGNED_URL_TTL_S, {
         transform: {
           width,
           quality,
@@ -44,18 +58,10 @@ export const storageService = {
         },
       });
     if (error) throw error;
-    return data.signedUrl;
-  },
-
-  async getOptimizedUrlWithFallback(
-    imagePath: string,
-    width = 500,
-    quality = 80,
-  ): Promise<string> {
-    return await this.getOptimizedUrl(imagePath, width, quality);
+    return withVariant(data.signedUrl, `${width}x${quality}`);
   },
 
   async getNonTransformedUrl(imagePath: string): Promise<string> {
-    return await this.getPublicUrl(imagePath);
+    return withVariant(await signOriginal(imagePath), 'original');
   },
 };

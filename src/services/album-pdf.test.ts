@@ -35,6 +35,8 @@ function note(id: string, caption: string): Post {
     caption,
     image_path: null,
     created_at: '2026-07-01T10:00:00.000Z',
+    taken_at: '2026-08-12T00:00:00Z',
+    location: null,
   };
 }
 

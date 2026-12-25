@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Modal } from '@/components/ui/modal';
-import { type Post } from '@/services/posts.service';
+import { useHoldAppUpdate } from '@/lib/app-update';
 
 import { CreatePostForm } from './CreatePostForm';
 
@@ -10,8 +10,7 @@ interface CreatePostSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   teamId: string;
-  onOptimisticPost: (post: Post) => void;
-  onRollback: (postId: string) => void;
+  remaining?: number;
   onSuccess?: () => void;
 }
 
@@ -19,11 +18,12 @@ export const CreatePostSheet: React.FC<CreatePostSheetProps> = ({
   open,
   onOpenChange,
   teamId,
-  onOptimisticPost,
-  onRollback,
+  remaining,
   onSuccess,
 }) => {
   const { t } = useTranslation('posts');
+  useHoldAppUpdate(open);
+
   const onCreatePostSuccess = () => {
     onOpenChange(false);
     onSuccess?.();
@@ -40,9 +40,8 @@ export const CreatePostSheet: React.FC<CreatePostSheetProps> = ({
       <div className="py-4">
         <CreatePostForm
           teamId={teamId}
+          remaining={remaining}
           onSuccess={onCreatePostSuccess}
-          onOptimisticPost={onOptimisticPost}
-          onRollback={onRollback}
         />
       </div>
     </Modal>

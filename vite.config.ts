@@ -28,14 +28,43 @@ export default defineConfig(({ command }) => {
       react(),
       tailwindcss(),
       VitePWA({
-        registerType: 'autoUpdate',
+        // main.tsx decides when an update may reload the page.
+        registerType: 'prompt',
         includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
         workbox: {
           // Make sure the browser never keeps serving assets/caches from a
           // previous deployment once a new service worker takes over.
           cleanupOutdatedCaches: true,
           clientsClaim: true,
-          skipWaiting: true,
+          runtimeCaching: [
+            {
+              // Photos already seen stay available offline.
+              urlPattern: ({ url }) =>
+                /\/storage\/v1\/(object|render\/image)\/sign\/memory-images\//.test(
+                  url.pathname,
+                ),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'memory-images',
+                expiration: {
+                  maxEntries: 400,
+                  maxAgeSeconds: 60 * 24 * 60 * 60,
+                  purgeOnQuotaError: true,
+                },
+                cacheableResponse: { statuses: [200] },
+                plugins: [
+                  {
+                    // Signed URLs change every hour; the photo does not.
+                    cacheKeyWillBeUsed: async ({ request }) => {
+                      const url = new URL(request.url);
+                      const variant = url.searchParams.get('v');
+                      return `${url.origin}${url.pathname}?v=${variant}`;
+                    },
+                  },
+                ],
+              },
+            },
+          ],
         },
         manifest: {
           name: 'Memory Trip',

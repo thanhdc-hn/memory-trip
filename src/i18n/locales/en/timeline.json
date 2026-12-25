@@ -48,11 +48,43 @@
     "title": "Leaving so soon? 🥺",
     "description": "We will miss you and your memories! Are you sure you want to quit this team?",
     "stay": "I'll stay!",
-    "confirm": "Yes, quit team"
+    "confirm": "Yes, quit team",
+    "unsent_one": "{{count}} unsent memory will be deleted.",
+    "unsent_other": "{{count}} unsent memories will be deleted."
   },
-  "comingSoon": {
-    "title": "Coming Soon! 🚀",
-    "gotIt": "Got it!",
-    "body": "We're still working on post details, comments, and reactions. Stay tuned for the next update!"
-  }
+  "offline": "You're offline. Showing memories saved on this device 📴",
+  "unavailable": "Couldn't load the trip. Please check your connection!",
+  "sort": {
+    "label": "Sort",
+    "created_at": "Latest posts",
+    "taken_at": "By photo date"
+  },
+  "pending": {
+    "title": "Sending",
+    "sending": "Sending…",
+    "waiting": "Waiting in line",
+    "offline": "Will send when you're back online",
+    "failed": "Couldn't send: the trip is closed or has reached its memory limit.",
+    "discard": "Discard"
+  },
+  "comments": {
+    "title": "Comments",
+    "open_one": "{{count}} comment",
+    "open_other": "{{count}} comments",
+    "open_zero": "Comment",
+    "empty": "No comments yet. Be the first! 💬",
+    "placeholder": "Write a comment…",
+    "send": "Send",
+    "delete": "Delete comment",
+    "failed": "Couldn't send the comment. Please try again.",
+    "deleteFailed": "Couldn't delete the comment. Please try again.",
+    "loadFailed": "Couldn't load comments."
+  },
+  "detail": {
+    "title": "Memory details",
+    "download": "Download photo",
+    "imageAlt": "Memory photo",
+    "downloadFailed": "Couldn't download the photo. Please try again."
+  },
+  "takenOn": "Taken {{date}}"
 }

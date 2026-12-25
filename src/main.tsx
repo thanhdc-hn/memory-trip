@@ -12,6 +12,10 @@ import './style.css';
 
 const UPDATE_CHECK_INTERVAL_MS = 60 * 1000; // 1 minute
 
+// Tells the next service worker to wait for this page (public/sw-takeover.js).
+if ('caches' in window)
+  caches.open('app-controls-updates').catch(() => undefined);
+
 // New versions apply themselves (activate + reload), but only once the user is
 // not in the middle of something. See lib/app-update.ts.
 const updateSW = registerSW({

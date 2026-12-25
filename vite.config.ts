@@ -41,6 +41,7 @@ export default defineConfig(({ command }) => {
           // previous deployment once a new service worker takes over.
           cleanupOutdatedCaches: true,
           clientsClaim: true,
+          importScripts: ['sw-takeover.js'],
           runtimeCaching: [
             {
               // Photos already seen stay available offline.

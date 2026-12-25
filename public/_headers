@@ -5,6 +5,9 @@
 /sw.js
   Cache-Control: no-cache
 
+/sw-takeover.js
+  Cache-Control: no-cache
+
 /registerSW.js
   Cache-Control: no-cache
 

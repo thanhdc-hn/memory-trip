@@ -14,6 +14,11 @@ export default defineConfig(({ command }) => {
   return {
     server: { host: true },
     test: {
+      // Tests must not depend on, or reach, the project in the local .env.
+      env: {
+        VITE_SUPABASE_URL: 'http://localhost:54321',
+        VITE_SUPABASE_ANON_KEY: 'test-key',
+      },
       globals: true,
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],

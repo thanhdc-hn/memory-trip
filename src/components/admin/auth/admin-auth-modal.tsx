@@ -10,11 +10,12 @@ import { cn } from '@/lib/utils';
 export function AdminAuthModal({
   onLogin,
 }: {
-  onLogin: (password: string) => Promise<boolean>;
+  onLogin: (password: string) => Promise<string | null>;
 }) {
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -23,9 +24,11 @@ export function AdminAuthModal({
 
     setIsSubmitting(true);
     setError(false);
+    setMessage(null);
 
-    const success = await onLogin(password);
-    if (!success) {
+    const failure = await onLogin(password);
+    if (failure) {
+      setMessage(failure);
       setError(true);
       setIsSubmitting(false);
       // Reset shake after animation
@@ -74,9 +77,9 @@ export function AdminAuthModal({
           </Button>
         </form>
 
-        {error && (
+        {message && (
           <p className="animate-in fade-in slide-in-from-top-1 text-sm font-medium text-red-500">
-            Invalid credentials. Please try again.
+            {message}
           </p>
         )}
 

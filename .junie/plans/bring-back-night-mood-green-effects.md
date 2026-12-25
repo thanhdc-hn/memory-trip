@@ -171,11 +171,11 @@ Settings lists Night and Spring Leaves; persistence and rendering verified by te
 - Extend `src/components/effects/effect-utils.test.ts` and related tests for the new effect id.
 - Run `pnpm test`, `pnpm build`, and perform manual visual checks in Night.
 
-### Step 4: Update docs/theme-moods-plan.md and docs/ambient-effects-plan.md (no new files)
+### Step 4: Update docs/ui/theme-moods-plan.md and docs/ui/ambient-effects-plan.md (no new files)
 
 The existing documentation files are updated in-place — no new docs are created.
 
-- Edit `docs/theme-moods-plan.md` to reintroduce an optional dark "Night" mood with accessibility notes and `color-scheme: dark` + PWA `theme-color` handling.
-- Edit `docs/ambient-effects-plan.md` to add the green-themed `spring-leaves` effect and visibility considerations for `fireflies` over dark surfaces.
+- Edit `docs/ui/theme-moods-plan.md` to reintroduce an optional dark "Night" mood with accessibility notes and `color-scheme: dark` + PWA `theme-color` handling.
+- Edit `docs/ui/ambient-effects-plan.md` to add the green-themed `spring-leaves` effect and visibility considerations for `fireflies` over dark surfaces.
 - Clarify in both docs that the acceptance criterion remains registry + CSS + i18n only (no application-logic edits) and that Settings picks up entries automatically.
 - Reiterate that existing light moods remain unchanged; Night is additive and can be disabled later without breaking the registry pattern.

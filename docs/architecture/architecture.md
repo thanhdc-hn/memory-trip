@@ -10,7 +10,7 @@ Memory Trip is designed as a "Living Scrapbook" - a cozy, nostalgic web applicat
   - **Themes/Auth:** React Context
   - **Effects/Settings:** Lightweight custom stores (using `zustand` or similar patterns, located in `src/store`)
 - **Animations:** CSS Transitions + Canvas API for heavy particle effects.
-- **Backend (Infrastructure):** Supabase (Auth, Database, Storage)
+- **Backend (Infrastructure):** Supabase (Database, Storage, Realtime). Access rules live in `supabase/migrations`; see [App Flow](./app-flow.md)
 - **Deployment:** Netlify (Functions, Edge)
 
 ## Project Structure
@@ -19,8 +19,10 @@ Memory Trip is designed as a "Living Scrapbook" - a cozy, nostalgic web applicat
   - `effects/`: The ambient weather/mood system.
   - `theme/`: Theme provider and metadata.
   - `settings/wheel/`: Tactile selection components.
+- `src/features`: Logic that spans several components (`outbox`, `posts`, `timeline`).
 - `src/layouts`: Page-level containers (Main, Auth).
 - `src/store`: Application state.
+- `netlify/functions`: Admin API; shared server code is in `netlify/lib`.
 - `src/utils`: Helpers, constants, and storage abstractions.
 
 ## Design Philosophy: "Cozy & Tactile"

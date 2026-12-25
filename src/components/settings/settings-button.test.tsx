@@ -7,6 +7,7 @@ import { DEFAULT_SELECTION } from '@/components/effects/effect-utils';
 import { ThemeProvider } from '@/components/theme/theme-provider';
 import i18n from '@/i18n';
 import { useEffectStore } from '@/store/effect.store';
+import { pickOnWheel } from '@/test/pick-on-wheel';
 import { STORAGE_KEY } from '@/utils/constants';
 
 import { SettingsButton } from './settings-button';
@@ -35,19 +36,22 @@ describe('SettingsButton', () => {
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     // A control from each section is present.
-    expect(screen.getByRole('button', { name: 'English' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Ocean' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Snow' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('combobox', { name: /language/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Summer/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Auto/ })).toBeInTheDocument();
   });
 
   it('changes language and theme from inside the modal', () => {
     render(<SettingsButton />, { wrapper });
     fireEvent.click(screen.getByRole('button', { name: 'Open settings' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Forest' }));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('forest');
+    pickOnWheel(/Summer/, 1);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('sunset');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tiếng Việt' }));
+    fireEvent.click(screen.getByRole('combobox', { name: /language/i }));
+    fireEvent.click(screen.getByRole('option', { name: 'Tiếng Việt' }));
     expect(i18n.language).toBe('vi');
   });
 

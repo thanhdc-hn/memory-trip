@@ -38,6 +38,8 @@
   "errors": {
     "empty": "Vui lòng nhập mã nhóm",
     "notFound": "Ối! Không tìm thấy nhóm. Hãy hỏi người tổ chức chuyến đi nhé! 💫",
-    "network": "Lỗi mạng. Vui lòng kiểm tra kết nối! 🌐"
+    "network": "Lỗi mạng. Vui lòng kiểm tra kết nối! 🌐",
+    "throttled": "Bạn thử hơi nhiều lần rồi. Hãy đợi khoảng 10 phút rồi thử lại nhé! ⏳",
+    "wrongPassword": "Mật khẩu chưa đúng, thử lại nhé! 🔑"
   }
 }

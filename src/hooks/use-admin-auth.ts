@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { teamService } from '@/services/team.service';
-import { ADMIN_EXPIRED_TIME, STORAGE_KEY } from '@/utils/constants';
-import { decode, encode } from '@/utils/crypto';
+import { STORAGE_KEY } from '@/utils/constants';
 import storage from '@/utils/storage.ts';
 
 export function useAdminAuth() {
@@ -41,22 +40,8 @@ export function useAdminAuth() {
 
   const checkAuth = useCallback(() => {
     const token = storage.get<string>(STORAGE_KEY.ADMIN_AUTH_TOKEN);
-    if (!token) {
-      setIsAuthenticated(false);
-      setIsLoading(false);
-      return false;
-    }
-
-    const decoded = decode(token);
-    if (!decoded) {
-      clearAdmin();
-      setIsLoading(false);
-      return false;
-    }
-
-    // Check if already expired
     const expireTime = storage.get(STORAGE_KEY.ADMIN_EXPIRE_KEY);
-    if (expireTime && Date.now() > Number(expireTime)) {
+    if (!token || !expireTime || Date.now() > Number(expireTime)) {
       clearAdmin();
       setIsLoading(false);
       return false;
@@ -75,22 +60,18 @@ export function useAdminAuth() {
     };
   }, [checkAuth]);
 
-  const login = async (password: string) => {
-    const token = encode(password);
-    storage.set(STORAGE_KEY.ADMIN_AUTH_TOKEN, token);
-
+  /** Resolves to an error message, or `null` on success. */
+  const login = async (password: string): Promise<string | null> => {
     try {
-      await teamService.getTeams();
-      storage.set(
-        STORAGE_KEY.ADMIN_EXPIRE_KEY,
-        String(Date.now() + ADMIN_EXPIRED_TIME),
-      );
+      const { token, expiresAt } = await teamService.login(password);
+      storage.set(STORAGE_KEY.ADMIN_AUTH_TOKEN, token);
+      storage.set(STORAGE_KEY.ADMIN_EXPIRE_KEY, String(expiresAt));
       setIsAuthenticated(true);
       startExpiryCheck();
-      return true;
-    } catch {
+      return null;
+    } catch (err) {
       clearAdmin();
-      return false;
+      return err instanceof Error ? err.message : 'Login failed';
     }
   };
 

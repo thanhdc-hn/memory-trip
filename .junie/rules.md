@@ -6,18 +6,17 @@
 - Follow mobile-first design (max-width 768px, centered).
 - Use kebab-case for file and folder names.
 - Ensure all admin features are protected by the `useAdminAuth` hook/logic.
-- Admin access secret: Implement a "10 clicks anywhere on screen" trigger to navigate to `/admin`.
+- Admin access secret: 5 taps on the footer, then 5 taps outside it, navigate to `/admin` (`use-admin-secret.ts`).
 - Admin Architecture:
   - NEVER call Supabase directly from the frontend for admin CRUD operations (teams management).
   - Use Netlify Functions (`netlify/functions/admin-*`) as the backend layer for admin actions.
   - Netlify Functions must use `SUPABASE_SERVICE_ROLE_KEY` to interact with Supabase.
-  - All admin API requests must include the `x-admin-auth` header containing the admin password.
-- SQL Schema & RLS Rules:
-  - `teams`: Stores team info (`id`, `name`, `invite_password`, `is_locked`, `created_at`).
-  - `posts`: Stores post info (`id`, `team_id`, `author_name`, `caption`, `image_url`, `created_at`).
-  - `admins`: Stores admin password.
-  - RLS for `posts`:
-    - All `select` and `insert` operations MUST include the `x-team-id` header in the request, which must match the
-      `team_id` of the post.
-    - Posts cannot be inserted if the associated team is locked (`is_locked = true`).
-  - References: `posts.team_id` references `teams.id` with `ON DELETE CASCADE`.
+  - All admin API requests must include the `x-admin-auth` header containing the session token
+    returned by `admin-login`. Never put a secret in a `VITE_*` variable.
+- SQL Schema & RLS Rules (source of truth: `supabase/migrations`, tested in `supabase/tests`):
+  - `teams`: service role only. Clients go through `find_team_by_invite_code`, `join_team` and `get_current_team`.
+  - `posts`, `post_reactions`, `post_comments`: every request MUST send the `x-team-id` header matching the row's team.
+  - The team id is the access key of a team: never return it to someone who has not joined.
+  - Editing or deleting own content goes through RPCs that check the `x-device-token` header against `content_owners`.
+  - A closed or full team is enforced by the `posts_enforce_rules` trigger, not only by the UI.
+  - Realtime uses Broadcast from database triggers and sends ids only. Do not use `postgres_changes`: it cannot see the headers.

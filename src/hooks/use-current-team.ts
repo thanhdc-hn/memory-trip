@@ -1,49 +1,44 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import {
-  type PublicTeam,
-  publicTeamService,
-} from '@/services/public-team.service';
+import { offlineQuery } from '@/lib/query-client';
+import { publicTeamService } from '@/services/public-team.service';
 import { STORAGE_KEY } from '@/utils/constants.ts';
+import { queryKeys } from '@/utils/query-keys';
 import storage from '@/utils/storage.ts';
+import { leaveTeam } from '@/utils/trip-session';
 
 export function useCurrentTeam() {
-  const [team, setTeam] = useState<PublicTeam | null>(null);
-  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const hasJoined =
+    !!storage.get<string>(STORAGE_KEY.TEAM_ID) &&
+    !!storage.get<string>(STORAGE_KEY.NICKNAME);
+
+  const { data, isPending, isError, fetchStatus, refetch } = useQuery({
+    ...offlineQuery,
+    queryKey: queryKeys.currentTeam,
+    queryFn: publicTeamService.getCurrentTeam,
+    enabled: hasJoined,
+    // Picks up a closed trip or a new post limit when the app is reopened.
+    refetchOnWindowFocus: true,
+  });
 
   useEffect(() => {
-    const teamId = storage.get<string>(STORAGE_KEY.TEAM_ID);
-    const nickname = storage.get<string>(STORAGE_KEY.NICKNAME);
+    if (!hasJoined) navigate('/');
+    // The team was deleted.
+    else if (data === null) void leaveTeam();
+  }, [hasJoined, data, navigate]);
 
-    if (!teamId || !nickname) {
-      navigate('/');
-      return;
-    }
+  const unavailable =
+    !data && (isError || (isPending && fetchStatus === 'paused'));
 
-    const fetchTeam = async () => {
-      try {
-        const data = await publicTeamService.getTeam(teamId);
-        if (data) {
-          setTeam(data);
-        } else {
-          // Team no longer exists
-          storage.remove(STORAGE_KEY.TEAM_ID);
-          storage.remove(STORAGE_KEY.NICKNAME);
-          navigate('/');
-        }
-      } catch (err) {
-        console.error('Failed to fetch current team:', err);
-        // On error, we might want to stay or redirect,
-        // but for now let's just stop loading
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchTeam();
-  }, [navigate]);
-
-  return { team, loading };
+  return {
+    team: data ?? null,
+    loading: isPending && !unavailable,
+    /** Nothing cached and the server cannot be reached. */
+    unavailable,
+    retry: refetch,
+  };
 }

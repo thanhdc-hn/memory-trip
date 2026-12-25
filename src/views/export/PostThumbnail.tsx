@@ -32,7 +32,7 @@ export function PostThumbnail({
     [isSupabasePro],
   );
 
-  const { imageUrl: url } = usePostImageUrl(post, options);
+  const { imageUrl: url, renew } = usePostImageUrl(post, options);
 
   return (
     <button
@@ -45,7 +45,9 @@ export function PostThumbnail({
     >
       {url ? (
         <img
+          crossOrigin="anonymous"
           src={url}
+          onError={renew}
           alt={post.caption || t('memoryAlt')}
           loading="lazy"
           className={`h-full w-full object-cover transition-opacity ${

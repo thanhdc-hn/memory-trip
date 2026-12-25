@@ -56,6 +56,13 @@ async function apiFetch<T>(
 }
 
 export const teamService = {
+  async login(password: string): Promise<{ token: string; expiresAt: number }> {
+    return apiFetch('admin-login', {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+    });
+  },
+
   async getTeams(): Promise<Team[]> {
     return apiFetch<Team[]>('admin-teams-list');
   },

@@ -4,12 +4,15 @@ import { cn } from '@/lib/utils';
 import type { FrameDecoration } from '@/utils/polaroid';
 
 interface ImageFrameProps extends HTMLAttributes<HTMLDivElement> {
-  src: string;
+  /** Shows a placeholder while `null`. */
+  src: string | null;
   alt?: string;
   caption?: string;
   rotation?: number;
   /** Corner decoration: washi tape or the mood's emoji sticker. */
   decoration?: FrameDecoration | 'none';
+  crossOrigin?: 'anonymous';
+  onImageError?: () => void;
 }
 
 const ImageFrame = forwardRef<HTMLDivElement, ImageFrameProps>(
@@ -21,6 +24,8 @@ const ImageFrame = forwardRef<HTMLDivElement, ImageFrameProps>(
       caption,
       rotation = 0,
       decoration = 'tape',
+      crossOrigin,
+      onImageError,
       children,
       ...props
     },
@@ -42,19 +47,24 @@ const ImageFrame = forwardRef<HTMLDivElement, ImageFrameProps>(
           {!loaded && (
             <div className="bg-sand/20 absolute inset-0 animate-pulse" />
           )}
-          <img
-            src={src}
-            alt={alt}
-            loading="lazy"
-            ref={(node) => {
-              if (node?.complete) setLoaded(true);
-            }}
-            onLoad={() => setLoaded(true)}
-            className={cn(
-              'h-full w-full object-cover transition-opacity duration-500',
-              loaded ? 'opacity-100' : 'opacity-0',
-            )}
-          />
+          {src && (
+            <img
+              // Must come before src to apply to the request.
+              crossOrigin={crossOrigin}
+              src={src}
+              alt={alt}
+              loading="lazy"
+              ref={(node) => {
+                if (node?.complete) setLoaded(true);
+              }}
+              onLoad={() => setLoaded(true)}
+              onError={onImageError}
+              className={cn(
+                'h-full w-full object-cover transition-opacity duration-500',
+                loaded ? 'opacity-100' : 'opacity-0',
+              )}
+            />
+          )}
           {children}
         </div>
         {caption && (

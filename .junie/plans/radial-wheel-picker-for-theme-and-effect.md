@@ -165,7 +165,7 @@ Replace the Theme and Effect dropdowns in the Settings panel with a radial wheel
 
 The plan is written to a markdown file in the `docs/` directory for persistence and reference.
 
-- Create `docs/radial-wheel-picker-plan.md`.
+- Create `docs/ui/radial-wheel-picker-plan.md`.
 - Copy the content of this plan (Requirements, Technical Design, Testing) into the new file.
 - Ensure the file follows the project's documentation standards.
 

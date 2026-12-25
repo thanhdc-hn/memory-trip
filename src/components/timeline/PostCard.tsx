@@ -1,36 +1,40 @@
-import dayjs from 'dayjs';
-
 import { useMemo, useState } from 'react';
 
 import { FloatingHeart } from '@/components/timeline/FloatingHeart';
 import { HeartButton } from '@/components/timeline/HeartButton';
 import { HeartTooltip } from '@/components/timeline/HeartTooltip';
 import { PostDetailModal } from '@/components/timeline/PostDetailModal';
+import { PostFooter } from '@/components/timeline/post-footer';
 import { Badge } from '@/components/ui/badge';
 import { ImageFrame } from '@/components/ui/image-frame';
 import { usePostImageUrl } from '@/hooks/posts/use-post-image-url';
+import { useEngagement } from '@/hooks/use-engagement';
 import { useDoubleTap } from '@/hooks/useDoubleTap';
-import { usePostReactions } from '@/hooks/usePostReactions';
-import type { Post } from '@/services/posts.service';
+import type { Post, TimelineSort } from '@/services/posts.service';
 import { getFrameDecoration } from '@/utils/polaroid';
 
 interface PostCardProps {
   post: Post;
   isFirst?: boolean;
+  sort: TimelineSort;
+  /** Closed trips can be viewed but not changed. */
+  readOnly: boolean;
 }
 
-export function PostCard({ post, isFirst = false }: PostCardProps) {
-  const formattedDate = dayjs(post.created_at).format('HH:mm');
+export function PostCard({
+  post,
+  isFirst = false,
+  sort,
+  readOnly,
+}: PostCardProps) {
   const isSupabasePro = import.meta.env.VITE_SUPABASE_PRO === 'true';
   const options = useMemo(
     () => ({ useTransformation: isSupabasePro }),
     [isSupabasePro],
   );
-  const { imageUrl } = usePostImageUrl(post, options);
-  const { hasHearted, heartCount, toggleHeart, showTooltip } = usePostReactions(
-    post.id,
-    post.team_id,
-  );
+  const { imageUrl, renew } = usePostImageUrl(post, options);
+  const { hasHearted, heartCount, commentCount, toggleHeart, showTooltip } =
+    useEngagement(post.id, post.team_id);
 
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [flyingHearts, setFlyingHearts] = useState<
@@ -76,15 +80,15 @@ export function PostCard({ post, isFirst = false }: PostCardProps) {
 
   return (
     <div className="group animate-in fade-in slide-in-from-bottom-2 duration-500">
-      {imageUrl && (
+      {imageUrl && isDetailOpen && (
         <PostDetailModal
           post={post}
           imageUrl={imageUrl}
-          isOpen={isDetailOpen}
+          isOpen
           onOpenChange={setIsDetailOpen}
         />
       )}
-      {imageUrl ? (
+      {post.image_path ? (
         <div className="relative touch-manipulation" onClick={onDoubleTap}>
           {flyingHearts.map((heart) => (
             <FloatingHeart
@@ -102,6 +106,9 @@ export function PostCard({ post, isFirst = false }: PostCardProps) {
           <HeartTooltip show={showTooltip && isFirst} />
           <ImageFrame
             src={imageUrl}
+            alt={post.caption || undefined}
+            crossOrigin="anonymous"
+            onImageError={renew}
             caption={post.caption || undefined}
             rotation={rotation}
             decoration={decoration}
@@ -127,11 +134,6 @@ export function PostCard({ post, isFirst = false }: PostCardProps) {
               />
             </div>
           </ImageFrame>
-          <div className="flex items-center justify-end px-2 pt-3">
-            <span className="text-text/70 font-rounded text-lg">
-              {formattedDate}
-            </span>
-          </div>
         </div>
       ) : (
         <div>
@@ -181,13 +183,14 @@ export function PostCard({ post, isFirst = false }: PostCardProps) {
               />
             </div>
           </div>
-          <div className="flex items-center justify-end px-2 pt-3">
-            <span className="text-text/50 font-rounded text-lg">
-              {formattedDate}
-            </span>
-          </div>
         </div>
       )}
+      <PostFooter
+        post={post}
+        sort={sort}
+        commentCount={commentCount}
+        readOnly={readOnly}
+      />
     </div>
   );
 }

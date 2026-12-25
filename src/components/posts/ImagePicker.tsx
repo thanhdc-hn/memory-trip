@@ -4,12 +4,12 @@ import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface ImagePickerProps {
-  onImageSelect: (file: File) => void;
+  onImagesSelect: (files: File[]) => void;
   disabled?: boolean;
 }
 
 export const ImagePicker: React.FC<ImagePickerProps> = ({
-  onImageSelect,
+  onImagesSelect,
   disabled,
 }) => {
   const { t } = useTranslation('posts');
@@ -17,10 +17,8 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      onImageSelect(file);
-    }
+    const files = Array.from(e.target.files ?? []);
+    if (files.length > 0) onImagesSelect(files);
     // Reset input so the same file can be picked again if removed
     e.target.value = '';
   };
@@ -57,8 +55,10 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
         ref={fileInputRef}
         type="file"
         accept="image/*"
+        multiple
         onChange={handleFileChange}
         className="hidden"
+        data-testid="gallery-input"
       />
       <input
         ref={cameraInputRef}

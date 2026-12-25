@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { useAlbumExport } from '@/hooks/use-album-export';
 import { useCurrentTeam } from '@/hooks/use-current-team';
 import { useToast } from '@/hooks/use-toast';
+import { useHoldAppUpdate } from '@/lib/app-update';
 import { generateAlbumPdf } from '@/services/album-pdf';
 import { exportService } from '@/services/export.service';
 import { type Post } from '@/services/posts.service';
@@ -39,6 +40,7 @@ export default function ExportPage() {
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
   const [previewPages, setPreviewPages] = useState<string[]>([]);
   const pageRef = useRef(0);
+  useHoldAppUpdate(count > 0 || generating || !!previewBlob);
 
   const { ref: sentinelRef, inView } = useInView({ rootMargin: '200px' });
 
@@ -51,7 +53,11 @@ export default function ExportPage() {
           page,
           PAGE_SIZE,
         );
-        setPosts((prev) => (page === 0 ? batch : [...prev, ...batch]));
+        setPosts((prev) => {
+          if (page === 0) return batch;
+          const known = new Set(prev.map((p) => p.id));
+          return [...prev, ...batch.filter((p) => !known.has(p.id))];
+        });
         setHasMore(batch.length === PAGE_SIZE);
         pageRef.current = page;
       } catch (err) {

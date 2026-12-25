@@ -7,6 +7,16 @@ export interface ThumbnailProgress {
   total: number;
 }
 
+/** Unlike a bare `fetch`, rejects on error responses. */
+export async function fetchBlob(
+  url: string,
+  signal?: AbortSignal,
+): Promise<Blob> {
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`Image request failed: ${res.status}`);
+  return res.blob();
+}
+
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -34,7 +44,8 @@ export const exportService = {
       .from('posts')
       .select('*')
       .eq('team_id', teamId)
-      .order('created_at', { ascending: true })
+      .order('taken_at', { ascending: true })
+      .order('id', { ascending: true })
       .range(from, to);
 
     if (error) throw error;
@@ -65,9 +76,7 @@ export const exportService = {
         const url = isSupabasePro
           ? await storageService.getOptimizedUrl(post.image_path!, 500, 90)
           : await storageService.getNonTransformedUrl(post.image_path!);
-        const res = await fetch(url, { signal });
-        const blob = await res.blob();
-        imageMap.set(post.id, await blobToBase64(blob));
+        imageMap.set(post.id, await blobToBase64(await fetchBlob(url, signal)));
       } catch (err) {
         if (signal?.aborted) break;
         console.error('Thumbnail fetch failed for post', post.id, err);
@@ -92,12 +101,9 @@ export const exportService = {
     signal?: AbortSignal,
   ): Promise<string> {
     const isSupabasePro = import.meta.env.VITE_SUPABASE_PRO === 'true';
-    console.log({ isSupabasePro });
     const url = isSupabasePro
       ? await storageService.getOptimizedUrl(imagePath, width, quality)
       : await storageService.getNonTransformedUrl(imagePath);
-    const res = await fetch(url, { signal });
-    const blob = await res.blob();
-    return blobToBase64(blob);
+    return blobToBase64(await fetchBlob(url, signal));
   },
 };

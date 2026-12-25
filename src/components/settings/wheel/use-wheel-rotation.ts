@@ -58,9 +58,15 @@ export function useWheelRotation({
   const activeIndex =
     ((Math.round(-rotation / angleStep) % itemCount) + itemCount) % itemCount;
 
+  // Report real moves only. Callers pass a new callback on every render, and
+  // reporting then would undo a cancelled preview.
+  const onChangeRef = useRef(onActiveIndexChange);
   useEffect(() => {
-    onActiveIndexChange?.(activeIndex);
-  }, [activeIndex, onActiveIndexChange]);
+    onChangeRef.current = onActiveIndexChange;
+  });
+  useEffect(() => {
+    onChangeRef.current?.(activeIndex);
+  }, [activeIndex]);
 
   const rotateToIndex = (index: number) => {
     setRotation(-index * angleStep);

@@ -48,11 +48,43 @@
     "title": "Rời đi sớm vậy sao? 🥺",
     "description": "Chúng mình sẽ nhớ bạn và những kỷ niệm lắm đấy! Bạn có chắc muốn rời nhóm này không?",
     "stay": "Mình ở lại!",
-    "confirm": "Vâng, rời nhóm"
+    "confirm": "Vâng, rời nhóm",
+    "unsent_one": "{{count}} kỷ niệm chưa gửi sẽ bị xóa.",
+    "unsent_other": "{{count}} kỷ niệm chưa gửi sẽ bị xóa."
   },
-  "comingSoon": {
-    "title": "Sắp ra mắt! 🚀",
-    "gotIt": "Đã hiểu!",
-    "body": "Chúng mình vẫn đang hoàn thiện chi tiết bài viết, bình luận và biểu cảm. Hãy đón chờ bản cập nhật tiếp theo nhé!"
-  }
+  "offline": "Bạn đang ngoại tuyến. Đây là những kỷ niệm đã lưu trên máy 📴",
+  "unavailable": "Chưa tải được chuyến đi. Hãy kiểm tra kết nối nhé!",
+  "sort": {
+    "label": "Sắp xếp",
+    "created_at": "Mới đăng",
+    "taken_at": "Theo ngày chụp"
+  },
+  "pending": {
+    "title": "Đang gửi",
+    "sending": "Đang gửi…",
+    "waiting": "Đang chờ đến lượt",
+    "offline": "Sẽ tự gửi khi có mạng",
+    "failed": "Không gửi được: chuyến đi đã đóng hoặc đã đủ số kỷ niệm.",
+    "discard": "Bỏ"
+  },
+  "comments": {
+    "title": "Bình luận",
+    "open_one": "{{count}} bình luận",
+    "open_other": "{{count}} bình luận",
+    "open_zero": "Bình luận",
+    "empty": "Chưa có bình luận nào. Hãy là người đầu tiên nhé! 💬",
+    "placeholder": "Viết bình luận…",
+    "send": "Gửi",
+    "delete": "Xóa bình luận",
+    "failed": "Không gửi được bình luận. Vui lòng thử lại.",
+    "deleteFailed": "Không xóa được bình luận. Vui lòng thử lại.",
+    "loadFailed": "Không tải được bình luận."
+  },
+  "detail": {
+    "title": "Chi tiết kỷ niệm",
+    "download": "Tải ảnh",
+    "imageAlt": "Ảnh kỷ niệm",
+    "downloadFailed": "Không tải được ảnh. Vui lòng thử lại."
+  },
+  "takenOn": "Chụp ngày {{date}}"
 }

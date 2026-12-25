@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useToast } from '@/hooks/use-toast';
+import { useHoldAppUpdate } from '@/lib/app-update';
 import type { PublicTeam } from '@/services/public-team.service';
 import {
   type ZipProgress,
@@ -26,6 +27,7 @@ export function usePhotoZip() {
   const [phase, setPhase] = useState<ZipPhase>('idle');
   const [progress, setProgress] = useState<ZipProgress | null>(null);
   const runningRef = useRef(false);
+  useHoldAppUpdate(phase !== 'idle');
 
   const start = useCallback(
     async (team: PublicTeam | null) => {

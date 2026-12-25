@@ -1,5 +1,8 @@
 import imageCompression from 'browser-image-compression';
 
+// The storage bucket rejects anything larger.
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
 export async function compressImage(file: File): Promise<File> {
   const options = {
     maxSizeMB: 4, // Aim for ~4MB max
@@ -18,6 +21,7 @@ export async function compressImage(file: File): Promise<File> {
     return compressedFile;
   } catch (error) {
     console.error('Compression failed:', error);
+    if (file.size > MAX_UPLOAD_BYTES) throw error;
     return file; // Fallback to original
   }
 }

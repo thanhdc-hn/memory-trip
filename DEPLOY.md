@@ -7,7 +7,7 @@ a Supabase backend (database + storage) and a Netlify frontend (static site + se
 
 ## 1. Prerequisites
 
-- [Node.js](https://nodejs.org/) 18+ and [pnpm](https://pnpm.io/) (`npm i -g pnpm`)
+- [Node.js](https://nodejs.org/) 22+ and [pnpm](https://pnpm.io/) (`npm i -g pnpm`)
 - A free [Supabase](https://supabase.com/) account
 - A free [Netlify](https://netlify.com/) account
 - A clone of this repository
@@ -25,13 +25,18 @@ a Supabase backend (database + storage) and a Netlify frontend (static site + se
 ### 2.2 Run the database schema
 
 1. Open **SQL Editor** in the Supabase dashboard.
-2. Paste the entire contents of `supabase/migrations/20260603_schema.sql` (or `supabase/schema.sql`).
-3. Click **Run**.
+2. Run every file in `supabase/migrations/`, one at a time, in file name order:
+   `20260603_schema.sql`, then `20261225_hardening_and_memories.sql`.
 
-This creates the `teams`, `posts`, and `post_reactions` tables, the `public_team_preview`
-view, RLS policies, the `memory-images` storage bucket, and the helper functions.
+This creates the tables, RLS policies, the private `memory-images` storage bucket, and the
+functions the app calls.
 
-### 2.3 Collect your credentials
+### 2.3 Allow public Realtime channels
+
+In **Realtime → Settings**, keep **Allow public access** on. New posts, hearts and comments are
+announced on a public channel whose name contains the secret team id; messages carry ids only.
+
+### 2.4 Collect your credentials
 
 From **Project Settings → API**, copy:
 
@@ -53,19 +58,20 @@ Copy `.env.example` to `.env` and fill it in:
 # ===== Client-side (Vite - exposed to browser) =====
 VITE_SUPABASE_URL=https://<your-project>.supabase.co
 VITE_SUPABASE_ANON_KEY=<your-anon-key>
-VITE_SUPABASE_ADMIN_SECRET=<a-random-secret-string>
+VITE_SUPABASE_PRO=<true if the project has image transformations, else false>
 
 # ===== Server-side (Netlify Functions only) =====
 SUPABASE_URL=https://<your-project>.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>
 ADMIN_PASSWORD=<the-admin-login-password>
-ADMIN_SECRET=<same-value-as-VITE_SUPABASE_ADMIN_SECRET>
+ADMIN_SECRET=<a-random-secret, e.g. openssl rand -hex 32>
 ```
 
 Notes:
 
-- `ADMIN_PASSWORD` is the password you type on the hidden `/admin` page (open it by tapping the screen 10 times).
-- `VITE_SUPABASE_ADMIN_SECRET` and `ADMIN_SECRET` **must be identical** — they are the XOR key used to encode/decode the admin auth token between the browser and the Netlify functions.
+- `ADMIN_PASSWORD` is the password you type on the hidden `/admin` page (open it with 5 taps on the footer, then 5 taps outside it).
+- `ADMIN_SECRET` signs admin sessions and must stay on the server. Never put it in a `VITE_*` variable: those are readable by anyone who opens the site.
+- Changing `ADMIN_PASSWORD` or `ADMIN_SECRET` signs out every admin.
 
 ---
 
@@ -111,8 +117,8 @@ SPA routing is already handled by `public/_redirects` (`/* /index.html 200`).
 
 ### 5.3 Add environment variables
 
-In **Site settings → Environment variables**, add all 8 keys from your `.env`
-(`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SUPABASE_ADMIN_SECRET`,
+In **Site settings → Environment variables**, add all 7 keys from your `.env`
+(`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SUPABASE_PRO`,
 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, `ADMIN_SECRET`).
 
 ### 5.4 Deploy
@@ -120,7 +126,7 @@ In **Site settings → Environment variables**, add all 8 keys from your `.env`
 Trigger a deploy. Netlify builds the static site into `dist/` and publishes the admin
 functions under `/.netlify/functions/`:
 
-- `admin-teams-list`, `admin-teams-create`, `admin-teams-update`,
+- `admin-login`, `admin-teams-list`, `admin-teams-create`, `admin-teams-update`,
   `admin-teams-delete`, `admin-teams-clear-data`, `admin-storage`
 
 ---
@@ -128,19 +134,42 @@ functions under `/.netlify/functions/`:
 ## 6. Post-Deploy Checklist
 
 - [ ] Open the site — the home page loads.
-- [ ] Tap the screen 10 times → `/admin` appears → log in with `ADMIN_PASSWORD`.
+- [ ] Tap the footer 5 times, then outside it 5 times → `/admin` appears → log in with `ADMIN_PASSWORD`.
 - [ ] Create a team, then join it from the public flow and post a memory with an image.
-- [ ] Confirm the image appears (Supabase Storage `memory-images` bucket is public-read).
+- [ ] Confirm the image appears (the bucket is private; the app loads images through signed URLs).
+- [ ] Join the same team on a second device: a new post there shows up on the first one without a reload.
 - [ ] Install the PWA ("Add to Home Screen") to verify the service worker.
 
 ---
 
 ## 7. Troubleshooting
 
-| Symptom                         | Likely cause                                                             |
-| ------------------------------- | ------------------------------------------------------------------------ |
-| Admin login always fails        | `ADMIN_SECRET` ≠ `VITE_SUPABASE_ADMIN_SECRET`, or wrong `ADMIN_PASSWORD` |
-| Images upload but don't display | Storage bucket/policies not created — re-run the schema                  |
-| Posts can't be created          | Missing `x-team-id` flow, or team is locked / past `close_at`            |
-| `/admin` 401 on every call      | `SUPABASE_SERVICE_ROLE_KEY` missing or invalid in Netlify env            |
-| 404 on page refresh             | `_redirects` not published, or wrong publish directory                   |
+| Symptom                         | Likely cause                                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| Admin login always fails        | Wrong `ADMIN_PASSWORD`, or `ADMIN_SECRET` is not set; wait 10 minutes after too many tries |
+| Joining a team always fails     | `20261225_hardening_and_memories.sql` has not been run                                     |
+| New posts need a reload         | Public access is off in Realtime settings                                                  |
+| Images upload but don't display | Storage bucket/policies not created — re-run the schema                                    |
+| Posts can't be created          | Missing `x-team-id` flow, or team is locked / past `close_at`                              |
+| `/admin` 401 on every call      | `SUPABASE_SERVICE_ROLE_KEY` missing or invalid in Netlify env                              |
+| 404 on page refresh             | `_redirects` not published, or wrong publish directory                                     |
+
+---
+
+## 8. Upgrading an Existing Instance to `20261225`
+
+This migration removes functions the previous app version calls, so ship both together.
+A step-by-step checklist with SQL checks (in Vietnamese) is in
+[docs/operations/supabase-upgrade-checklist.md](./docs/operations/supabase-upgrade-checklist.md).
+
+1. Back up the database.
+2. Compare the policies in **Authentication → Policies** (including `storage.objects`) with
+   `20260603_schema.sql`. Policies are combined with OR: one you added by hand under another name
+   would stay active and could keep data open.
+3. In Netlify, set a **new** `ADMIN_SECRET` and a **new** `ADMIN_PASSWORD`, and delete
+   `VITE_SUPABASE_ADMIN_SECRET`. The old secret was part of the public JavaScript bundle.
+4. Run `20261225_hardening_and_memories.sql`, then deploy the app right away. It is safe to run again.
+5. Go through the checklist in section 6. Installed apps pick up the new version the next time they
+   are opened or refreshed; until then, joining and hearts can fail on the old one.
+
+Posts made before the upgrade have no recorded owner, so nobody can edit or delete them in the app.

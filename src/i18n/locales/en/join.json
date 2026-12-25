@@ -38,6 +38,8 @@
   "errors": {
     "empty": "Please enter a team code",
     "notFound": "Oops! Team not found. Please ask your trip organizer! 💫",
-    "network": "Network error. Please check your connection! 🌐"
+    "network": "Network error. Please check your connection! 🌐",
+    "throttled": "Too many tries. Please wait about 10 minutes and try again! ⏳",
+    "wrongPassword": "That secret key is not right. Try again! 🔑"
   }
 }

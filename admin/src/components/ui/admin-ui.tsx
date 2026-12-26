@@ -1,6 +1,23 @@
+import { Loader2, type LucideIcon } from 'lucide-react';
+
 import { type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
+
+/** Icon of an action button, replaced by a spinner while the action runs. */
+export function ActionIcon({
+  icon: Icon,
+  isPending,
+}: {
+  icon: LucideIcon;
+  isPending: boolean;
+}) {
+  return isPending ? (
+    <Loader2 className="h-4 w-4 animate-spin" />
+  ) : (
+    <Icon className="h-4 w-4" />
+  );
+}
 
 export function StatBadge({
   label,

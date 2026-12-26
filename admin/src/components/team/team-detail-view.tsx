@@ -18,8 +18,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { URL_PATH } from '@/utils/constants.ts';
 
-import { StatBadge } from '@admin/components/ui/admin-ui';
+import { ActionIcon, StatBadge } from '@admin/components/ui/admin-ui';
 import { ConfirmDialog, DangerZone } from '@admin/components/ui/danger-zone';
+import { usePendingAction } from '@admin/hooks/use-pending-action';
 import { useTeams } from '@admin/hooks/use-teams';
 import type { Team } from '@admin/services/team.service';
 
@@ -31,9 +32,9 @@ export function TeamDetailView({
 }: {
   team: Team;
   onBack?: () => void;
-  onClearData: () => void;
-  onDeleteTeam: () => void;
-  onLockTimeline: () => void;
+  onClearData: () => Promise<unknown>;
+  onDeleteTeam: () => Promise<unknown>;
+  onLockTimeline: () => Promise<unknown>;
 }) {
   const { updateTeam } = useTeams();
   const [name, setName] = useState(team.name);
@@ -42,6 +43,8 @@ export function TeamDetailView({
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
+  const lockAction = usePendingAction();
+  const reopenAction = usePendingAction();
 
   const closeAt = team.close_at ? dayjs(team.close_at) : null;
   const isCloseScheduled = !!closeAt && closeAt.isAfter(dayjs());
@@ -208,9 +211,10 @@ export function TeamDetailView({
             <Button
               className="h-11 w-full gap-2 rounded-xl"
               disabled={!hasChanges || isUpdating || !name || !inviteCode}
+              aria-busy={isUpdating}
               onClick={handleUpdate}
             >
-              <Save className="h-4 w-4" />
+              <ActionIcon icon={Save} isPending={isUpdating} />
               {isUpdating ? 'Saving...' : 'Save Changes'}
             </Button>
           </CardContent>
@@ -223,14 +227,15 @@ export function TeamDetailView({
           <Button
             variant="outline"
             className="h-14 justify-start gap-3 rounded-2xl"
-            onClick={onLockTimeline}
+            onClick={() => lockAction.run(onLockTimeline)}
+            disabled={lockAction.isPending}
+            aria-busy={lockAction.isPending}
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
-              {team.is_locked ? (
-                <Lock className="h-4 w-4" />
-              ) : (
-                <Shield className="h-4 w-4" />
-              )}
+              <ActionIcon
+                icon={team.is_locked ? Lock : Shield}
+                isPending={lockAction.isPending}
+              />
             </div>
             <div className="flex flex-col items-start">
               <span className="text-sm font-bold">
@@ -244,10 +249,15 @@ export function TeamDetailView({
             <Button
               variant="outline"
               className="h-14 justify-start gap-3 rounded-2xl"
-              onClick={handleCancelClose}
+              onClick={() => reopenAction.run(handleCancelClose)}
+              disabled={reopenAction.isPending}
+              aria-busy={reopenAction.isPending}
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-amber-600">
-                <CalendarX className="h-4 w-4" />
+                <ActionIcon
+                  icon={CalendarX}
+                  isPending={reopenAction.isPending}
+                />
               </div>
               <div className="flex flex-col items-start">
                 <span className="text-sm font-bold">
@@ -262,10 +272,15 @@ export function TeamDetailView({
             <Button
               variant="outline"
               className="h-14 justify-start gap-3 rounded-2xl"
-              onClick={handleCancelClose}
+              onClick={() => reopenAction.run(handleCancelClose)}
+              disabled={reopenAction.isPending}
+              aria-busy={reopenAction.isPending}
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-green-100 text-green-600">
-                <RotateCcw className="h-4 w-4" />
+                <ActionIcon
+                  icon={RotateCcw}
+                  isPending={reopenAction.isPending}
+                />
               </div>
               <div className="flex flex-col items-start">
                 <span className="text-sm font-bold">Reopen Trip</span>

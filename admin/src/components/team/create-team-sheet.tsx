@@ -1,3 +1,5 @@
+import { Loader2 } from 'lucide-react';
+
 import { type FormEvent, useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -80,7 +82,7 @@ export function CreateTeamSheet({
   return (
     <Modal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => !isSubmitting && onOpenChange(next)}
       title="Create New Team"
       description="Set up a new space for memories."
       contentClassName="sm:max-w-[425px] rounded-3xl"
@@ -167,7 +169,7 @@ export function CreateTeamSheet({
           <Button
             type="button"
             variant="outline"
-            className="flex-1 rounded-xl"
+            className="flex-1 rounded-xl px-3"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
           >
@@ -175,9 +177,11 @@ export function CreateTeamSheet({
           </Button>
           <Button
             type="submit"
-            className="flex-1 rounded-xl"
+            className="flex-1 gap-2 rounded-xl px-3"
             disabled={!name || !inviteCode || isSubmitting}
+            aria-busy={isSubmitting}
           >
+            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {isSubmitting ? 'Creating...' : 'Create Team'}
           </Button>
         </div>

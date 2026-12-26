@@ -1,7 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { HardDrive, Loader2, Plus, Search } from 'lucide-react';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { ShareTeamModal } from '@/components/share/share-team-modal';
 import { Button } from '@/components/ui/button';
@@ -42,17 +43,12 @@ export default function AdminDashboard() {
   const [qrTeamId, setQrTeamId] = useState<string | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [storageSize, setStorageSize] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    teamService
-      .getStorageUsage()
-      .then((d) => {
-        setStorageSize(d.total_size);
-      })
-      .catch(() => {});
-  }, [isAuthenticated]);
+  const { data: storage, isLoading: isStorageLoading } = useQuery({
+    queryKey: ['storage'],
+    queryFn: () => teamService.getStorageUsage(),
+    enabled: isAuthenticated === true,
+  });
+  const storageSize = storage?.total_size ?? null;
 
   if (isAuthenticated === null || isAuthLoading) return null; // Initial check
 
@@ -158,9 +154,15 @@ export default function AdminDashboard() {
                   <span className="text-primary/70 text-xs font-bold tracking-wider uppercase">
                     Storage Usage
                   </span>
-                  <span className="text-xs font-bold text-gray-500">
-                    {storageSize !== null ? `${formatStorageSize()}` : '...'} /
-                    5 GB
+                  <span className="flex items-center gap-1 text-xs font-bold text-gray-500">
+                    {isStorageLoading ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : storageSize !== null ? (
+                      formatStorageSize()
+                    ) : (
+                      '—'
+                    )}
+                    <span>/ 5 GB</span>
                   </span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">

@@ -1,4 +1,4 @@
-import { AlertTriangle, Eraser, Trash2 } from 'lucide-react';
+import { AlertTriangle, Eraser, Loader2, Trash2 } from 'lucide-react';
 
 import { useState } from 'react';
 
@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
+
+import { usePendingAction } from '@admin/hooks/use-pending-action';
 
 export function ConfirmDialog({
   open,
@@ -30,18 +32,26 @@ export function ConfirmDialog({
   description: string;
   confirmText: string;
   confirmVariant?: 'default' | 'destructive' | 'outline' | 'secondary';
-  onConfirm: () => void;
+  onConfirm: () => Promise<unknown>;
   requireMatch?: boolean;
   matchValue?: string;
 }) {
   const [inputValue, setInputValue] = useState('');
 
+  const { isPending, run } = usePendingAction();
+
   const canConfirm = !requireMatch || inputValue === matchValue;
+
+  const handleConfirm = async () => {
+    if (!(await run(onConfirm))) return;
+    onOpenChange(false);
+    setInputValue('');
+  };
 
   return (
     <Modal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => !isPending && onOpenChange(next)}
       title={title}
       description={description}
       contentClassName="sm:max-w-[400px] rounded-3xl"
@@ -58,6 +68,7 @@ export function ConfirmDialog({
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Type here..."
+              disabled={isPending}
               className="rounded-xl border-red-100 focus:ring-red-500"
             />
           </div>
@@ -65,22 +76,25 @@ export function ConfirmDialog({
         <div className="flex gap-3">
           <Button
             variant="outline"
-            className="flex-1 rounded-xl"
+            className="flex-1 rounded-xl px-3"
             onClick={() => onOpenChange(false)}
+            disabled={isPending}
           >
             Cancel
           </Button>
           <Button
             variant={confirmVariant}
-            className="flex-1 rounded-xl"
-            disabled={!canConfirm}
-            onClick={() => {
-              onConfirm();
-              onOpenChange(false);
-              setInputValue('');
-            }}
+            className="flex-1 rounded-xl px-3"
+            disabled={!canConfirm || isPending}
+            aria-busy={isPending}
+            aria-label={confirmText}
+            onClick={handleConfirm}
           >
-            {confirmText}
+            {isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              confirmText
+            )}
           </Button>
         </div>
       </div>
@@ -94,8 +108,8 @@ export function DangerZone({
   onClearData,
 }: {
   teamName: string;
-  onDeleteTeam: () => void;
-  onClearData: () => void;
+  onDeleteTeam: () => Promise<unknown>;
+  onClearData: () => Promise<unknown>;
 }) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);

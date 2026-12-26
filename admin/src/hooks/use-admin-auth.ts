@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { teamService } from '@/services/team.service';
-import { STORAGE_KEY } from '@/utils/constants';
 import storage from '@/utils/storage.ts';
+
+import { teamService } from '@admin/services/team.service';
+import { STORAGE_KEY } from '@admin/utils/constants';
 
 export function useAdminAuth() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);

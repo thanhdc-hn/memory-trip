@@ -37,6 +37,11 @@ src/
 ├── app.tsx             # Component gốc của ứng dụng
 ├── main.tsx            # Điểm khởi đầu của ứng dụng (Entry point)
 └── style.css           # Cấu hình style toàn cục và Tailwind v4 theme
+
+admin/                  # Site quản trị, build và deploy riêng
+├── src/                # Giao diện admin, dùng lại component trong src/ ở trên
+├── netlify/            # Netlify Functions của admin
+└── netlify.toml        # Cấu hình deploy
 ```
 
 ## 🚀 Bắt đầu dự án
@@ -58,12 +63,18 @@ VITE_SUPABASE_URL=your_supabase_url
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-Các biến phía server cho trang admin nằm trong `.env.example` và [DEPLOY.md](./DEPLOY.md).
+Các biến của site admin nằm trong `.env.example` và [DEPLOY.md](./DEPLOY.md).
 
 ### Chạy chế độ phát triển
 
 ```bash
 pnpm dev
+```
+
+Site admin cần Netlify CLI để chạy kèm functions, mở tại `http://localhost:8888`:
+
+```bash
+pnpm dev:admin
 ```
 
 ### Kiểm tra trước khi tạo PR
@@ -72,20 +83,21 @@ pnpm dev
 pnpm typecheck && pnpm lint && pnpm test
 ```
 
-CI (`.github/workflows/ci.yml`) chạy các bước này và `pnpm build`. Test RLS trong `supabase/tests` chạy migration trên
+CI (`.github/workflows/ci.yml`) chạy các bước này, `pnpm build` và `pnpm build:admin`. Test RLS trong `supabase/tests` chạy migration trên
 PGlite nên không cần Docker hay project Supabase.
 
 ### Xây dựng sản phẩm
 
 ```bash
-pnpm build
+pnpm build        # app công khai -> dist/
+pnpm build:admin  # site admin -> admin/dist/
 ```
 
 ## 📝 Ghi chú cho lập trình viên
 
 ### 1. Path Alias
 
-Dự án sử dụng `@/*` làm alias cho thư mục `src/`.
+Dự án sử dụng `@/*` làm alias cho thư mục `src/`, và `@admin/*` cho `admin/src/` (chỉ dùng trong site admin).
 Ví dụ: `import Button from '@/components/button';`
 
 ### 2. Định tuyến (Routing)
@@ -123,7 +135,7 @@ Hàm `clear` có hỗ trợ tùy chọn `keep` để giữ lại các key cần 
 - Sử dụng `src/utils/storage.ts` cho tất cả các thao tác với `localStorage`.
 - Tránh sử dụng các thẻ tiêu đề như `h1`, `h2`, v.v. Ưu tiên sử dụng `div`, `span`, hoặc `p` với định dạng CSS phù hợp
   để đảm bảo tính linh hoạt và phong cách thiết kế của ứng dụng.
-- Lối vào bí mật cho Admin: Chạm 5 lần vào footer rồi 5 lần ra ngoài footer để mở trang `/admin`.
+- App công khai không được import code từ `admin/`.
 
 ### 8. Cấu trúc Database & Bảo mật (Supabase & Netlify Functions)
 
@@ -141,14 +153,14 @@ Dự án sử dụng kiến trúc bảo mật nhiều lớp:
 2. **Sửa/xóa nội dung của mình**: Dùng header `x-device-token`, tạo ngẫu nhiên trên từng máy. Xóa dữ liệu trình duyệt là
    mất quyền sửa các bài cũ.
 3. **Admin (Teams CRUD)**: **Không** gọi trực tiếp Supabase từ frontend mà dùng **Netlify Functions**
-   (`/netlify/functions/admin-*`) với `SUPABASE_SERVICE_ROLE_KEY` chỉ có ở server. Mỗi request gửi token phiên trong
+   (`admin/netlify/functions/admin-*`) với `SUPABASE_SERVICE_ROLE_KEY` chỉ có ở server của site admin. Mỗi request gửi token phiên trong
    header `x-admin-auth`.
 
 ### 9. Netlify Functions (Backend Layer)
 
-Các API quản trị được đặt tại `netlify/functions/`:
+Các API quản trị được đặt tại `admin/netlify/functions/`:
 
-- `admin-login`: Kiểm tra mật khẩu, trả về token phiên có hạn 30 phút.
+- `admin-login`: Kiểm tra mật khẩu, trả về token phiên có hạn 1 giờ.
 - `admin-teams-list`: Lấy danh sách team.
 - `admin-teams-create`: Tạo team mới.
 - `admin-teams-update`: Cập nhật thông tin/trạng thái khóa team.
@@ -156,7 +168,7 @@ Các API quản trị được đặt tại `netlify/functions/`:
 - `admin-teams-clear-data`: Xóa toàn bộ bài và ảnh của team.
 - `admin-storage`: Xem dung lượng ảnh đã dùng.
 
-Sử dụng `src/services/team.service.ts` để gọi các API này từ giao diện.
+Sử dụng `admin/src/services/team.service.ts` để gọi các API này từ giao diện.
 
 ## 📱 PWA (Progressive Web App)
 

@@ -1,0 +1,5 @@
+@import '../../src/style.css';
+
+/* Shared components live outside this app's root, so Tailwind must be told. */
+@source '../../src/components/ui';
+@source '../../src/components/share';

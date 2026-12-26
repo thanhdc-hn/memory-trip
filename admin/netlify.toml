@@ -1,0 +1,9 @@
+# Used by the admin site only: its "Package directory" in Netlify is `admin`.
+# Paths are relative to the repository root.
+[build]
+  command = "pnpm build:admin"
+  publish = "admin/dist"
+  ignore = "node ./scripts/netlify-ignore.mjs"
+
+[functions]
+  directory = "admin/netlify/functions"

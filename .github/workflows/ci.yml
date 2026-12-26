@@ -33,3 +33,6 @@ jobs:
         env:
           VITE_SUPABASE_URL: http://localhost:54321
           VITE_SUPABASE_ANON_KEY: ci-placeholder
+      - run: pnpm build:admin
+        env:
+          VITE_PUBLIC_SITE_URL: http://localhost:5173

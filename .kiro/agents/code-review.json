@@ -19,7 +19,7 @@
   },
   "resources": [
     "file://src/**/*.{ts,tsx}",
-    "file://netlify/functions/**/*",
+    "file://admin/netlify/functions/**/*",
     "file://supabase/migrations/**/*.sql",
     "file://package.json",
     "file://tsconfig.json",

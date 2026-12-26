@@ -1,15 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { toast } from '@/hooks/use-toast';
+
 import {
   type CreateTeamInput,
   type Team,
   type UpdateTeamInput,
   teamService,
-} from '@/services/team.service';
+} from '@admin/services/team.service';
+import { STORAGE_KEY } from '@admin/utils/constants';
 
 export function useTeams() {
   const queryClient = useQueryClient();
+  // Returned by the mutations, so they stay pending until the list is fresh.
+  const refreshTeams = () =>
+    queryClient.invalidateQueries({ queryKey: ['teams'] });
 
   const {
     data: teams = [],
@@ -17,7 +22,7 @@ export function useTeams() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ['teams', localStorage.getItem('admin_auth_token')],
+    queryKey: ['teams', localStorage.getItem(STORAGE_KEY.ADMIN_AUTH_TOKEN)],
     queryFn: () => teamService.getTeams(),
     throwOnError: (err: any) => err.message === 'Unauthorized',
   });
@@ -25,11 +30,11 @@ export function useTeams() {
   const createMutation = useMutation({
     mutationFn: (input: CreateTeamInput) => teamService.createTeam(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['teams'] });
       toast({
         title: 'Team Created',
         description: 'New team has been successfully created.',
       });
+      return refreshTeams();
     },
     onError: (err: any) => {
       if (err.message?.includes('teams_invite_code_key')) {
@@ -73,9 +78,7 @@ export function useTeams() {
         variant: 'destructive',
       });
     },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['teams'] });
-    },
+    onSettled: refreshTeams,
     onSuccess: () => {
       toast({
         title: 'Team Updated',
@@ -110,9 +113,7 @@ export function useTeams() {
         variant: 'destructive',
       });
     },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['teams'] });
-    },
+    onSettled: refreshTeams,
     onSuccess: () => {
       toast({
         title: 'Team Deleted',
@@ -125,11 +126,11 @@ export function useTeams() {
   const clearDataMutation = useMutation({
     mutationFn: (id: string) => teamService.clearTeamData(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['teams'] });
       toast({
         title: 'Data Cleared',
         description: 'All posts and images have been removed.',
       });
+      return refreshTeams();
     },
     onError: (err: any) => {
       toast({
@@ -169,9 +170,7 @@ export function useTeams() {
         variant: 'destructive',
       });
     },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['teams'] });
-    },
+    onSettled: refreshTeams,
     onSuccess: (data) => {
       toast({
         title: data.is_locked ? 'Team Locked' : 'Team Unlocked',

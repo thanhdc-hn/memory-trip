@@ -1,5 +1,7 @@
 import storage from '@/utils/storage.ts';
 
+import { STORAGE_KEY } from '@admin/utils/constants';
+
 export interface Team {
   id: string;
   name: string;
@@ -33,7 +35,7 @@ async function apiFetch<T>(
   endpoint: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const token = storage.get<string>('admin_auth_token');
+  const token = storage.get<string>(STORAGE_KEY.ADMIN_AUTH_TOKEN);
 
   const headers = {
     'Content-Type': 'application/json',

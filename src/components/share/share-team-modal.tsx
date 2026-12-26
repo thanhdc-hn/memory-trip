@@ -11,15 +11,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { URL_PATH } from '@/utils/constants';
+import { getInviteUrl } from '@/utils/invite-url';
 
 interface ShareTeamModalProps {
   team: { name: string; invite_code: string } | null;
   isOpen: boolean;
   onClose: () => void;
+  /** Origin of the public app, when it is not the current one. */
+  siteUrl?: string;
 }
 
-export function ShareTeamModal({ team, isOpen, onClose }: ShareTeamModalProps) {
+export function ShareTeamModal({
+  team,
+  isOpen,
+  onClose,
+  siteUrl,
+}: ShareTeamModalProps) {
   const { t } = useTranslation('share');
   const [canShare, setCanShare] = useState(false);
 
@@ -29,7 +36,7 @@ export function ShareTeamModal({ team, isOpen, onClose }: ShareTeamModalProps) {
 
   if (!team) return null;
 
-  const inviteUrl = `${window.location.origin}${URL_PATH.JOIN}/${team.invite_code}`;
+  const inviteUrl = getInviteUrl(team.invite_code, siteUrl);
 
   const QRComponent = (QRCode as any).default || QRCode;
 

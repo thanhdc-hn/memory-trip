@@ -1,24 +1,27 @@
+import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { HardDrive, Loader2, Plus, Search } from 'lucide-react';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { AdminAuthModal } from '@/components/admin/auth/admin-auth-modal';
-import {
-  AdminHeader,
-  AdminLayout,
-} from '@/components/admin/layout/admin-layout';
-import { CreateTeamSheet } from '@/components/admin/team/create-team-sheet';
-import { TeamCard } from '@/components/admin/team/team-card';
-import { TeamDetailView } from '@/components/admin/team/team-detail-view';
-import { EmptyState } from '@/components/admin/ui/admin-ui';
 import { ShareTeamModal } from '@/components/share/share-team-modal';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { useAdminAuth } from '@/hooks/use-admin-auth';
-import { useTeams } from '@/hooks/use-teams';
-import { teamService } from '@/services/team.service';
+
+import { AdminAuthModal } from '@admin/components/auth/admin-auth-modal';
+import {
+  AdminHeader,
+  AdminLayout,
+} from '@admin/components/layout/admin-layout';
+import { CreateTeamSheet } from '@admin/components/team/create-team-sheet';
+import { TeamCard } from '@admin/components/team/team-card';
+import { TeamDetailView } from '@admin/components/team/team-detail-view';
+import { EmptyState } from '@admin/components/ui/admin-ui';
+import { useAdminAuth } from '@admin/hooks/use-admin-auth';
+import { useTeams } from '@admin/hooks/use-teams';
+import { teamService } from '@admin/services/team.service';
+import { PUBLIC_SITE_URL } from '@admin/utils/constants';
 
 export default function AdminDashboard() {
   const {
@@ -40,17 +43,12 @@ export default function AdminDashboard() {
   const [qrTeamId, setQrTeamId] = useState<string | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [storageSize, setStorageSize] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!isAuthenticated) return;
-    teamService
-      .getStorageUsage()
-      .then((d) => {
-        setStorageSize(d.total_size);
-      })
-      .catch(() => {});
-  }, [isAuthenticated]);
+  const { data: storage, isLoading: isStorageLoading } = useQuery({
+    queryKey: ['storage'],
+    queryFn: () => teamService.getStorageUsage(),
+    enabled: isAuthenticated === true,
+  });
+  const storageSize = storage?.total_size ?? null;
 
   if (isAuthenticated === null || isAuthLoading) return null; // Initial check
 
@@ -156,9 +154,15 @@ export default function AdminDashboard() {
                   <span className="text-primary/70 text-xs font-bold tracking-wider uppercase">
                     Storage Usage
                   </span>
-                  <span className="text-xs font-bold text-gray-500">
-                    {storageSize !== null ? `${formatStorageSize()}` : '...'} /
-                    5 GB
+                  <span className="flex items-center gap-1 text-xs font-bold text-gray-500">
+                    {isStorageLoading ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : storageSize !== null ? (
+                      formatStorageSize()
+                    ) : (
+                      '—'
+                    )}
+                    <span>/ 5 GB</span>
                   </span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
@@ -256,6 +260,7 @@ export default function AdminDashboard() {
         team={teams.find((t) => t.id === qrTeamId) || null}
         isOpen={!!qrTeamId}
         onClose={() => setQrTeamId(null)}
+        siteUrl={PUBLIC_SITE_URL}
       />
     </AdminLayout>
   );

@@ -1,6 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
-export const ADMIN_SESSION_MS = 30 * 60 * 1000;
+export const ADMIN_SESSION_MS = 60 * 60 * 1000;
 
 interface AdminCredentials {
   password: string;

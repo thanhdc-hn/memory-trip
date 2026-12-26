@@ -9,14 +9,16 @@ import {
   Unlock,
 } from 'lucide-react';
 
-import { type MouseEvent } from 'react';
-
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { toast } from '@/hooks/use-toast';
-import type { Team } from '@/services/team.service';
-import { URL_PATH } from '@/utils/constants.ts';
+import { getInviteUrl } from '@/utils/invite-url';
+
+import { ActionIcon } from '@admin/components/ui/admin-ui';
+import { usePendingAction } from '@admin/hooks/use-pending-action';
+import type { Team } from '@admin/services/team.service';
+import { PUBLIC_SITE_URL } from '@admin/utils/constants';
 
 export type { Team };
 
@@ -27,13 +29,14 @@ export function TeamCard({
   onClick,
 }: {
   team: Team;
-  onToggleLock: (id: string) => void;
+  onToggleLock: (id: string) => Promise<unknown>;
   onClick: (id: string) => void;
   onQRGenerate: (id: string) => void;
 }) {
-  const copyInviteLink = (e: MouseEvent) => {
-    e.stopPropagation();
-    const link = `${window.location.origin}${URL_PATH.JOIN}/${team.invite_code}`;
+  const { isPending, run } = usePendingAction();
+
+  const copyInviteLink = () => {
+    const link = getInviteUrl(team.invite_code, PUBLIC_SITE_URL);
     navigator.clipboard.writeText(link);
     toast({
       title: 'Link Copied!',
@@ -99,7 +102,11 @@ export function TeamCard({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* A click on a disabled button lands here: keep it from opening the team. */}
+        <div
+          className="flex items-center gap-2"
+          onClick={(e) => e.stopPropagation()}
+        >
           <Button
             variant="outline"
             size="sm"
@@ -114,10 +121,7 @@ export function TeamCard({
               variant="outline"
               size="icon"
               className="hover:text-primary h-9 w-9 rounded-xl text-gray-400"
-              onClick={(e) => {
-                e.stopPropagation();
-                onQRGenerate(team.id);
-              }}
+              onClick={() => onQRGenerate(team.id)}
               title={'Generate QR Invite'}
             >
               <QrCode className="h-4 w-4" />
@@ -128,17 +132,15 @@ export function TeamCard({
               variant="outline"
               size="icon"
               className="hover:text-primary h-9 w-9 rounded-xl text-gray-400"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleLock(team.id);
-              }}
+              onClick={() => run(() => onToggleLock(team.id))}
+              disabled={isPending}
+              aria-busy={isPending}
               title={team.is_locked ? 'Unlock' : 'Lock'}
             >
-              {team.is_locked ? (
-                <Unlock className="h-4 w-4" />
-              ) : (
-                <Lock className="h-4 w-4" />
-              )}
+              <ActionIcon
+                icon={team.is_locked ? Unlock : Lock}
+                isPending={isPending}
+              />
             </Button>
           </div>
         </div>

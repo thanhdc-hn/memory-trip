@@ -7,9 +7,6 @@ import MainLayout from '@/layouts/main-layout';
 
 const Home = withSuspense(lazy(() => import('@/views/home')));
 const About = withSuspense(lazy(() => import('@/views/about')));
-const AdminDashboard = withSuspense(
-  lazy(() => import('@/views/admin/dashboard')),
-);
 const Join = withSuspense(lazy(() => import('@/views/join')));
 const Timeline = withSuspense(lazy(() => import('@/views/timeline')));
 const Export = withSuspense(lazy(() => import('@/views/export')));
@@ -33,10 +30,6 @@ export const routes = [
       {
         path: 'about',
         element: <About />,
-      },
-      {
-        path: 'admin',
-        element: <AdminDashboard />,
       },
       {
         path: 'join/:inviteCode',

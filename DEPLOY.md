@@ -123,7 +123,8 @@ In **Site settings → Environment variables**, add all 7 keys from your `.env`
 
 ### 5.4 Your contact address and privacy page
 
-Set `CONTACT_EMAIL` in `src/utils/constants.ts` to your own address, and check that the text in
+Set `CONTACT_EMAIL` and `CONTACT_ZALO` in `src/utils/constants.ts` to your own (an empty
+`CONTACT_ZALO` hides Zalo), and check that the text in
 `src/i18n/locales/*/privacy.json` matches how you run your instance.
 
 ### 5.5 Deploy

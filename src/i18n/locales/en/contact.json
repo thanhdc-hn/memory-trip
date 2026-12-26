@@ -1,0 +1,22 @@
+{
+  "title": "Contact",
+  "link": "Contact",
+  "intro": "Need help, or want a trip for your own group? Send Memory Trip a message.",
+  "copyValue": "Copy {{value}}",
+  "zalo": {
+    "hint": "Best for a quick question.",
+    "action": "Message on Zalo"
+  },
+  "email": {
+    "hint": "Best for sending screenshots or asking to have data deleted.",
+    "action": "Send an email"
+  },
+  "topicsTitle": "What to include",
+  "topics": [
+    "A new trip: its name, the number of people and the travel dates.",
+    "The group password is sent only once, when you request the trip. Save it right away.",
+    "A problem: your group name, your phone model and a screenshot.",
+    "Deleting a memory or photo: your group name and the memory you mean.",
+    "Do not send passwords for your other accounts. Memory Trip never asks for them."
+  ]
+}

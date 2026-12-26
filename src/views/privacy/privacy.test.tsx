@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 import i18n, { SUPPORTED_LANGUAGES } from '@/i18n';
 import { resources } from '@/i18n/resources';
-import { CONTACT_EMAIL } from '@/utils/constants';
+import { URL_PATH } from '@/utils/constants';
 
 import Privacy from '.';
 
@@ -34,9 +34,8 @@ describe('Privacy page', () => {
     ]);
     for (const item of sections.flatMap((s) => s.items))
       expect(screen.getByText(item)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: CONTACT_EMAIL })).toHaveAttribute(
-      'href',
-      `mailto:${CONTACT_EMAIL}`,
-    );
+    expect(
+      screen.getByRole('link', { name: resources[lng].contact.title }),
+    ).toHaveAttribute('href', URL_PATH.CONTACT);
   });
 });

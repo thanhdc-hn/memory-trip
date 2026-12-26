@@ -33,7 +33,9 @@
     "title": "Nhập mã nhóm",
     "description": "Nhập mã bí mật để tham gia chuyến đi! ✈️",
     "submit": "Tham gia nhóm",
-    "hint": "Hỏi người tổ chức chuyến đi để lấy mã nhé!"
+    "hint": "Hỏi người tổ chức chuyến đi để lấy mã nhé!",
+    "noCode": "Chưa có nhóm?",
+    "contact": "Liên hệ để tạo chuyến đi"
   },
   "errors": {
     "empty": "Vui lòng nhập mã nhóm",

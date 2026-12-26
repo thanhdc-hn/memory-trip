@@ -34,6 +34,8 @@ export const STORAGE_KEY = {
 export const IMAGE_CACHE_NAME = 'memory-images';
 
 export const CONTACT_EMAIL = 'thanh.duong1@ntq-solution.com.vn';
+// Phone number of the Zalo account. Empty hides Zalo from the contact page.
+export const CONTACT_ZALO: string = '0358 500 889';
 
 export const URL_PATH = {
   HOME: '/',
@@ -42,4 +44,5 @@ export const URL_PATH = {
   JOIN: '/join',
   EXPORT: '/export',
   PRIVACY: '/privacy',
+  CONTACT: '/contact',
 };

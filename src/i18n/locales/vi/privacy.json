@@ -2,7 +2,6 @@
   "title": "Quyền riêng tư",
   "link": "Quyền riêng tư",
   "updated": "Cập nhật: {{date}}",
-  "back": "Quay lại",
   "intro": "Memory Trip là cuốn sổ lưu niệm chung của nhóm bạn. Trang này giải thích app lưu những gì, ai xem được và bạn xóa bằng cách nào.",
   "sections": [
     {
@@ -19,7 +18,8 @@
         "Nội dung bạn đăng: biệt danh, ảnh, chú thích, địa điểm bạn tự nhập, ngày chụp, bình luận và thời điểm đăng.",
         "Tim bạn thả, gắn với một mã ngẫu nhiên thay cho tên của bạn.",
         "Một chuỗi được mã hóa từ mã bí mật trên máy bạn, để chỉ bạn mới sửa hoặc xóa được bài và bình luận của mình.",
-        "Địa chỉ IP khi bạn nhập mật khẩu nhóm, để chặn việc dò mật khẩu. App xóa ngay khi bạn nhập đúng. Nếu nhập sai, địa chỉ này hết tác dụng sau 10 phút và được dọn khi đã quá một ngày, vào lần tiếp theo có người nhập mật khẩu."
+        "Địa chỉ IP khi bạn nhập mật khẩu nhóm, để chặn việc dò mật khẩu. App xóa ngay khi bạn nhập đúng. Nếu nhập sai, địa chỉ này hết tác dụng sau 10 phút và được dọn khi đã quá một ngày, vào lần tiếp theo có người nhập mật khẩu.",
+        "Khi bạn liên hệ, chúng tôi nhận được tin nhắn cùng địa chỉ email hoặc tên Zalo của bạn, và chỉ dùng để trả lời bạn."
       ]
     },
     {
@@ -78,6 +78,6 @@
   ],
   "contact": {
     "title": "Liên hệ",
-    "body": "Để hỏi về dữ liệu của bạn hoặc yêu cầu xóa, hãy gửi email và ghi rõ tên nhóm cùng bài bạn muốn nói đến."
+    "body": "Để hỏi về dữ liệu của bạn hoặc yêu cầu xóa, hãy nhắn cho chúng tôi và ghi rõ tên nhóm cùng bài bạn muốn nói đến."
   }
 }

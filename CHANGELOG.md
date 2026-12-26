@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Privacy page at `/privacy` in Vietnamese, English and Japanese, linked from the footer of every page
+- Contact page at `/contact` with email and Zalo, linked from the team code dialog, plus a floating Zalo button on the home page
 - Edit and delete your own memories; short comments on memories
 - Share up to 10 photos at once, each with its own caption
 - Photo date (from EXIF) and location, with a "By photo date" timeline order. Albums and ZIP files are ordered by photo date

@@ -1,4 +1,5 @@
 import enCommon from './locales/en/common.json';
+import enContact from './locales/en/contact.json';
 import enExport from './locales/en/export.json';
 import enHome from './locales/en/home.json';
 import enJoin from './locales/en/join.json';
@@ -8,6 +9,7 @@ import enPrivacy from './locales/en/privacy.json';
 import enShare from './locales/en/share.json';
 import enTimeline from './locales/en/timeline.json';
 import jaCommon from './locales/ja/common.json';
+import jaContact from './locales/ja/contact.json';
 import jaExport from './locales/ja/export.json';
 import jaHome from './locales/ja/home.json';
 import jaJoin from './locales/ja/join.json';
@@ -17,6 +19,7 @@ import jaPrivacy from './locales/ja/privacy.json';
 import jaShare from './locales/ja/share.json';
 import jaTimeline from './locales/ja/timeline.json';
 import viCommon from './locales/vi/common.json';
+import viContact from './locales/vi/contact.json';
 import viExport from './locales/vi/export.json';
 import viHome from './locales/vi/home.json';
 import viJoin from './locales/vi/join.json';
@@ -39,6 +42,7 @@ export const resources = {
     export: enExport,
     misc: enMisc,
     privacy: enPrivacy,
+    contact: enContact,
   },
   vi: {
     common: viCommon,
@@ -50,6 +54,7 @@ export const resources = {
     export: viExport,
     misc: viMisc,
     privacy: viPrivacy,
+    contact: viContact,
   },
   ja: {
     common: jaCommon,
@@ -61,5 +66,6 @@ export const resources = {
     export: jaExport,
     misc: jaMisc,
     privacy: jaPrivacy,
+    contact: jaContact,
   },
 } as const;

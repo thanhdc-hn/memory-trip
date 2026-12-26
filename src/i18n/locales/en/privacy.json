@@ -2,7 +2,6 @@
   "title": "Privacy",
   "link": "Privacy",
   "updated": "Updated: {{date}}",
-  "back": "Go back",
   "intro": "Memory Trip is a scrapbook your group shares. This page explains what the app stores, who can see it and how you can delete it.",
   "sections": [
     {
@@ -19,7 +18,8 @@
         "What you post: your nickname, photos, captions, any location you type in, the date a photo was taken, comments and the time you posted.",
         "The hearts you give, linked to a random code instead of your name.",
         "A scrambled version of a secret code on your device, so only you can edit or delete your own memories and comments.",
-        "Your IP address when you enter a group password, to stop people from guessing it. It is deleted as soon as you get the password right. After a wrong try, it stops counting after 10 minutes and is cleared once it is over a day old, the next time someone enters a password."
+        "Your IP address when you enter a group password, to stop people from guessing it. It is deleted as soon as you get the password right. After a wrong try, it stops counting after 10 minutes and is cleared once it is over a day old, the next time someone enters a password.",
+        "If you contact us, we receive your message and your email address or Zalo name, and use them only to reply to you."
       ]
     },
     {
@@ -78,6 +78,6 @@
   ],
   "contact": {
     "title": "Contact",
-    "body": "To ask about your data or have it deleted, send an email with the name of your group and the memory you mean."
+    "body": "To ask about your data or have it deleted, send us a message with the name of your group and the memory you mean."
   }
 }

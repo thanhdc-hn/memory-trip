@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 
 import { Modal } from '@/components/ui/modal';
 import { useTeamJoin } from '@/hooks/use-team-join';
+import { URL_PATH } from '@/utils/constants';
 
 import { TeamCodeError } from './TeamCodeError';
 import { TeamCodeInput } from './TeamCodeInput';
@@ -48,6 +50,16 @@ export function TeamCodeModal({ open, onOpenChange }: TeamCodeModalProps) {
 
         <p className="font-handwritten text-text/60 text-center text-sm">
           {t('codeModal.hint')}
+        </p>
+
+        <p className="font-rounded text-text text-center text-sm">
+          {t('codeModal.noCode')}{' '}
+          <Link
+            to={URL_PATH.CONTACT}
+            className="hover:text-primary inline-block py-2 font-medium underline underline-offset-4"
+          >
+            {t('codeModal.contact')}
+          </Link>
         </p>
       </div>
     </Modal>

@@ -8,6 +8,7 @@
     "dev:admin": "netlify dev",
     "build": "tsc && vite build",
     "build:admin": "tsc -p admin && vite build admin",
+    "deploy:admin": "node scripts/deploy-admin.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc --noEmit -p admin && tsc --noEmit -p admin/netlify",
     "test": "vitest run",

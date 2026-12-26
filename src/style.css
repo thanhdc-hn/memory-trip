@@ -97,6 +97,28 @@
   --animate-bounce-slow: bounce-slow 2s infinite;
   --animate-pop: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   --animate-shake: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  --animate-ring: ring 3s ease-in-out infinite;
+
+  /* Shakes like a ringing phone, then rests for the second half. */
+  @keyframes ring {
+    0%,
+    50%,
+    100% {
+      transform: rotate(0deg) scale(1);
+    }
+    5%,
+    15%,
+    25%,
+    35% {
+      transform: rotate(-16deg) scale(1.12);
+    }
+    10%,
+    20%,
+    30%,
+    40% {
+      transform: rotate(16deg) scale(1.12);
+    }
+  }
 
   @keyframes shake {
     10%,

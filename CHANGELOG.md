@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Install guide for iPhone/iPad and Android in three languages, opened from a floating button above settings. Only shown on phones and tablets that run the app in a browser
 - Privacy page at `/privacy` in Vietnamese, English and Japanese, linked from the footer of every page
 - Contact page at `/contact` with email and Zalo, linked from the team code dialog, plus a floating Zalo button on the home page
 - Sample trip at `/demo` that anyone can look around without a code, in three languages

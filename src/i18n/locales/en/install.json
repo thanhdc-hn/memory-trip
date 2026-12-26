@@ -1,0 +1,25 @@
+{
+  "open": "How to install the app",
+  "title": "Install Memory Trip",
+  "description": "Add it to your home screen and open it like any other app.",
+  "platform": "Phone type",
+  "inAppBrowser": "Viewing this inside Zalo, Messenger or Facebook? Open the page in your browser first.",
+  "ios": {
+    "steps": [
+      "Open this page in Safari.",
+      "Tap the Share button. If you don't see it, tap the three dots (•••) first.",
+      "Scroll down and tap “Add to Home Screen”.",
+      "Turn on “Open as Web App” if you see it, then tap “Add”."
+    ],
+    "note": "The app does not share data with Safari: you need to enter the team code once more, and memories you posted earlier can only be edited in Safari."
+  },
+  "android": {
+    "steps": [
+      "Open this page in Chrome.",
+      "Tap the three dots (⋮) to the right of the address bar.",
+      "Tap “Install and create shortcut” or “Add to Home screen”.",
+      "Tap “Install” and follow the on-screen instructions."
+    ],
+    "note": "Menu names may differ slightly depending on your Chrome version or browser."
+  }
+}

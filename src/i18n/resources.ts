@@ -3,6 +3,7 @@ import enContact from './locales/en/contact.json';
 import enDemo from './locales/en/demo.json';
 import enExport from './locales/en/export.json';
 import enHome from './locales/en/home.json';
+import enInstall from './locales/en/install.json';
 import enJoin from './locales/en/join.json';
 import enMisc from './locales/en/misc.json';
 import enPosts from './locales/en/posts.json';
@@ -14,6 +15,7 @@ import jaContact from './locales/ja/contact.json';
 import jaDemo from './locales/ja/demo.json';
 import jaExport from './locales/ja/export.json';
 import jaHome from './locales/ja/home.json';
+import jaInstall from './locales/ja/install.json';
 import jaJoin from './locales/ja/join.json';
 import jaMisc from './locales/ja/misc.json';
 import jaPosts from './locales/ja/posts.json';
@@ -25,6 +27,7 @@ import viContact from './locales/vi/contact.json';
 import viDemo from './locales/vi/demo.json';
 import viExport from './locales/vi/export.json';
 import viHome from './locales/vi/home.json';
+import viInstall from './locales/vi/install.json';
 import viJoin from './locales/vi/join.json';
 import viMisc from './locales/vi/misc.json';
 import viPosts from './locales/vi/posts.json';
@@ -47,6 +50,7 @@ export const resources = {
     privacy: enPrivacy,
     contact: enContact,
     demo: enDemo,
+    install: enInstall,
   },
   vi: {
     common: viCommon,
@@ -60,6 +64,7 @@ export const resources = {
     privacy: viPrivacy,
     contact: viContact,
     demo: viDemo,
+    install: viInstall,
   },
   ja: {
     common: jaCommon,
@@ -73,5 +78,6 @@ export const resources = {
     privacy: jaPrivacy,
     contact: jaContact,
     demo: jaDemo,
+    install: jaInstall,
   },
 } as const;

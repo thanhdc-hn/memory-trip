@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { getInstallPlatform } from '@/utils/install';
 
 interface ScrollToTopButtonProps {
   newPostsCount?: number;
@@ -15,6 +16,7 @@ export function ScrollToTopButton({
 }: ScrollToTopButtonProps) {
   const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(false);
+  const [aboveInstallButton] = useState(() => getInstallPlatform() !== null);
 
   useEffect(() => {
     const toggleVisibility = () => {
@@ -39,7 +41,8 @@ export function ScrollToTopButton({
   return (
     <div
       className={cn(
-        'fixed right-8 bottom-8 z-50 transition-all duration-300',
+        'fixed z-50 transition-all duration-300',
+        aboveInstallButton ? 'right-2 bottom-28' : 'right-8 bottom-8',
         isVisible
           ? 'translate-y-0 opacity-100'
           : 'pointer-events-none translate-y-10 opacity-0',

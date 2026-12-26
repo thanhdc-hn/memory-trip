@@ -1,0 +1,25 @@
+{
+  "open": "Hướng dẫn cài ứng dụng",
+  "title": "Cài Memory Trip",
+  "description": "Thêm vào màn hình chính để mở nhanh như một ứng dụng.",
+  "platform": "Loại điện thoại",
+  "inAppBrowser": "Đang xem trong Zalo, Messenger hoặc Facebook? Hãy mở trang này bằng trình duyệt trước.",
+  "ios": {
+    "steps": [
+      "Mở trang này bằng Safari.",
+      "Chạm vào nút Chia sẻ. Nếu chưa thấy, chạm vào nút ba chấm (•••) trước.",
+      "Cuộn xuống và chọn “Thêm vào Màn hình chính”.",
+      "Bật “Mở dưới dạng ứng dụng web” nếu có, rồi chạm vào “Thêm”."
+    ],
+    "note": "Ứng dụng không dùng chung dữ liệu với Safari: bạn cần nhập lại mã nhóm một lần, và chỉ sửa được các bài đã đăng trước đó trong Safari."
+  },
+  "android": {
+    "steps": [
+      "Mở trang này bằng Chrome.",
+      "Nhấn vào nút ba chấm (⋮) bên phải thanh địa chỉ.",
+      "Chọn “Cài đặt và tạo lối tắt” hoặc “Thêm vào màn hình chính”.",
+      "Nhấn “Cài đặt” và làm theo hướng dẫn trên màn hình."
+    ],
+    "note": "Tên các mục có thể hơi khác tùy phiên bản Chrome hoặc trình duyệt bạn dùng."
+  }
+}

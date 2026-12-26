@@ -121,7 +121,12 @@ In **Site settings → Environment variables**, add all 7 keys from your `.env`
 (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SUPABASE_PRO`,
 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, `ADMIN_SECRET`).
 
-### 5.4 Deploy
+### 5.4 Your contact address and privacy page
+
+Set `CONTACT_EMAIL` in `src/utils/constants.ts` to your own address, and check that the text in
+`src/i18n/locales/*/privacy.json` matches how you run your instance.
+
+### 5.5 Deploy
 
 Trigger a deploy. Netlify builds the static site into `dist/` and publishes the admin
 functions under `/.netlify/functions/`:

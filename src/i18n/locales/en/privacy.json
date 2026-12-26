@@ -1,0 +1,83 @@
+{
+  "title": "Privacy",
+  "link": "Privacy",
+  "updated": "Updated: {{date}}",
+  "back": "Go back",
+  "intro": "Memory Trip is a scrapbook your group shares. This page explains what the app stores, who can see it and how you can delete it.",
+  "sections": [
+    {
+      "title": "In short",
+      "items": [
+        "You do not need an account. The app does not ask for your real name, phone number or email.",
+        "There are no ads, we do not sell data, and we do not track your behaviour.",
+        "People in your group can see what you post."
+      ]
+    },
+    {
+      "title": "What the app stores",
+      "items": [
+        "What you post: your nickname, photos, captions, any location you type in, the date a photo was taken, comments and the time you posted.",
+        "The hearts you give, linked to a random code instead of your name.",
+        "A scrambled version of a secret code on your device, so only you can edit or delete your own memories and comments.",
+        "Your IP address when you enter a group password, to stop people from guessing it. It is deleted as soon as you get the password right. After a wrong try, it stops counting after 10 minutes and is cleared once it is over a day old, the next time someone enters a password."
+      ]
+    },
+    {
+      "title": "Location inside photos",
+      "items": [
+        "Photos are made smaller on your device before they are sent. This removes the GPS location and camera details; the app only keeps the date the photo was taken.",
+        "If your browser cannot process a photo, the original may be sent with those details still in it. If this worries you, remove the location from the photo before posting it."
+      ]
+    },
+    {
+      "title": "What stays on your device",
+      "items": [
+        "The group you joined, your nickname, language, theme and the random codes of your device.",
+        "Copies of memories and photos you have seen, so you can open them offline, and memories waiting to be sent.",
+        "When you leave a group, the app removes these copies and any unsent memories from your device. The device codes stay, so you can still edit your old memories if you join again."
+      ]
+    },
+    {
+      "title": "Who can see it",
+      "items": [
+        "Everyone in the group. Anyone with the invite link or code, and the password if the group has one, can join. Only share it with people you trust.",
+        "Members can download photos or save them as a PDF album. The app cannot take back copies that were downloaded.",
+        "The people who run Memory Trip have technical access to the data and can see group passwords. Do not use a group password that you also use somewhere else."
+      ]
+    },
+    {
+      "title": "Outside services",
+      "items": [
+        "Supabase stores your group's content and photos. Netlify delivers the website to you. Their servers may be in another country.",
+        "Google Fonts provides the fonts, jsDelivr provides the tool that makes photos smaller, and Unsplash provides the sample photos on the home page. They do not receive what you post.",
+        "As with any website, these services can see your IP address and browser type, and may log them under their own policies."
+      ]
+    },
+    {
+      "title": "How long it is kept and how to delete it",
+      "items": [
+        "Content is kept until someone deletes it. A closed trip can still be viewed; it does not disappear by itself.",
+        "While a trip is open, you can delete your own memories and comments on the device you posted them from. Deleting a memory also deletes its photo, hearts and comments.",
+        "If you changed devices, cleared your browser data or the trip is closed, contact us and we will delete it for you. You can also ask us to delete a whole trip.",
+        "Leaving a group does not delete the memories you posted."
+      ]
+    },
+    {
+      "title": "Photos of other people",
+      "items": [
+        "Ask before you post a photo of someone else, especially a child.",
+        "If you find a photo of yourself that you do not want here, ask the person who posted it to delete it, or contact us."
+      ]
+    },
+    {
+      "title": "Changes to this page",
+      "items": [
+        "If the way the app uses data changes, we will update this page and the date at the top."
+      ]
+    }
+  ],
+  "contact": {
+    "title": "Contact",
+    "body": "To ask about your data or have it deleted, send an email with the name of your group and the memory you mean."
+  }
+}

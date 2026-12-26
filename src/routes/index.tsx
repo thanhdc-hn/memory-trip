@@ -13,6 +13,7 @@ const AdminDashboard = withSuspense(
 const Join = withSuspense(lazy(() => import('@/views/join')));
 const Timeline = withSuspense(lazy(() => import('@/views/timeline')));
 const Export = withSuspense(lazy(() => import('@/views/export')));
+const Privacy = withSuspense(lazy(() => import('@/views/privacy')));
 const NotFound = withSuspense(
   lazy(() => import('../views/not-found/not-found')),
 );
@@ -46,6 +47,10 @@ export const routes = [
       {
         path: 'export',
         element: <Export />,
+      },
+      {
+        path: 'privacy',
+        element: <Privacy />,
       },
     ],
   },

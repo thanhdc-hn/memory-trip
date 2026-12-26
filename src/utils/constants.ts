@@ -33,9 +33,13 @@ export const STORAGE_KEY = {
 // Also used by the service worker (see vite.config.ts).
 export const IMAGE_CACHE_NAME = 'memory-images';
 
+export const CONTACT_EMAIL = 'thanh.duong1@ntq-solution.com.vn';
+
 export const URL_PATH = {
+  HOME: '/',
   ADMIN: '/admin',
   TIMELINE: '/timeline',
   JOIN: '/join',
   EXPORT: '/export',
+  PRIVACY: '/privacy',
 };

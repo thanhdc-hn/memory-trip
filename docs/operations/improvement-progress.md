@@ -2,6 +2,7 @@
 
 - **Branch:** `feature/security-and-timeline-upgrade` (tách từ `develop` tại `15909da`)
 - **Bắt đầu:** 2026-12-25
+- **Hoàn thành:** 2026-12-25, qua PR #50 và #51
 - **Trạng thái:** ⬜ chưa làm · 🔄 đang làm · ✅ xong (đã có kiểm chứng) · ⏭️ chủ động bỏ qua
 
 > Vẫn dùng Supabase. Plan thay backend (`feature/migrate-BE-plan`) nằm ngoài phạm vi.
@@ -15,19 +16,19 @@
 | 1.3 | Reaction chỉ thao tác được trong team của mình                            | ✅         | Test RLS. Trong cùng team vẫn gỡ được tim của nhau (chưa có đăng nhập)                |
 | 1.4 | Sửa policy ảnh khớp đường dẫn `teams/{teamId}/...`                        | ✅         | Test RLS + thử upload, xem, xóa ảnh trên Chrome                                       |
 | 1.5 | Chặn giới hạn bài và trip đã đóng ở server                                | ✅         | Trigger `posts_enforce_rules`, test RLS + thử giao diện trip đóng / đầy               |
-| 1.6 | Token admin ký ở server, bỏ secret khỏi bundle, giới hạn số lần đăng nhập | ✅         | `admin-login`, test handler. Chưa chạy qua Netlify thật                               |
+| 1.6 | Token admin ký ở server, bỏ secret khỏi bundle, giới hạn số lần đăng nhập | ✅         | `admin-login`, test handler. Đã thử trên app thật                                     |
 | 1.7 | Test RLS chạy trên Postgres thật (PGlite)                                 | ✅         | `supabase/tests/rls.test.ts`, 23 test                                                 |
 
 ## 2. Lỗi chức năng
 
-| #   | Task                                                                | Trạng thái | Kiểm chứng / ghi chú                                                    |
-| --- | ------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------- |
-| 2.1 | Realtime dùng Broadcast từ DB thay cho `postgres_changes`           | ✅         | Thử trên Chrome với server giả lập. Cần kiểm tra lại trên Supabase thật |
-| 2.2 | User ID là UUID ngẫu nhiên thay cho browser fingerprint             | ✅         | `src/utils/identity.ts` + test                                          |
-| 2.3 | Không tự reload khi đang soạn bài, upload hoặc xuất album           | ✅         | `src/lib/app-update.ts` + test. Chưa thử với bản deploy thật            |
-| 2.4 | Phân trang bằng cursor, không lặp bài; timeline dùng React Query    | ✅         | Test cache; thử trên Chrome: 28 bài, không lặp                          |
-| 2.5 | Gộp query tim, card và modal dùng chung số liệu                     | ✅         | Thử trên Chrome: 1 request cho mỗi trang 10 bài                         |
-| 2.6 | Lỗi nhỏ: ZIP/PDF không kiểm tra `res.ok`, tên file, chuỗi chưa dịch | ✅         | Test ZIP, parity 3 ngôn ngữ                                             |
+| #   | Task                                                                | Trạng thái | Kiểm chứng / ghi chú                                                                                             |
+| --- | ------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| 2.1 | Realtime dùng Broadcast từ DB thay cho `postgres_changes`           | ✅         | Thử trên Chrome với server giả lập. Đã thử bằng hai máy trên app thật                                            |
+| 2.2 | User ID là UUID ngẫu nhiên thay cho browser fingerprint             | ✅         | `src/utils/identity.ts` + test                                                                                   |
+| 2.3 | Không tự reload khi đang soạn bài, upload hoặc xuất album           | ✅         | `src/lib/app-update.ts` + test. App bản cũ từng bị kẹt sau khi deploy, đã sửa ở PR #51 (`public/sw-takeover.js`) |
+| 2.4 | Phân trang bằng cursor, không lặp bài; timeline dùng React Query    | ✅         | Test cache; thử trên Chrome: 28 bài, không lặp                                                                   |
+| 2.5 | Gộp query tim, card và modal dùng chung số liệu                     | ✅         | Thử trên Chrome: 1 request cho mỗi trang 10 bài                                                                  |
+| 2.6 | Lỗi nhỏ: ZIP/PDF không kiểm tra `res.ok`, tên file, chuỗi chưa dịch | ✅         | Test ZIP, parity 3 ngôn ngữ                                                                                      |
 
 ## 3. Feature mới
 
@@ -44,19 +45,20 @@
 | #   | Task                                         | Trạng thái | Kiểm chứng / ghi chú                                                                    |
 | --- | -------------------------------------------- | ---------- | --------------------------------------------------------------------------------------- |
 | 4.1 | Sửa 9 test đang fail                         | ✅         | Cập nhật test theo wheel picker; phát hiện và sửa lỗi bấm Cancel không trả lại theme cũ |
-| 4.2 | CI: type check, lint, test, build            | ✅         | `.github/workflows/ci.yml`. Các lệnh đã chạy ở máy, chưa chạy trên GitHub               |
+| 4.2 | CI: type check, lint, test, build            | ✅         | `.github/workflows/ci.yml`. Đã chạy qua trên GitHub                                     |
 | 4.3 | Xóa code thừa                                | ✅         | Component, hook, asset và dependency không còn dùng                                     |
 | 4.4 | Cập nhật README, DEPLOY, app-flow, CHANGELOG | ✅         | Thêm hướng dẫn nâng cấp ở DEPLOY.md mục 8                                               |
 
-## Việc cần làm trên môi trường thật
+## Môi trường thật
 
-Chưa có thay đổi nào được chạy trên Supabase hoặc Netlify thật. Làm theo [checklist Supabase](./supabase-upgrade-checklist.md) và [DEPLOY.md mục 8](../../DEPLOY.md).
+Đã nâng cấp ngày 2026-12-25 theo [checklist Supabase](./supabase-upgrade-checklist.md).
 
-- [ ] So policy đang chạy (cả `storage.objects`) với file schema trong repo
-- [ ] Netlify: đặt `ADMIN_SECRET` và `ADMIN_PASSWORD` **mới**, xóa `VITE_SUPABASE_ADMIN_SECRET` (secret cũ đã lộ trong bundle)
-- [ ] Chạy `20261225_hardening_and_memories.sql` rồi deploy app ngay, vì app cũ không chạy được với DB mới và ngược lại
-- [ ] Realtime Settings: bật **Allow public access**
-- [ ] Thử bằng 2 điện thoại: join, đăng ảnh, tim, bình luận, offline, đăng nhập admin
+- [x] So policy với repo: có một policy thừa (`delete own reaction`), migration đã xóa
+- [x] Realtime: **Allow public access** đang bật
+- [x] Chạy `20261225_hardening_and_memories.sql`, câu kiểm tra kết quả đều đạt
+- [x] Netlify: đổi `ADMIN_PASSWORD`
+- [ ] Netlify: xác nhận `ADMIN_SECRET` là giá trị mới và `VITE_SUPABASE_ADMIN_SECRET` đã bị xóa
+- [x] Deploy và thử trên app thật: admin, join, realtime giữa hai máy, sửa / xóa bài, offline, dữ liệu cũ
 
 ## Chủ động không làm
 

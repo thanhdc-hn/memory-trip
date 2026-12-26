@@ -65,6 +65,8 @@ flowchart LR
 
 ## Notes
 
+- **Privacy** (`/privacy`) describes what the app stores and which services it calls. Update
+  `locales/*/privacy.json` and `UPDATED_AT` in `src/views/privacy` whenever that changes.
 - **Home** auto-redirects joined users (localStorage `team_id` + `nickname`) to
   `/timeline`; otherwise the READY! CTA opens `TeamCodeModal`.
 - **Join** (`usePublicTeam`) handles invalid/locked teams, the returning-user

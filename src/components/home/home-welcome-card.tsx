@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Float, Pop } from '@/components/animation/animation-utils';
 import { Button } from '@/components/ui/button';
+import { CONTACT_EMAIL } from '@/utils/constants';
 
 const EMOJIS = ['📸', '🌊', '🍦', '🍹'];
 
@@ -80,11 +81,11 @@ export const HomeWelcomeCard: FC<HomeWelcomeCardProps> = ({ onReadyClick }) => {
           {t('contactPrompt')}
         </p>
         <a
-          href="mailto:thanh.duong1@ntq-solution.com.vn"
+          href={`mailto:${CONTACT_EMAIL}`}
           className="group font-handwritten text-text/60 hover:text-primary flex items-center gap-2 text-lg transition-colors"
         >
           <Mail className="h-4 w-4 transition-transform group-hover:scale-110" />
-          thanh.duong1@ntq-solution.com.vn
+          {CONTACT_EMAIL}
         </a>
       </div>
     </div>

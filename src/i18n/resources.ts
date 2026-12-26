@@ -1,25 +1,31 @@
 import enCommon from './locales/en/common.json';
+import enContact from './locales/en/contact.json';
 import enExport from './locales/en/export.json';
 import enHome from './locales/en/home.json';
 import enJoin from './locales/en/join.json';
 import enMisc from './locales/en/misc.json';
 import enPosts from './locales/en/posts.json';
+import enPrivacy from './locales/en/privacy.json';
 import enShare from './locales/en/share.json';
 import enTimeline from './locales/en/timeline.json';
 import jaCommon from './locales/ja/common.json';
+import jaContact from './locales/ja/contact.json';
 import jaExport from './locales/ja/export.json';
 import jaHome from './locales/ja/home.json';
 import jaJoin from './locales/ja/join.json';
 import jaMisc from './locales/ja/misc.json';
 import jaPosts from './locales/ja/posts.json';
+import jaPrivacy from './locales/ja/privacy.json';
 import jaShare from './locales/ja/share.json';
 import jaTimeline from './locales/ja/timeline.json';
 import viCommon from './locales/vi/common.json';
+import viContact from './locales/vi/contact.json';
 import viExport from './locales/vi/export.json';
 import viHome from './locales/vi/home.json';
 import viJoin from './locales/vi/join.json';
 import viMisc from './locales/vi/misc.json';
 import viPosts from './locales/vi/posts.json';
+import viPrivacy from './locales/vi/privacy.json';
 import viShare from './locales/vi/share.json';
 import viTimeline from './locales/vi/timeline.json';
 
@@ -35,6 +41,8 @@ export const resources = {
     share: enShare,
     export: enExport,
     misc: enMisc,
+    privacy: enPrivacy,
+    contact: enContact,
   },
   vi: {
     common: viCommon,
@@ -45,6 +53,8 @@ export const resources = {
     share: viShare,
     export: viExport,
     misc: viMisc,
+    privacy: viPrivacy,
+    contact: viContact,
   },
   ja: {
     common: jaCommon,
@@ -55,5 +65,7 @@ export const resources = {
     share: jaShare,
     export: jaExport,
     misc: jaMisc,
+    privacy: jaPrivacy,
+    contact: jaContact,
   },
 } as const;

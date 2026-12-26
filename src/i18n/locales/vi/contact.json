@@ -1,0 +1,22 @@
+{
+  "title": "Liên hệ",
+  "link": "Liên hệ",
+  "intro": "Cần giúp đỡ hay muốn tạo chuyến đi cho nhóm mình? Hãy nhắn cho Memory Trip.",
+  "copyValue": "Sao chép {{value}}",
+  "zalo": {
+    "hint": "Phù hợp khi bạn cần hỏi nhanh.",
+    "action": "Nhắn Zalo"
+  },
+  "email": {
+    "hint": "Phù hợp khi bạn muốn gửi ảnh chụp màn hình hoặc yêu cầu xóa dữ liệu.",
+    "action": "Gửi email"
+  },
+  "topicsTitle": "Nên ghi gì trong tin nhắn",
+  "topics": [
+    "Tạo chuyến đi mới: tên chuyến đi, số người và ngày đi.",
+    "Mật khẩu nhóm chỉ được gửi một lần, lúc bạn yêu cầu tạo chuyến đi. Hãy lưu lại ngay.",
+    "Báo lỗi: tên nhóm, loại điện thoại và ảnh chụp màn hình.",
+    "Xóa bài hoặc ảnh: tên nhóm và bài bạn muốn xóa.",
+    "Đừng gửi mật khẩu của các tài khoản khác. Memory Trip không bao giờ hỏi mật khẩu đó."
+  ]
+}

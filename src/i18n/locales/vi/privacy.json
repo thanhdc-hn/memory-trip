@@ -1,0 +1,83 @@
+{
+  "title": "Quyền riêng tư",
+  "link": "Quyền riêng tư",
+  "updated": "Cập nhật: {{date}}",
+  "intro": "Memory Trip là cuốn sổ lưu niệm chung của nhóm bạn. Trang này giải thích app lưu những gì, ai xem được và bạn xóa bằng cách nào.",
+  "sections": [
+    {
+      "title": "Tóm tắt",
+      "items": [
+        "Bạn không cần tạo tài khoản. App không hỏi tên thật, số điện thoại hay email.",
+        "Không có quảng cáo, không bán dữ liệu và không theo dõi hành vi của bạn.",
+        "Người trong nhóm xem được những gì bạn đăng."
+      ]
+    },
+    {
+      "title": "App lưu những gì",
+      "items": [
+        "Nội dung bạn đăng: biệt danh, ảnh, chú thích, địa điểm bạn tự nhập, ngày chụp, bình luận và thời điểm đăng.",
+        "Tim bạn thả, gắn với một mã ngẫu nhiên thay cho tên của bạn.",
+        "Một chuỗi được mã hóa từ mã bí mật trên máy bạn, để chỉ bạn mới sửa hoặc xóa được bài và bình luận của mình.",
+        "Địa chỉ IP khi bạn nhập mật khẩu nhóm, để chặn việc dò mật khẩu. App xóa ngay khi bạn nhập đúng. Nếu nhập sai, địa chỉ này hết tác dụng sau 10 phút và được dọn khi đã quá một ngày, vào lần tiếp theo có người nhập mật khẩu.",
+        "Khi bạn liên hệ, chúng tôi nhận được tin nhắn cùng địa chỉ email hoặc tên Zalo của bạn, và chỉ dùng để trả lời bạn."
+      ]
+    },
+    {
+      "title": "Vị trí trong ảnh",
+      "items": [
+        "Ảnh được thu nhỏ ngay trên máy bạn trước khi gửi. Bước này xóa vị trí GPS và thông tin máy ảnh; app chỉ giữ lại ngày chụp.",
+        "Nếu trình duyệt không xử lý được ảnh, ảnh gốc có thể được gửi đi kèm các thông tin đó. Nếu bạn lo ngại, hãy tắt vị trí của ảnh trước khi đăng."
+      ]
+    },
+    {
+      "title": "Những gì nằm trên máy bạn",
+      "items": [
+        "Nhóm đang tham gia, biệt danh, ngôn ngữ, giao diện và các mã ngẫu nhiên của thiết bị.",
+        "Bản sao bài và ảnh đã xem để mở lại khi mất mạng, cùng những bài đang chờ gửi.",
+        "Khi bạn rời nhóm, app xóa bản sao và các bài chưa gửi khỏi máy. Mã của thiết bị vẫn được giữ để bạn sửa được bài cũ nếu vào lại nhóm."
+      ]
+    },
+    {
+      "title": "Ai xem được",
+      "items": [
+        "Mọi người trong nhóm. Ai có link hoặc mã mời, và mật khẩu nếu nhóm có đặt, đều vào được nhóm. Hãy chỉ gửi cho người bạn tin tưởng.",
+        "Thành viên có thể tải ảnh về hoặc xuất thành album PDF. App không thu hồi được các bản đã tải.",
+        "Người vận hành Memory Trip có quyền kỹ thuật để truy cập dữ liệu và xem mật khẩu nhóm. Đừng đặt mật khẩu nhóm trùng với mật khẩu bạn dùng ở nơi khác."
+      ]
+    },
+    {
+      "title": "Dịch vụ bên ngoài",
+      "items": [
+        "Supabase lưu nội dung và ảnh của nhóm. Netlify đưa trang web đến máy bạn. Máy chủ của họ có thể đặt ở nước khác.",
+        "Google Fonts cung cấp phông chữ, jsDelivr cung cấp công cụ thu nhỏ ảnh, Unsplash cung cấp ảnh mẫu ở trang chủ. Các bên này không nhận nội dung bạn đăng.",
+        "Giống như khi mở mọi trang web, các dịch vụ trên thấy địa chỉ IP và loại trình duyệt của bạn, và có thể ghi lại theo chính sách riêng của họ."
+      ]
+    },
+    {
+      "title": "Lưu bao lâu và cách xóa",
+      "items": [
+        "Nội dung được giữ đến khi có người xóa. Chuyến đi đã đóng vẫn xem được chứ không tự mất.",
+        "Khi chuyến đi còn mở, bạn xóa được bài và bình luận của mình trên chính thiết bị đã đăng. Xóa bài sẽ xóa luôn ảnh, tim và bình luận của bài đó.",
+        "Nếu bạn đã đổi máy, đã xóa dữ liệu trình duyệt hoặc chuyến đi đã đóng, hãy liên hệ để được xóa giúp. Bạn cũng có thể yêu cầu xóa cả chuyến đi.",
+        "Rời nhóm không xóa những bài bạn đã đăng."
+      ]
+    },
+    {
+      "title": "Ảnh có người khác",
+      "items": [
+        "Hãy hỏi ý kiến trước khi đăng ảnh có người khác, nhất là trẻ em.",
+        "Nếu bạn thấy ảnh của mình mà không muốn để ở đó, hãy nhờ người đăng xóa hoặc liên hệ với chúng tôi."
+      ]
+    },
+    {
+      "title": "Khi trang này thay đổi",
+      "items": [
+        "Nếu cách app dùng dữ liệu thay đổi, chúng tôi sẽ sửa trang này và ngày cập nhật ở đầu trang."
+      ]
+    }
+  ],
+  "contact": {
+    "title": "Liên hệ",
+    "body": "Để hỏi về dữ liệu của bạn hoặc yêu cầu xóa, hãy nhắn cho chúng tôi và ghi rõ tên nhóm cùng bài bạn muốn nói đến."
+  }
+}

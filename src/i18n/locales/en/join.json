@@ -33,7 +33,9 @@
     "title": "Enter Team Code",
     "description": "Type your secret code to join the trip! ✈️",
     "submit": "Join Team",
-    "hint": "Ask your trip organizer for the code!"
+    "hint": "Ask your trip organizer for the code!",
+    "noCode": "No group yet?",
+    "contact": "Contact us to create a trip"
   },
   "errors": {
     "empty": "Please enter a team code",

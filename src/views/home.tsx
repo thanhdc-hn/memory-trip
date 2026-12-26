@@ -2,7 +2,7 @@ import { Star } from 'lucide-react';
 
 import { type FC, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { Float, Tape } from '@/components/animation/animation-utils';
 import { HomeHowItWorks } from '@/components/home/home-how-it-works';
@@ -11,13 +11,14 @@ import { ZaloFloatButton } from '@/components/home/zalo-float-button';
 import { TeamCodeModal } from '@/components/join/TeamCodeModal';
 import { AppLayout, MasonryGrid } from '@/components/layout/layout-primitives';
 import { MemoryPostCard } from '@/components/memory/memory-post-card';
+import { Button } from '@/components/ui/button';
 import { Divider } from '@/components/ui/divider';
 import { STORAGE_KEY, URL_PATH } from '@/utils/constants.ts';
 import storage from '@/utils/storage.ts';
 
 const Home: FC = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation('home');
+  const { t } = useTranslation(['home', 'demo']);
   const [showJoinModal, setShowJoinModal] = useState(false);
 
   useEffect(() => {
@@ -108,6 +109,16 @@ const Home: FC = () => {
                 rotation={-1}
               />
             </MasonryGrid>
+            <div className="mt-8 text-center">
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="h-auto min-h-14 max-w-full px-6 py-3 whitespace-normal"
+              >
+                <Link to={URL_PATH.DEMO}>{t('demo:link')}</Link>
+              </Button>
+            </div>
           </div>
 
           <Divider variant="dashed" />

@@ -1,6 +1,4 @@
-import dayjs from 'dayjs';
-
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useInView } from 'react-intersection-observer';
 
@@ -9,24 +7,23 @@ import { CreatePostSheet } from '@/components/posts/CreatePostSheet';
 import { ClosureWarningModal } from '@/components/timeline/ClosureWarningModal';
 import { EmptyTimelineState } from '@/components/timeline/EmptyTimelineState';
 import { NewMemoriesPill } from '@/components/timeline/NewMemoriesPill';
-import { PostCard } from '@/components/timeline/PostCard';
 import { PostSkeleton } from '@/components/timeline/PostSkeleton';
 import { PullToRefresh } from '@/components/timeline/PullToRefresh';
 import { ScrollToTopButton } from '@/components/timeline/ScrollToTopButton';
 import { TimelineHeader } from '@/components/timeline/TimelineHeader';
 import { PendingPostCard } from '@/components/timeline/pending-post-card';
+import { TimelineDays } from '@/components/timeline/timeline-days';
 import { TimelineSortToggle } from '@/components/timeline/timeline-sort-toggle';
 import { Button } from '@/components/ui/button';
-import { Divider } from '@/components/ui/divider';
 import { useOutbox } from '@/features/outbox/use-outbox';
 import { useCurrentTeam } from '@/hooks/use-current-team';
 import { useOnline } from '@/hooks/use-online';
 import { useTeamStats } from '@/hooks/use-team-stats';
 import { useTimeline } from '@/hooks/use-timeline';
-import type { Post, TimelineSort } from '@/services/posts.service';
+import type { TimelineSort } from '@/services/posts.service';
 import { POST_WAIT_TIME, STORAGE_KEY } from '@/utils/constants';
 import storage from '@/utils/storage';
-import { formatCooldown, getDateFormat } from '@/utils/time';
+import { formatCooldown } from '@/utils/time';
 
 export default function TimelinePage() {
   const {
@@ -35,7 +32,7 @@ export default function TimelinePage() {
     unavailable,
     retry: retryTeam,
   } = useCurrentTeam();
-  const { t, i18n } = useTranslation('timeline');
+  const { t } = useTranslation('timeline');
   const online = useOnline();
   const stats = useTeamStats(team?.id || null);
   const { items: pendingItems, sendingId } = useOutbox(team?.id || null);
@@ -120,17 +117,6 @@ export default function TimelinePage() {
   const isUnavailable = unavailable || (!!team && postsFailed);
   const loading = teamLoading || postsLoading;
 
-  const dayGroups = useMemo(() => {
-    const groups: { day: string; posts: Post[] }[] = [];
-    for (const post of posts) {
-      const day = dayjs(post[sort]).format(getDateFormat(i18n.language));
-      const last = groups[groups.length - 1];
-      if (last && last.day === day) last.posts.push(post);
-      else groups.push({ day, posts: [post] });
-    }
-    return groups;
-  }, [posts, sort, i18n.language]);
-
   return (
     <div className="bg-surface flex min-h-screen flex-col items-center">
       <TimelineHeader team={team} />
@@ -204,29 +190,7 @@ export default function TimelinePage() {
             </div>
           ) : posts.length > 0 ? (
             <>
-              <div className="animate-in fade-in slide-in-from-bottom-4 space-y-8 duration-700">
-                {dayGroups.map((group) => (
-                  <section key={group.day} className="space-y-6">
-                    <div className="flex items-center gap-3">
-                      <span className="font-handwritten text-text-h text-2xl">
-                        {group.day}
-                      </span>
-                      <Divider variant="dashed" className="flex-1" />
-                    </div>
-                    <div className="grid grid-cols-1 gap-8">
-                      {group.posts.map((post) => (
-                        <PostCard
-                          key={post.id}
-                          post={post}
-                          isFirst={post.id === posts[0]?.id}
-                          sort={sort}
-                          readOnly={readOnly}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                ))}
-              </div>
+              <TimelineDays posts={posts} sort={sort} readOnly={readOnly} />
 
               {(hasMore || isLoadingMore) && (
                 <div ref={ref} className="mt-8 flex justify-center py-4">

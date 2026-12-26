@@ -35,7 +35,8 @@
     "submit": "Tham gia nhóm",
     "hint": "Hỏi người tổ chức chuyến đi để lấy mã nhé!",
     "noCode": "Chưa có nhóm?",
-    "contact": "Liên hệ để tạo chuyến đi"
+    "contact": "Liên hệ để tạo chuyến đi",
+    "demo": "Xem chuyến đi mẫu"
   },
   "errors": {
     "empty": "Vui lòng nhập mã nhóm",

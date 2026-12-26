@@ -10,7 +10,11 @@ import { useAdminSecret } from '@/hooks/use-admin-secret';
 import { URL_PATH } from '@/utils/constants';
 
 /** Routes that show the ambient effect (user-facing experience only). */
-const EFFECT_ROUTES = new Set(['/', '/timeline']);
+const EFFECT_ROUTES = new Set<string>([
+  URL_PATH.HOME,
+  URL_PATH.TIMELINE,
+  URL_PATH.DEMO,
+]);
 
 const FOOTER_LINKS = [
   { to: URL_PATH.CONTACT, label: 'contact:link' },

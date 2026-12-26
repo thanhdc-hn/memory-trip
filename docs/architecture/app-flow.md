@@ -65,6 +65,8 @@ flowchart LR
 
 ## Notes
 
+- **Sample trip** (`/demo`) shows the real timeline cards with data from `src/features/demo` and
+  `locales/*/demo.json`. Its own query client answers everything locally, so it never calls Supabase.
 - **Privacy** (`/privacy`) describes what the app stores and which services it calls. Update
   `locales/*/privacy.json` and `UPDATED_AT` in `src/views/privacy` whenever that changes.
 - **Home** auto-redirects joined users (localStorage `team_id` + `nickname`) to

@@ -45,4 +45,5 @@ export const URL_PATH = {
   EXPORT: '/export',
   PRIVACY: '/privacy',
   CONTACT: '/contact',
+  DEMO: '/demo',
 };

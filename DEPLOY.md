@@ -91,7 +91,7 @@ The admin site needs its functions, which only run under the Netlify dev server.
 (`npm i -g netlify-cli`), then run this from the repository root and open `http://localhost:8888`:
 
 ```bash
-netlify dev -c "pnpm dev:admin" --target-port 5174 -f admin/netlify/functions
+pnpm dev:admin
 ```
 
 ---
@@ -117,12 +117,15 @@ SPA routing is already handled by `public/_redirects` (`/* /index.html 200`).
 
 ### 5.2 Admin site
 
-| Setting           | Value     |
-| ----------------- | --------- |
-| Base directory    | _(empty)_ |
-| Package directory | `admin`   |
+| Setting             | Value                     |
+| ------------------- | ------------------------- |
+| Base directory      | _(empty)_                 |
+| Build command       | `pnpm build:admin`        |
+| Publish directory   | `admin/dist`              |
+| Functions directory | `admin/netlify/functions` |
 
-The build command, publish directory and functions directory come from `admin/netlify.toml`.
+If Netlify shows a **Package directory** field, you can set it to `admin` instead: the other values then come
+from `admin/netlify.toml`.
 
 Environment variables: `VITE_PUBLIC_SITE_URL` (URL of the public app; the build stops without it),
 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, `ADMIN_SECRET`.
@@ -138,7 +141,16 @@ Set `CONTACT_EMAIL` and `CONTACT_ZALO` in `src/utils/constants.ts` to your own (
 `CONTACT_ZALO` hides Zalo), and check that the text in
 `src/i18n/locales/*/privacy.json` matches how you run your instance.
 
-### 5.4 Moving admin out of an existing site
+### 5.4 Which site gets deployed
+
+Both sites watch the same repository. `scripts/netlify-ignore.mjs` (set in `netlify.toml`) skips the build of a site
+when no file it uses has changed; the first line of the deploy log says why. Changes to `package.json`, the lockfile
+or code shared by both (such as `src/components/ui`) deploy both sites.
+
+After changing an environment variable, use **Trigger deploy → Deploy project without cache**: a normal deploy can
+be skipped, because no file has changed.
+
+### 5.5 Moving admin out of an existing site
 
 For an instance where `/admin` was still part of the public app:
 

@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
   return {
     root,
     envDir: repoRoot,
-    server: { host: true, port: 5174 },
+    server: { host: true, port: 5174, strictPort: true },
     resolve: {
       alias: {
         '@admin': path.resolve(root, 'src'),

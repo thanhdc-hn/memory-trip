@@ -74,7 +74,7 @@ pnpm dev
 Site admin cần Netlify CLI để chạy kèm functions, mở tại `http://localhost:8888`:
 
 ```bash
-netlify dev -c "pnpm dev:admin" --target-port 5174 -f admin/netlify/functions
+pnpm dev:admin
 ```
 
 ### Kiểm tra trước khi tạo PR

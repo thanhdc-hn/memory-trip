@@ -3,6 +3,7 @@
 [build]
   command = "pnpm build:admin"
   publish = "admin/dist"
+  ignore = "node ./scripts/netlify-ignore.mjs"
 
 [functions]
   directory = "admin/netlify/functions"

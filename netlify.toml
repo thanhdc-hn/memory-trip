@@ -1,0 +1,14 @@
+# Read by both sites. Their build command and folders are set in the Netlify UI.
+[build]
+  # Skips the build when nothing the site uses has changed.
+  ignore = "node ./scripts/netlify-ignore.mjs"
+
+# Local settings of `pnpm dev:admin` only, not used by deploys.
+# Without `publish`, the CLI applies the redirects of the public app and answers
+# every request with index.html.
+[dev]
+  framework = "#custom"
+  command = "vite admin"
+  targetPort = 5174
+  publish = "admin/public"
+  functions = "admin/netlify/functions"

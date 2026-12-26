@@ -160,7 +160,7 @@ Dự án sử dụng kiến trúc bảo mật nhiều lớp:
 
 Các API quản trị được đặt tại `admin/netlify/functions/`:
 
-- `admin-login`: Kiểm tra mật khẩu, trả về token phiên có hạn 30 phút.
+- `admin-login`: Kiểm tra mật khẩu, trả về token phiên có hạn 1 giờ.
 - `admin-teams-list`: Lấy danh sách team.
 - `admin-teams-create`: Tạo team mới.
 - `admin-teams-update`: Cập nhật thông tin/trạng thái khóa team.

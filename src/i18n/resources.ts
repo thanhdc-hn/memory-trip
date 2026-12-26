@@ -10,6 +10,7 @@ import enPosts from './locales/en/posts.json';
 import enPrivacy from './locales/en/privacy.json';
 import enShare from './locales/en/share.json';
 import enTimeline from './locales/en/timeline.json';
+import enTutorial from './locales/en/tutorial.json';
 import jaCommon from './locales/ja/common.json';
 import jaContact from './locales/ja/contact.json';
 import jaDemo from './locales/ja/demo.json';
@@ -22,6 +23,7 @@ import jaPosts from './locales/ja/posts.json';
 import jaPrivacy from './locales/ja/privacy.json';
 import jaShare from './locales/ja/share.json';
 import jaTimeline from './locales/ja/timeline.json';
+import jaTutorial from './locales/ja/tutorial.json';
 import viCommon from './locales/vi/common.json';
 import viContact from './locales/vi/contact.json';
 import viDemo from './locales/vi/demo.json';
@@ -34,6 +36,7 @@ import viPosts from './locales/vi/posts.json';
 import viPrivacy from './locales/vi/privacy.json';
 import viShare from './locales/vi/share.json';
 import viTimeline from './locales/vi/timeline.json';
+import viTutorial from './locales/vi/tutorial.json';
 
 export const defaultNS = 'common';
 
@@ -51,6 +54,7 @@ export const resources = {
     contact: enContact,
     demo: enDemo,
     install: enInstall,
+    tutorial: enTutorial,
   },
   vi: {
     common: viCommon,
@@ -65,6 +69,7 @@ export const resources = {
     contact: viContact,
     demo: viDemo,
     install: viInstall,
+    tutorial: viTutorial,
   },
   ja: {
     common: jaCommon,
@@ -79,5 +84,6 @@ export const resources = {
     contact: jaContact,
     demo: jaDemo,
     install: jaInstall,
+    tutorial: jaTutorial,
   },
 } as const;

@@ -1,4 +1,11 @@
-import { Download, Images, LogOut, MoreVertical, Share2 } from 'lucide-react';
+import {
+  CircleHelp,
+  Download,
+  Images,
+  LogOut,
+  MoreVertical,
+  Share2,
+} from 'lucide-react';
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +23,12 @@ import { QuitTeamDialog } from './QuitTeamDialog';
 import { TripStatsStrip } from './TripStatsStrip';
 import { ZipProgressModal } from './ZipProgressModal';
 
-export function TimelineHeader({ team }: { team: PublicTeam | null }) {
+interface TimelineHeaderProps {
+  team: PublicTeam | null;
+  onOpenTutorial: () => void;
+}
+
+export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
   const navigate = useNavigate();
   const { t } = useTranslation('timeline');
   const { accentEmoji } = useThemeMeta();
@@ -59,13 +71,14 @@ export function TimelineHeader({ team }: { team: PublicTeam | null }) {
           size="icon"
           className="text-text/60 hover:bg-primary/10 hover:text-primary transition-colors"
           disabled={!team}
+          data-tour="share"
           onClick={() => setShowShare(true)}
         >
           <Share2 className="h-5 w-5" />
           <span className="sr-only">{t('shareTeam')}</span>
         </Button>
 
-        <div ref={menuRef} className="relative">
+        <div ref={menuRef} data-tour="menu" className="relative">
           <Button
             variant="ghost"
             size="icon"
@@ -99,6 +112,16 @@ export function TimelineHeader({ team }: { team: PublicTeam | null }) {
               >
                 <Images className="h-4 w-4" />
                 {t('downloadPhotos')}
+              </button>
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenTutorial();
+                }}
+                className="text-text/80 hover:bg-primary/10 hover:text-primary flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors"
+              >
+                <CircleHelp className="h-4 w-4" />
+                {t('tutorial')}
               </button>
               <button
                 onClick={() => {

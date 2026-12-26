@@ -581,6 +581,16 @@ h1,
   animation: float 4s ease-in-out infinite;
 }
 
+/* Keeps buttons still while the tutorial points at them. */
+body:has([data-tutorial]) [data-tour] {
+  animation-play-state: paused;
+}
+
+/* One-time hints would overlap the parts the tutorial highlights. */
+body:has([data-tutorial]) [data-hint] {
+  visibility: hidden;
+}
+
 @keyframes bounce-slow {
   0%,
   100% {

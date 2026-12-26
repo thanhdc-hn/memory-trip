@@ -1,0 +1,55 @@
+{
+  "invite": {
+    "title": "Xem hướng dẫn nhanh?",
+    "description": "Chưa tới một phút để biết cách đăng ảnh, thả tim và lưu album. Bạn có thể mở lại bất cứ lúc nào trong menu ⋮.",
+    "start": "Xem",
+    "later": "Để sau"
+  },
+  "progress": "Bước {{current}}/{{total}}",
+  "skip": "Bỏ qua",
+  "back": "Quay lại",
+  "next": "Tiếp",
+  "done": "Xong",
+  "steps": {
+    "post": {
+      "title": "Đăng kỷ niệm 📸",
+      "body": "Bấm vào đây để đăng tối đa 10 ảnh một lần, mỗi ảnh có chú thích riêng. Bạn cũng có thể thêm địa điểm hoặc chỉ viết vài dòng."
+    },
+    "manage": {
+      "title": "Sửa, xóa và đăng khi mất mạng",
+      "body": "Bấm ⋯ dưới bài của bạn để sửa hoặc xóa. Bài đăng lúc mất mạng sẽ chờ trên máy và tự gửi khi có mạng, miễn là app đang mở."
+    },
+    "heart": {
+      "title": "Thả tim ❤️",
+      "body": "Chạm hai lần vào kỷ niệm để thả tim. Chạm một lần vào ảnh để xem lớn hơn và tải về."
+    },
+    "comments": {
+      "title": "Bình luận 💬",
+      "body": "Bấm vào đây dưới mỗi kỷ niệm để đọc và viết bình luận."
+    },
+    "commentsClosed": {
+      "title": "Bình luận 💬",
+      "body": "Bấm vào đây dưới mỗi kỷ niệm để đọc bình luận. Chuyến đi đã đóng nên không viết thêm được nữa."
+    },
+    "sort": {
+      "title": "Sắp xếp kỷ niệm",
+      "body": "Xem bài mới đăng trước, hoặc xếp theo ngày chụp để xem lại hành trình."
+    },
+    "share": {
+      "title": "Mời bạn bè",
+      "body": "Gửi link hoặc mã QR để cả nhóm cùng tham gia."
+    },
+    "menu": {
+      "title": "Lưu lại chuyến đi 📖",
+      "body": "Mở menu này để xuất album PDF, tải toàn bộ ảnh hoặc xem lại hướng dẫn."
+    },
+    "settings": {
+      "title": "Cài đặt",
+      "body": "Đổi ngôn ngữ, giao diện và hiệu ứng nền theo ý bạn."
+    },
+    "install": {
+      "title": "Cài app lên điện thoại 📱",
+      "body": "Xem cách thêm Memory Trip vào màn hình chính để mở nhanh như một app."
+    }
+  }
+}

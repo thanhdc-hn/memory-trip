@@ -79,7 +79,10 @@ export function PostCard({
   const decoration = getFrameDecoration(post.id);
 
   return (
-    <div className="group animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <div
+      data-tour={isFirst ? 'first-post' : undefined}
+      className="group animate-in fade-in slide-in-from-bottom-2 duration-500"
+    >
       {imageUrl && isDetailOpen && (
         <PostDetailModal
           post={post}

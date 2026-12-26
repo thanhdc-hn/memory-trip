@@ -147,6 +147,11 @@ Both sites watch the same repository. `scripts/netlify-ignore.mjs` (set in `netl
 when no file it uses has changed; the first line of the deploy log says why. Changes to `package.json`, the lockfile
 or code shared by both (such as `src/components/ui`) deploy both sites.
 
+To deploy the admin site by hand instead, choose **Stop builds** in its build settings, set the constants at the top
+of `scripts/deploy-admin.mjs` to your own sites, sign in with `netlify login` and run `pnpm deploy:admin`. It builds and
+uploads the files on your machine, including uncommitted changes. Add `--draft` to get a preview URL first. On any
+branch other than `develop` it asks before going on.
+
 After changing an environment variable, use **Trigger deploy → Deploy project without cache**: a normal deploy can
 be skipped, because no file has changed.
 

@@ -93,6 +93,15 @@ pnpm build        # app công khai -> dist/
 pnpm build:admin  # site admin -> admin/dist/
 ```
 
+Site admin đã tắt auto build trên Netlify, deploy bằng CLI (cần `netlify login` trước):
+
+```bash
+pnpm deploy:admin          # build và đưa lên production
+pnpm deploy:admin --draft  # chỉ tạo link xem thử
+```
+
+Nếu không đứng ở nhánh `develop`, lệnh sẽ cảnh báo và hỏi trước khi tiếp tục.
+
 ## 📝 Ghi chú cho lập trình viên
 
 ### 1. Path Alias

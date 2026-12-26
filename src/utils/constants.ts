@@ -26,6 +26,8 @@ export const STORAGE_KEY = {
   EFFECT: 'effect',
   // Whether the first-run "settings live here" hint has been dismissed.
   SETTINGS_HINT_SEEN: 'settings_hint_seen',
+  // Whether this device was already offered the timeline tutorial.
+  TUTORIAL_SEEN: 'tutorial_seen',
 };
 
 // Also used by the service worker (see vite.config.ts).

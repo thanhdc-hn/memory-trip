@@ -19,7 +19,10 @@ export function UploadFabButton({
 }: UploadFabButtonProps) {
   const { t } = useTranslation('posts');
   return (
-    <div className="animate-bounce-slow hover:pause fixed bottom-8 left-1/2 z-50 -translate-x-1/2">
+    <div
+      data-tour="post"
+      className="animate-bounce-slow hover:pause fixed bottom-8 left-1/2 z-50 -translate-x-1/2"
+    >
       <Button
         disabled={loading}
         variant="sticker"

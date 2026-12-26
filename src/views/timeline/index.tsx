@@ -14,8 +14,10 @@ import { TimelineHeader } from '@/components/timeline/TimelineHeader';
 import { PendingPostCard } from '@/components/timeline/pending-post-card';
 import { TimelineDays } from '@/components/timeline/timeline-days';
 import { TimelineSortToggle } from '@/components/timeline/timeline-sort-toggle';
+import { TimelineTutorial } from '@/components/tutorial/timeline-tutorial';
 import { Button } from '@/components/ui/button';
 import { useOutbox } from '@/features/outbox/use-outbox';
+import { useClosureWarning } from '@/hooks/use-closure-warning';
 import { useCurrentTeam } from '@/hooks/use-current-team';
 import { useOnline } from '@/hooks/use-online';
 import { useTeamStats } from '@/hooks/use-team-stats';
@@ -81,6 +83,8 @@ export default function TimelinePage() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [resetNewPostsCount]);
 
+  const closureWarning = useClosureWarning(team);
+  const [tutorialRunning, setTutorialRunning] = useState(false);
   const [showCreateSheet, setShowCreateSheet] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
@@ -119,11 +123,28 @@ export default function TimelinePage() {
 
   return (
     <div className="bg-surface flex min-h-screen flex-col items-center">
-      <TimelineHeader team={team} />
+      <TimelineHeader
+        team={team}
+        onOpenTutorial={() => setTutorialRunning(true)}
+      />
 
-      {!team?.is_locked && (
-        <ClosureWarningModal teamId={team?.id} closeAt={team?.close_at} />
+      {team?.close_at && (
+        <ClosureWarningModal
+          open={closureWarning.open}
+          closeAt={team.close_at}
+          onClose={closureWarning.dismiss}
+        />
       )}
+
+      <TimelineTutorial
+        ready={
+          !loading && !isUnavailable && !closureWarning.open && !showCreateSheet
+        }
+        running={tutorialRunning}
+        onRunningChange={setTutorialRunning}
+        closed={!!team?.is_locked}
+        canPost={!team?.is_locked && remaining > 0}
+      />
 
       <NewMemoriesPill count={newPostsCount} onClick={handleShowNewMemories} />
 

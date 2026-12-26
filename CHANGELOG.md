@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Tutorial that points at the real buttons of the timeline, in three languages. Offered once per device after joining a trip, and always available from the ⋮ menu
 - Install guide for iPhone/iPad and Android in three languages, opened from a floating button above settings. Only shown on phones and tablets that run the app in a browser
 - Privacy page at `/privacy` in Vietnamese, English and Japanese, linked from the footer of every page
 - Contact page at `/contact` with email and Zalo, linked from the team code dialog, plus a floating Zalo button on the home page

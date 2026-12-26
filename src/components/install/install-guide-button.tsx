@@ -19,7 +19,10 @@ export function InstallGuideButton() {
 
   return (
     <>
-      <span className="fixed right-3 bottom-15 z-50 inline-flex">
+      <span
+        data-tour="install"
+        className="fixed right-3 bottom-15 z-50 inline-flex"
+      >
         <span
           className="bg-accent/50 absolute inset-0 rounded-full motion-safe:animate-ping"
           aria-hidden="true"

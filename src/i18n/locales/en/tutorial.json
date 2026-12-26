@@ -1,0 +1,55 @@
+{
+  "invite": {
+    "title": "Take a quick tour?",
+    "description": "See how to post photos, send hearts and save an album in under a minute. You can open it again anytime from the ⋮ menu.",
+    "start": "Start",
+    "later": "Not now"
+  },
+  "progress": "Step {{current}} of {{total}}",
+  "skip": "Skip",
+  "back": "Back",
+  "next": "Next",
+  "done": "Done",
+  "steps": {
+    "post": {
+      "title": "Post a memory 📸",
+      "body": "Tap here to share up to 10 photos at once, each with its own caption. You can also add a location, or just write a few lines."
+    },
+    "manage": {
+      "title": "Edit, delete and post offline",
+      "body": "Tap ⋯ below your own memory to edit or delete it. Memories posted offline wait on this device and send themselves once you're back online, as long as the app is open."
+    },
+    "heart": {
+      "title": "Send some love ❤️",
+      "body": "Tap a memory twice to give it a heart. Tap a photo once to see it larger and download it."
+    },
+    "comments": {
+      "title": "Comments 💬",
+      "body": "Tap here below any memory to read and write comments."
+    },
+    "commentsClosed": {
+      "title": "Comments 💬",
+      "body": "Tap here below any memory to read its comments. This trip is closed, so no new ones can be added."
+    },
+    "sort": {
+      "title": "Sort memories",
+      "body": "See the latest posts first, or order them by photo date to relive the journey."
+    },
+    "share": {
+      "title": "Invite your friends",
+      "body": "Send a link or a QR code so the whole group can join."
+    },
+    "menu": {
+      "title": "Keep the trip 📖",
+      "body": "Open this menu to export a PDF album, download all the photos or see this tutorial again."
+    },
+    "settings": {
+      "title": "Settings",
+      "body": "Change the language, theme and background effects."
+    },
+    "install": {
+      "title": "Install the app 📱",
+      "body": "See how to add Memory Trip to your home screen and open it like any other app."
+    }
+  }
+}

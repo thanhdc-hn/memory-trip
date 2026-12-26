@@ -16,6 +16,7 @@ export function TimelineSortToggle({
   return (
     <div
       role="group"
+      data-tour="sort"
       aria-label={t('sort.label')}
       className="bg-sand/20 mx-auto mb-6 flex w-fit rounded-full p-1"
     >

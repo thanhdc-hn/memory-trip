@@ -36,6 +36,7 @@ export function PostFooter({
     <div className="px-2 pt-3">
       <div className="flex items-center gap-2">
         <button
+          data-tour="comments"
           onClick={() => setShowComments(true)}
           className="text-text/70 hover:text-primary font-rounded flex items-center gap-1.5 py-1 text-sm font-medium transition-colors"
         >

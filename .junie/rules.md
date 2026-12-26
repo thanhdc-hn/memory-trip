@@ -6,10 +6,10 @@
 - Follow mobile-first design (max-width 768px, centered).
 - Use kebab-case for file and folder names.
 - Ensure all admin features are protected by the `useAdminAuth` hook/logic.
-- Admin access secret: 5 taps on the footer, then 5 taps outside it, navigate to `/admin` (`use-admin-secret.ts`).
+- Admin is a separate site in `admin/` (alias `@admin/*`). It may import from `src/`; `src/` must never import from `admin/`.
 - Admin Architecture:
   - NEVER call Supabase directly from the frontend for admin CRUD operations (teams management).
-  - Use Netlify Functions (`netlify/functions/admin-*`) as the backend layer for admin actions.
+  - Use Netlify Functions (`admin/netlify/functions/admin-*`) as the backend layer for admin actions.
   - Netlify Functions must use `SUPABASE_SERVICE_ROLE_KEY` to interact with Supabase.
   - All admin API requests must include the `x-admin-auth` header containing the session token
     returned by `admin-login`. Never put a secret in a `VITE_*` variable.

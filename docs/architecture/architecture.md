@@ -22,7 +22,8 @@ Memory Trip is designed as a "Living Scrapbook" - a cozy, nostalgic web applicat
 - `src/features`: Logic that spans several components (`outbox`, `posts`, `timeline`).
 - `src/layouts`: Page-level containers (Main, Auth).
 - `src/store`: Application state.
-- `netlify/functions`: Admin API; shared server code is in `netlify/lib`.
+- `admin`: The admin site, deployed on its own. It reuses `src/components/ui`; the public app never imports from it.
+  - `admin/netlify/functions`: Admin API; shared server code is in `admin/netlify/lib`.
 - `src/utils`: Helpers, constants, and storage abstractions.
 
 ## Design Philosophy: "Cozy & Tactile"

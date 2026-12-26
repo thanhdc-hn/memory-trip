@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { toast } from '@/hooks/use-toast';
+
 import {
   type CreateTeamInput,
   type Team,
   type UpdateTeamInput,
   teamService,
-} from '@/services/team.service';
+} from '@admin/services/team.service';
+import { STORAGE_KEY } from '@admin/utils/constants';
 
 export function useTeams() {
   const queryClient = useQueryClient();
@@ -17,7 +19,7 @@ export function useTeams() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ['teams', localStorage.getItem('admin_auth_token')],
+    queryKey: ['teams', localStorage.getItem(STORAGE_KEY.ADMIN_AUTH_TOKEN)],
     queryFn: () => teamService.getTeams(),
     throwOnError: (err: any) => err.message === 'Unauthorized',
   });

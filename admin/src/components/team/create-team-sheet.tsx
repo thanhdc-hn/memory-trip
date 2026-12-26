@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Modal } from '@/components/ui/modal';
 import { URL_PATH } from '@/utils/constants.ts';
-import { generateInviteCode } from '@/utils/generateInviteCode';
+
+import { generateInviteCode } from '@admin/utils/generate-invite-code';
 
 export function CreateTeamSheet({
   open,

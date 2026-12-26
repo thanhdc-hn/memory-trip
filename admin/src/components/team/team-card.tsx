@@ -15,8 +15,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { toast } from '@/hooks/use-toast';
-import type { Team } from '@/services/team.service';
-import { URL_PATH } from '@/utils/constants.ts';
+import { getInviteUrl } from '@/utils/invite-url';
+
+import type { Team } from '@admin/services/team.service';
+import { PUBLIC_SITE_URL } from '@admin/utils/constants';
 
 export type { Team };
 
@@ -33,7 +35,7 @@ export function TeamCard({
 }) {
   const copyInviteLink = (e: MouseEvent) => {
     e.stopPropagation();
-    const link = `${window.location.origin}${URL_PATH.JOIN}/${team.invite_code}`;
+    const link = getInviteUrl(team.invite_code, PUBLIC_SITE_URL);
     navigator.clipboard.writeText(link);
     toast({
       title: 'Link Copied!',

@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:admin": "vite admin",
     "build": "tsc && vite build",
+    "build:admin": "tsc -p admin && vite build admin",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p netlify",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p admin && tsc --noEmit -p admin/netlify",
     "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",

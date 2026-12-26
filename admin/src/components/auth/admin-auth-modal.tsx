@@ -1,7 +1,6 @@
-import { ArrowLeft, Loader2, Shield } from 'lucide-react';
+import { Loader2, Shield } from 'lucide-react';
 
 import { type FormEvent, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,7 +11,6 @@ export function AdminAuthModal({
 }: {
   onLogin: (password: string) => Promise<string | null>;
 }) {
-  const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -82,19 +80,6 @@ export function AdminAuthModal({
             {message}
           </p>
         )}
-
-        <div className="mt-4 flex flex-col items-center gap-2">
-          <p className="text-sm text-gray-400">Lost your way? 🧐</p>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate('/')}
-            className="text-primary hover:bg-primary/5 gap-2 rounded-xl text-xs font-semibold"
-          >
-            <ArrowLeft className="h-3 w-3" />
-            Back to safety
-          </Button>
-        </div>
       </div>
     </div>
   );

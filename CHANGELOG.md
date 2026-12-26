@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Password attempts are limited for teams and for the admin login
 - Hearts, comments and photos are limited to the caller's team; closed trips and post limits are enforced by the database
 - Admin sessions are signed on the server; `VITE_SUPABASE_ADMIN_SECRET` is gone. **Rotate `ADMIN_SECRET` and `ADMIN_PASSWORD`**
+- Admin moved from `/admin` to its own site in `admin/`, installable on Android. The public site no longer has the admin functions or needs the service role key (see DEPLOY.md, section 5.4)
 
 ### Added
 

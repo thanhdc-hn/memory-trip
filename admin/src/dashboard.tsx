@@ -3,22 +3,24 @@ import { HardDrive, Loader2, Plus, Search } from 'lucide-react';
 
 import { useEffect, useState } from 'react';
 
-import { AdminAuthModal } from '@/components/admin/auth/admin-auth-modal';
-import {
-  AdminHeader,
-  AdminLayout,
-} from '@/components/admin/layout/admin-layout';
-import { CreateTeamSheet } from '@/components/admin/team/create-team-sheet';
-import { TeamCard } from '@/components/admin/team/team-card';
-import { TeamDetailView } from '@/components/admin/team/team-detail-view';
-import { EmptyState } from '@/components/admin/ui/admin-ui';
 import { ShareTeamModal } from '@/components/share/share-team-modal';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { useAdminAuth } from '@/hooks/use-admin-auth';
-import { useTeams } from '@/hooks/use-teams';
-import { teamService } from '@/services/team.service';
+
+import { AdminAuthModal } from '@admin/components/auth/admin-auth-modal';
+import {
+  AdminHeader,
+  AdminLayout,
+} from '@admin/components/layout/admin-layout';
+import { CreateTeamSheet } from '@admin/components/team/create-team-sheet';
+import { TeamCard } from '@admin/components/team/team-card';
+import { TeamDetailView } from '@admin/components/team/team-detail-view';
+import { EmptyState } from '@admin/components/ui/admin-ui';
+import { useAdminAuth } from '@admin/hooks/use-admin-auth';
+import { useTeams } from '@admin/hooks/use-teams';
+import { teamService } from '@admin/services/team.service';
+import { PUBLIC_SITE_URL } from '@admin/utils/constants';
 
 export default function AdminDashboard() {
   const {
@@ -256,6 +258,7 @@ export default function AdminDashboard() {
         team={teams.find((t) => t.id === qrTeamId) || null}
         isOpen={!!qrTeamId}
         onClose={() => setQrTeamId(null)}
+        siteUrl={PUBLIC_SITE_URL}
       />
     </AdminLayout>
   );

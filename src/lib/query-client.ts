@@ -19,8 +19,8 @@ export const queryClient = new QueryClient({
 });
 
 /**
- * Options for trip data that stays readable offline. Opt-in, so admin data
- * (which includes team passwords) is never written to disk.
+ * Options for trip data that stays readable offline. Opt-in, so nothing else
+ * is written to disk.
  */
 export const offlineQuery = {
   gcTime: Infinity,

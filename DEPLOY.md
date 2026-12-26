@@ -1,7 +1,8 @@
 # Self-Hosting & Deployment Guide
 
 This guide walks you through deploying your own instance of **Memory Trip** from scratch:
-a Supabase backend (database + storage) and a Netlify frontend (static site + serverless admin functions).
+a Supabase backend (database + storage) and two Netlify sites built from this repository: the public app, and
+a separate admin site (`admin/`) with the serverless functions that manage teams.
 
 ---
 
@@ -59,8 +60,10 @@ Copy `.env.example` to `.env` and fill it in:
 VITE_SUPABASE_URL=https://<your-project>.supabase.co
 VITE_SUPABASE_ANON_KEY=<your-anon-key>
 VITE_SUPABASE_PRO=<true if the project has image transformations, else false>
+# Admin site only: invite links and QR codes point here
+VITE_PUBLIC_SITE_URL=<URL of the public app>
 
-# ===== Server-side (Netlify Functions only) =====
+# ===== Server-side (functions of the admin site only) =====
 SUPABASE_URL=https://<your-project>.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>
 ADMIN_PASSWORD=<the-admin-login-password>
@@ -69,7 +72,7 @@ ADMIN_SECRET=<a-random-secret, e.g. openssl rand -hex 32>
 
 Notes:
 
-- `ADMIN_PASSWORD` is the password you type on the hidden `/admin` page (open it with 5 taps on the footer, then 5 taps outside it).
+- `ADMIN_PASSWORD` is the password you type on the admin site.
 - `ADMIN_SECRET` signs admin sessions and must stay on the server. Never put it in a `VITE_*` variable: those are readable by anyone who opens the site.
 - Changing `ADMIN_PASSWORD` or `ADMIN_SECRET` signs out every admin.
 
@@ -84,64 +87,75 @@ pnpm dev
 
 The app runs at `http://localhost:5173`.
 
-> Local admin functions: the `/.netlify/functions/*` endpoints only run under the Netlify dev server.
-> To test admin features locally, install the Netlify CLI (`npm i -g netlify-cli`) and run `netlify dev` instead of `pnpm dev`.
+The admin site needs its functions, which only run under the Netlify dev server. Install the Netlify CLI
+(`npm i -g netlify-cli`), then run this from the repository root and open `http://localhost:8888`:
+
+```bash
+netlify dev -c "pnpm dev:admin" --target-port 5174 -f admin/netlify/functions
+```
 
 ---
 
 ## 5. Deploy to Netlify
 
-### 5.1 Connect the repository
+Push your repo to GitHub/GitLab, then import it into Netlify **twice** (**Add new site → Import an existing
+project**): once for each site below.
 
-1. Push your repo to GitHub/GitLab.
-2. In Netlify: **Add new site → Import an existing project** and select the repo.
+### 5.1 Public app
 
-### 5.2 Build settings
+| Setting           | Value        |
+| ----------------- | ------------ |
+| Base directory    | _(empty)_    |
+| Package directory | _(empty)_    |
+| Build command     | `pnpm build` |
+| Publish directory | `dist`       |
 
-| Setting             | Value                               |
-| ------------------- | ----------------------------------- |
-| Build command       | `pnpm build`                        |
-| Publish directory   | `dist`                              |
-| Functions directory | `netlify/functions` (auto-detected) |
-
-If Netlify doesn't auto-detect these, add a `netlify.toml` at the repo root:
-
-```toml
-[build]
-  command = "pnpm build"
-  publish = "dist"
-  functions = "netlify/functions"
-```
+Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SUPABASE_PRO`. This site needs no
+secrets: do not add the `service_role` key or the admin variables here.
 
 SPA routing is already handled by `public/_redirects` (`/* /index.html 200`).
 
-### 5.3 Add environment variables
+### 5.2 Admin site
 
-In **Site settings → Environment variables**, add all 7 keys from your `.env`
-(`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SUPABASE_PRO`,
-`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, `ADMIN_SECRET`).
+| Setting           | Value     |
+| ----------------- | --------- |
+| Base directory    | _(empty)_ |
+| Package directory | `admin`   |
 
-### 5.4 Your contact address and privacy page
+The build command, publish directory and functions directory come from `admin/netlify.toml`.
+
+Environment variables: `VITE_PUBLIC_SITE_URL` (URL of the public app; the build stops without it),
+`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, `ADMIN_SECRET`.
+
+The site publishes these functions under `/.netlify/functions/`: `admin-login`, `admin-teams-list`,
+`admin-teams-create`, `admin-teams-update`, `admin-teams-delete`, `admin-teams-clear-data`, `admin-storage`.
+
+On Android, open the site in Chrome and choose **Add to Home screen → Install** to use it as an app.
+
+### 5.3 Your contact address and privacy page
 
 Set `CONTACT_EMAIL` and `CONTACT_ZALO` in `src/utils/constants.ts` to your own (an empty
 `CONTACT_ZALO` hides Zalo), and check that the text in
 `src/i18n/locales/*/privacy.json` matches how you run your instance.
 
-### 5.5 Deploy
+### 5.4 Moving admin out of an existing site
 
-Trigger a deploy. Netlify builds the static site into `dist/` and publishes the admin
-functions under `/.netlify/functions/`:
+For an instance where `/admin` was still part of the public app:
 
-- `admin-login`, `admin-teams-list`, `admin-teams-create`, `admin-teams-update`,
-  `admin-teams-delete`, `admin-teams-clear-data`, `admin-storage`
+1. Create the admin site (5.2) from the branch with this change, and check it with section 6.
+2. Deploy the public app. `/admin` and its functions are gone from it.
+3. Delete `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD` and `ADMIN_SECRET` from the public site.
+4. Delete old deploys of the public site, or replace the `service_role` key and update it on the admin site:
+   functions of old deploys stay reachable at their own URL and keep the variables they were deployed with.
 
 ---
 
 ## 6. Post-Deploy Checklist
 
 - [ ] Open the site — the home page loads.
-- [ ] Tap the footer 5 times, then outside it 5 times → `/admin` appears → log in with `ADMIN_PASSWORD`.
-- [ ] Create a team, then join it from the public flow and post a memory with an image.
+- [ ] Open the admin site and log in with `ADMIN_PASSWORD`.
+- [ ] Create a team and copy its link: it starts with the URL of the public app.
+- [ ] Join that team from the public flow and post a memory with an image.
 - [ ] Confirm the image appears (the bucket is private; the app loads images through signed URLs).
 - [ ] Join the same team on a second device: a new post there shows up on the first one without a reload.
 - [ ] Install the PWA ("Add to Home Screen") to verify the service worker.
@@ -157,7 +171,8 @@ functions under `/.netlify/functions/`:
 | New posts need a reload         | Public access is off in Realtime settings                                                  |
 | Images upload but don't display | Storage bucket/policies not created — re-run the schema                                    |
 | Posts can't be created          | Missing `x-team-id` flow, or team is locked / past `close_at`                              |
-| `/admin` 401 on every call      | `SUPABASE_SERVICE_ROLE_KEY` missing or invalid in Netlify env                              |
+| Admin site shows no teams       | `SUPABASE_SERVICE_ROLE_KEY` missing or invalid on the admin site                           |
+| Admin build fails right away    | `VITE_PUBLIC_SITE_URL` is missing or not a full URL                                        |
 | 404 on page refresh             | `_redirects` not published, or wrong publish directory                                     |
 
 ---
@@ -172,7 +187,7 @@ A step-by-step checklist with SQL checks (in Vietnamese) is in
 2. Compare the policies in **Authentication → Policies** (including `storage.objects`) with
    `20260603_schema.sql`. Policies are combined with OR: one you added by hand under another name
    would stay active and could keep data open.
-3. In Netlify, set a **new** `ADMIN_SECRET` and a **new** `ADMIN_PASSWORD`, and delete
+3. On the admin site, set a **new** `ADMIN_SECRET` and a **new** `ADMIN_PASSWORD`. On the public site, delete
    `VITE_SUPABASE_ADMIN_SECRET`. The old secret was part of the public JavaScript bundle.
 4. Run `20261225_hardening_and_memories.sql`, then deploy the app right away. It is safe to run again.
 5. Go through the checklist in section 6. Installed apps pick up the new version the next time they

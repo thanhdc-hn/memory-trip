@@ -11,7 +11,6 @@ flowchart TD
 
     HomeView -->|"READY!"| TCM[TeamCodeModal] -->|"enter code"| JoinRoute["/join/:inviteCode"]
     QR["Scan QR / invite link"] --> JoinRoute
-    TenTap["5 taps on the footer + 5 outside"] --> Admin["/admin"]
 
     JoinRoute --> JP{usePublicTeam}
     JP -->|"invalid code"| Invalid[InvalidTeamState]
@@ -39,7 +38,7 @@ flowchart TD
 ```mermaid
 flowchart LR
     subgraph Client["React PWA (Vite)"]
-        Views["Views: Home / Join / Timeline / Export / Admin"]
+        Views["Views: Home / Join / Timeline / Export"]
         Hooks["Hooks + TanStack Query + Zustand"]
         Svc["Services"]
     end
@@ -49,7 +48,8 @@ flowchart LR
         SB["Supabase JS client<br/>sends x-team-id + x-device-token"]
     end
 
-    subgraph AdminPath["Admin path (Teams CRUD)"]
+    subgraph AdminPath["Admin site (admin/, own Netlify site)"]
+        Dash["Dashboard"]
         TeamSvc["team.service<br/>sends x-admin-auth header"]
         NF["Netlify Functions<br/>admin-login, admin-teams-*, admin-storage"]
         SRK["SUPABASE_SERVICE_ROLE_KEY<br/>(server only, bypasses RLS)"]
@@ -59,7 +59,7 @@ flowchart LR
 
     Views --> Hooks --> Svc
     Svc --> PostsSvc --> SB -->|"RLS by team_id"| DB
-    Svc --> TeamSvc --> NF --> SRK --> DB
+    Dash --> TeamSvc --> NF --> SRK --> DB
     DB -.->|"Broadcast from DB triggers (ids only)"| SB
 ```
 
@@ -81,7 +81,7 @@ flowchart LR
 - **Two security layers**: client reads go through the Supabase JS client with
   `x-team-id` (RLS-enforced); all admin Teams CRUD goes through **Netlify
   Functions** with a signed session token in `x-admin-auth`, using the service-role key server-side to
-  bypass RLS. Admin is reached via 5 taps on the footer, then 5 outside it.
+  bypass RLS. Admin is a separate site (`admin/`) on its own origin, so the public site holds no secrets.
 - **Ownership**: `x-device-token` is random per device. The database keeps only its
   hash, in `content_owners`, and checks it when a post or comment is edited or deleted.
 - **Offline**: seen posts are persisted by React Query, photos by the service worker,

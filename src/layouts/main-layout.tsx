@@ -1,12 +1,11 @@
 import dayjs from 'dayjs';
 
-import { type FC, Fragment, useRef } from 'react';
+import { type FC, Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
 import { AmbientEffectLayer } from '@/components/effects/ambient-effect-layer';
 import { Toaster } from '@/components/ui/toaster';
-import { useAdminSecret } from '@/hooks/use-admin-secret';
 import { URL_PATH } from '@/utils/constants';
 
 /** Routes that show the ambient effect (user-facing experience only). */
@@ -22,8 +21,6 @@ const FOOTER_LINKS = [
 ] as const;
 
 const MainLayout: FC = () => {
-  const footerRef = useRef<HTMLElement>(null);
-  useAdminSecret(footerRef);
   const { pathname } = useLocation();
   const { t } = useTranslation(['contact', 'privacy']);
   const showEffects = EFFECT_ROUTES.has(pathname);
@@ -34,10 +31,7 @@ const MainLayout: FC = () => {
       <main className="grow">
         <Outlet />
       </main>
-      <footer
-        ref={footerRef}
-        className="border-t border-gray-100 p-4 text-center text-sm text-gray-500"
-      >
+      <footer className="border-t border-gray-100 p-4 text-center text-sm text-gray-500">
         © {dayjs().year()} Memory Trip
         {FOOTER_LINKS.filter(({ to }) => to !== pathname).map(
           ({ to, label }) => (

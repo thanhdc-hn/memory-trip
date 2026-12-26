@@ -13,14 +13,15 @@ import {
 
 import { useEffect, useState } from 'react';
 
-import { StatBadge } from '@/components/admin/ui/admin-ui';
-import { ConfirmDialog, DangerZone } from '@/components/admin/ui/danger-zone';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { useTeams } from '@/hooks/use-teams';
-import type { Team } from '@/services/team.service';
 import { URL_PATH } from '@/utils/constants.ts';
+
+import { StatBadge } from '@admin/components/ui/admin-ui';
+import { ConfirmDialog, DangerZone } from '@admin/components/ui/danger-zone';
+import { useTeams } from '@admin/hooks/use-teams';
+import type { Team } from '@admin/services/team.service';
 
 export function TeamDetailView({
   team,

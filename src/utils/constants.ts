@@ -16,8 +16,6 @@ export const STORAGE_KEY = {
   USER_ID: 'memory_user_id',
   DEVICE_TOKEN: 'device_token',
   TIMELINE_SORT: 'timeline_sort',
-  ADMIN_AUTH_TOKEN: 'admin_auth_token',
-  ADMIN_EXPIRE_KEY: 'admin_expire_time',
   HEART_TOOLTIP: 'heart-tooltip-dismissed',
   NICKNAME_TOOLTIP: 'nickname-tooltip-dismissed',
   LANGUAGE: 'language',
@@ -39,7 +37,6 @@ export const CONTACT_ZALO: string = '0358 500 889';
 
 export const URL_PATH = {
   HOME: '/',
-  ADMIN: '/admin',
   TIMELINE: '/timeline',
   JOIN: '/join',
   EXPORT: '/export',

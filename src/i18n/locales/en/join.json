@@ -35,7 +35,8 @@
     "submit": "Join Team",
     "hint": "Ask your trip organizer for the code!",
     "noCode": "No group yet?",
-    "contact": "Contact us to create a trip"
+    "contact": "Contact us to create a trip",
+    "demo": "See a sample trip"
   },
   "errors": {
     "empty": "Please enter a team code",

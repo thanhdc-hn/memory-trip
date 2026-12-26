@@ -49,7 +49,7 @@
       "title": "Outside services",
       "items": [
         "Supabase stores your group's content and photos. Netlify delivers the website to you. Their servers may be in another country.",
-        "Google Fonts provides the fonts, jsDelivr provides the tool that makes photos smaller, and Unsplash provides the sample photos on the home page. They do not receive what you post.",
+        "Google Fonts provides the fonts, jsDelivr provides the tool that makes photos smaller, and Unsplash provides the sample photos on the home page and in the sample trip. They do not receive what you post.",
         "As with any website, these services can see your IP address and browser type, and may log them under their own policies."
       ]
     },

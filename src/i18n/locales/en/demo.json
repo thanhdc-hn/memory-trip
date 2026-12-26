@@ -1,0 +1,74 @@
+{
+  "badge": "Sample trip",
+  "ctaShort": "Start a trip",
+  "tripName": "3 days in Da Lat 🌲",
+  "notice": "This is a sample trip for you to look around. The people and stories are made up, and the photos are from Unsplash. Feel free to tap hearts, open photos and read comments: nothing is saved.",
+  "endTitle": "Where is your group going next?",
+  "endBody": "Send Memory Trip a message to get a scrapbook like this for your own trip.",
+  "cta": "Start a trip for my group",
+  "link": "Look around a sample trip",
+  "posts": {
+    "goodbye": {
+      "caption": "On the bus home. Everyone is asleep and I am going through our photos from day one 🥲",
+      "comments": [
+        "I miss it already",
+        "Again in March? I will book the rooms",
+        "Next time I am bringing long trousers"
+      ]
+    },
+    "tent": {
+      "caption": "Opened the tent and there was the whole pine forest. Not getting out of here ⛺",
+      "location": "Campsite",
+      "comments": [
+        "Lovely view, but nobody slept because of Nam’s snoring",
+        "I just breathe loudly"
+      ]
+    },
+    "sunrise": {
+      "caption": "Got everyone up at 5 to watch the sunrise. I took the photo, so I am not in it 😭",
+      "location": "Cloud-viewing hill",
+      "comments": [
+        "At least Huy has 40 photos of us",
+        "And someone is blinking in every single one"
+      ]
+    },
+    "campfire": {
+      "caption": "A fire, roasted sweet potatoes, and two hours of Nam getting the lyrics wrong 🔥",
+      "location": "Campsite",
+      "comments": [
+        "Burnt black and we still ate them all",
+        "Wrong words, great voice",
+        "It was a remix. You would not understand"
+      ]
+    },
+    "strawberries": {
+      "caption": "Picked 2 kilos. By the time we reached the gate it was 1.5 🍓",
+      "location": "Strawberry farm",
+      "comments": ["I was only tasting them"]
+    },
+    "forest": {
+      "caption": "Morning walk in the pine forest. So quiet we could hear Huy’s stomach",
+      "location": "Pine forest",
+      "comments": []
+    },
+    "waterfall": {
+      "caption": "Freezing! We dared each other to keep our feet in for a minute, and I won 💪",
+      "location": "Waterfall outside the city",
+      "comments": ["It was 40 seconds. I had the timer", "I have it on video"]
+    },
+    "coffee": {
+      "caption": "First coffee in Da Lat. We sat down at 9 and nobody wanted to get up until noon ☕",
+      "location": "Café on the hill",
+      "comments": ["The black one is mine, hands off this time"]
+    },
+    "breakfast": {
+      "caption": "15 degrees outside and a hot bowl of beef noodles. I need nothing else 🍜",
+      "location": "Breakfast place near the market",
+      "comments": ["I had two bowls, do not tell anyone"]
+    },
+    "arrival": {
+      "caption": "We made it to Da Lat! 5:30 in the morning, 15 degrees, and Huy is wearing shorts 🥶",
+      "comments": ["How was I supposed to know", "We told you three times, Huy"]
+    }
+  }
+}

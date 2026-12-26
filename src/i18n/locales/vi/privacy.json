@@ -49,7 +49,7 @@
       "title": "Dịch vụ bên ngoài",
       "items": [
         "Supabase lưu nội dung và ảnh của nhóm. Netlify đưa trang web đến máy bạn. Máy chủ của họ có thể đặt ở nước khác.",
-        "Google Fonts cung cấp phông chữ, jsDelivr cung cấp công cụ thu nhỏ ảnh, Unsplash cung cấp ảnh mẫu ở trang chủ. Các bên này không nhận nội dung bạn đăng.",
+        "Google Fonts cung cấp phông chữ, jsDelivr cung cấp công cụ thu nhỏ ảnh, Unsplash cung cấp ảnh mẫu ở trang chủ và trong chuyến đi mẫu. Các bên này không nhận nội dung bạn đăng.",
         "Giống như khi mở mọi trang web, các dịch vụ trên thấy địa chỉ IP và loại trình duyệt của bạn, và có thể ghi lại theo chính sách riêng của họ."
       ]
     },

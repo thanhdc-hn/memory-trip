@@ -60,6 +60,13 @@ export function TeamCodeModal({ open, onOpenChange }: TeamCodeModalProps) {
           >
             {t('codeModal.contact')}
           </Link>
+          <br />
+          <Link
+            to={URL_PATH.DEMO}
+            className="hover:text-primary inline-block py-2 font-medium underline underline-offset-4"
+          >
+            {t('codeModal.demo')}
+          </Link>
         </p>
       </div>
     </Modal>

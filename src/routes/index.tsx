@@ -15,6 +15,7 @@ const Timeline = withSuspense(lazy(() => import('@/views/timeline')));
 const Export = withSuspense(lazy(() => import('@/views/export')));
 const Privacy = withSuspense(lazy(() => import('@/views/privacy')));
 const Contact = withSuspense(lazy(() => import('@/views/contact')));
+const Demo = withSuspense(lazy(() => import('@/views/demo')));
 const NotFound = withSuspense(
   lazy(() => import('../views/not-found/not-found')),
 );
@@ -56,6 +57,10 @@ export const routes = [
       {
         path: 'contact',
         element: <Contact />,
+      },
+      {
+        path: 'demo',
+        element: <Demo />,
       },
     ],
   },

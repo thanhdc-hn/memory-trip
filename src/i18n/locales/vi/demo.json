@@ -1,0 +1,77 @@
+{
+  "badge": "Chuyến đi mẫu",
+  "ctaShort": "Tạo chuyến đi",
+  "tripName": "Đà Lạt 3 ngày 2 đêm 🌲",
+  "notice": "Đây là chuyến đi mẫu để bạn xem thử. Các nhân vật và câu chuyện đều hư cấu, ảnh minh họa lấy từ Unsplash. Bạn cứ thả tim, mở ảnh và đọc bình luận, không có gì được lưu lại.",
+  "endTitle": "Nhóm bạn sắp đi đâu?",
+  "endBody": "Nhắn cho Memory Trip để có một cuốn sổ như thế này cho chuyến đi của nhóm mình.",
+  "cta": "Tạo chuyến đi cho nhóm mình",
+  "link": "Xem thử một chuyến đi mẫu",
+  "posts": {
+    "goodbye": {
+      "caption": "Lên xe về rồi. Ai cũng ngủ, còn mình ngồi xem lại ảnh từ hôm đầu tới giờ 🥲",
+      "comments": [
+        "Mới lên xe đã nhớ rồi",
+        "Tháng 3 đi tiếp nha, mình đặt phòng cho",
+        "Lần sau mình sẽ mang quần dài"
+      ]
+    },
+    "tent": {
+      "caption": "Mở cửa lều ra là thấy cả rừng thông, chẳng muốn chui ra chút nào ⛺",
+      "location": "Khu cắm trại",
+      "comments": [
+        "Đẹp vậy mà đêm qua Nam ngáy không ai ngủ được",
+        "Mình chỉ thở hơi to thôi"
+      ]
+    },
+    "sunrise": {
+      "caption": "5 giờ sáng lôi được cả đám dậy ngắm bình minh. Mình bấm máy nên không có trong hình 😭",
+      "location": "Đồi săn mây",
+      "comments": [
+        "Bù lại Huy có 40 tấm hình của tụi này",
+        "Mà tấm nào cũng có người nhắm mắt"
+      ]
+    },
+    "campfire": {
+      "caption": "Đốt lửa, nướng khoai và nghe Nam hát sai lời suốt 2 tiếng 🔥",
+      "location": "Khu cắm trại",
+      "comments": [
+        "Khoai cháy đen mà vẫn hết sạch",
+        "Hát sai nhưng mà hay",
+        "Mình hát bản remix, mọi người không hiểu đâu"
+      ]
+    },
+    "strawberries": {
+      "caption": "Vào vườn hái được 2 ký, ra tới cổng còn 1 ký rưỡi 🍓",
+      "location": "Vườn dâu",
+      "comments": ["Mình chỉ nếm thử thôi mà"]
+    },
+    "forest": {
+      "caption": "Sáng nay đi bộ trong rừng thông, yên tới mức nghe được cả tiếng bụng Huy réo",
+      "location": "Rừng thông",
+      "comments": []
+    },
+    "waterfall": {
+      "caption": "Nước lạnh buốt! Thách nhau nhúng chân 1 phút, mình thắng 💪",
+      "location": "Thác nước ngoài thành phố",
+      "comments": [
+        "Có 40 giây thôi, mình bấm giờ mà",
+        "Mình có quay video làm chứng"
+      ]
+    },
+    "coffee": {
+      "caption": "Ly cà phê đầu tiên ở Đà Lạt. Ngồi từ 9 giờ tới trưa không ai muốn đứng dậy ☕",
+      "location": "Quán cà phê trên dốc",
+      "comments": ["Ly đen là của mình, đừng ai uống nhầm nữa nha"]
+    },
+    "breakfast": {
+      "caption": "Trời 15 độ mà có tô bò nóng hổi thì không còn gì để đòi hỏi 🍜",
+      "location": "Quán ăn sáng gần chợ",
+      "comments": ["Mình ăn 2 tô, đừng nói ai"]
+    },
+    "arrival": {
+      "caption": "Tới Đà Lạt rồi! 5 rưỡi sáng, 15 độ, và Huy đang mặc quần đùi 🥶",
+      "comments": ["Ai biết lạnh vậy đâu", "Cả nhóm nhắc 3 lần rồi đó Huy"]
+    }
+  }
+}

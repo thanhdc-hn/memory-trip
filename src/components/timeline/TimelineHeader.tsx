@@ -1,4 +1,5 @@
 import {
+  BookHeart,
   CircleHelp,
   Download,
   Images,
@@ -14,6 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { ShareTeamModal } from '@/components/share/share-team-modal';
 import { useThemeMeta } from '@/components/theme/theme-provider';
 import { Button } from '@/components/ui/button';
+import { useMemoryBook } from '@/hooks/use-memory-book';
 import { usePhotoZip } from '@/hooks/use-photo-zip';
 import { useTeamStats } from '@/hooks/use-team-stats';
 import type { PublicTeam } from '@/services/public-team.service';
@@ -22,6 +24,8 @@ import { URL_PATH } from '@/utils/constants';
 import { QuitTeamDialog } from './QuitTeamDialog';
 import { TripStatsStrip } from './TripStatsStrip';
 import { ZipProgressModal } from './ZipProgressModal';
+import { MemoryBookModal } from './memory-book-modal';
+import { MemoryBookReadyModal } from './memory-book-ready-modal';
 
 interface TimelineHeaderProps {
   team: PublicTeam | null;
@@ -40,6 +44,8 @@ export function TimelineHeader({
   const { accentEmoji } = useThemeMeta();
   const stats = useTeamStats(team?.id || null);
   const photoZip = usePhotoZip();
+  const memoryBook = useMemoryBook();
+  const [showBook, setShowBook] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [showQuit, setShowQuit] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -113,6 +119,18 @@ export function TimelineHeader({
                 {t('exportMemories')}
               </button>
               <button
+                data-tour="menu-book"
+                disabled={!team || memoryBook.active}
+                onClick={() => {
+                  setMenuOpen(false);
+                  setShowBook(true);
+                }}
+                className="text-text/80 hover:bg-primary/10 hover:text-primary flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-40"
+              >
+                <BookHeart className="h-4 w-4" />
+                {t('memoryBook')}
+              </button>
+              <button
                 data-tour="menu-photos"
                 disabled={!team || photoZip.active}
                 onClick={() => {
@@ -167,7 +185,25 @@ export function TimelineHeader({
         onClose={() => setShowShare(false)}
       />
       <QuitTeamDialog open={showQuit} onOpenChange={setShowQuit} />
+      <MemoryBookModal
+        open={showBook}
+        onOpenChange={setShowBook}
+        onDownload={() => void memoryBook.start(team)}
+      />
       <ZipProgressModal
+        kind="book"
+        open={memoryBook.active}
+        phase={memoryBook.phase}
+        progress={memoryBook.progress}
+      />
+      <MemoryBookReadyModal
+        book={memoryBook.ready}
+        onShare={memoryBook.share}
+        onDownload={memoryBook.save}
+        onClose={memoryBook.discard}
+      />
+      <ZipProgressModal
+        kind="zip"
         open={photoZip.active}
         phase={photoZip.phase}
         progress={photoZip.progress}

@@ -58,6 +58,7 @@ describe('getTutorialSteps', () => {
       'sort',
       'share',
       'menuExport',
+      'menuBook',
       'menuPhotos',
       'menuTutorial',
       'menuQuit',
@@ -73,6 +74,7 @@ describe('getTutorialSteps', () => {
       'sort',
       'share',
       'menuExport',
+      'menuBook',
       'menuPhotos',
       'menuTutorial',
       'menuQuit',
@@ -86,6 +88,7 @@ describe('getTutorialSteps', () => {
       'commentsClosed',
       'sort',
       'menuExport',
+      'menuBook',
       'menuPhotos',
       'menuTutorial',
       'menuQuitClosed',
@@ -117,15 +120,15 @@ describe('TimelineTutorial', () => {
     render(<Page />);
     expect(screen.getByText('Settings live here')).toBeInTheDocument();
     click('Start');
-    expect(screen.getByText('Step 1 of 11')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 12')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
 
     click('Next');
     click('Back');
-    expect(screen.getByText('Step 1 of 11')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 12')).toBeInTheDocument();
 
-    for (let i = 1; i < 11; i++) click('Next');
-    expect(screen.getByText('Step 11 of 11')).toBeInTheDocument();
+    for (let i = 1; i < 12; i++) click('Next');
+    expect(screen.getByText('Step 12 of 12')).toBeInTheDocument();
     click('Done');
 
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -141,7 +144,7 @@ describe('TimelineTutorial', () => {
       click('Next');
     }
     expect(onMenuOpenChange.mock.calls).toEqual([[true]]);
-    for (let i = 0; i < 3; i++) click('Next');
+    for (let i = 0; i < 4; i++) click('Next');
     expect(screen.getByText('Quit the team 👋')).toBeInTheDocument();
     expect(onMenuOpenChange.mock.calls).toEqual([[true]]);
     click('Next');
@@ -165,7 +168,7 @@ describe('TimelineTutorial', () => {
     localStorage.setItem(STORAGE_KEY.TUTORIAL_SEEN, 'true');
     render(<Page />);
     click('Tutorial menu item');
-    expect(screen.getByText('Step 1 of 11')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 12')).toBeInTheDocument();
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
   });

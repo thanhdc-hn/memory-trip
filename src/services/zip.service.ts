@@ -5,6 +5,7 @@ import { exportService, fetchBlob } from '@/services/export.service';
 import type { Post } from '@/services/posts.service';
 import type { PublicTeam } from '@/services/public-team.service';
 import { storageService } from '@/services/storage.service';
+import { downloadBlob } from '@/utils/download-blob';
 import { slugify } from '@/utils/slugify';
 
 const PAGE_SIZE = 20;
@@ -85,15 +86,8 @@ function zipFilename(team: PublicTeam): string {
 }
 
 /**
- * Downloads the ZIP as a file (object URL → anchor click → revoke).
+ * Downloads the ZIP as a file.
  */
 export function downloadImagesZip(blob: Blob, team: PublicTeam): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = zipFilename(team);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, zipFilename(team));
 }

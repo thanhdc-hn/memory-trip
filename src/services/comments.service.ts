@@ -11,6 +11,9 @@ export interface PostComment {
 
 export const COMMENT_MAX_LENGTH = 300;
 
+// The server returns at most 1000 rows per request.
+const PAGE_SIZE = 1000;
+
 export const commentsService = {
   async getComments(postId: string): Promise<PostComment[]> {
     const { data, error } = await supabase
@@ -20,6 +23,23 @@ export const commentsService = {
       .order('created_at', { ascending: true });
     if (error) throw error;
     return data ?? [];
+  },
+
+  /** Every comment of the trip, oldest first. */
+  async getTeamComments(teamId: string): Promise<PostComment[]> {
+    const all: PostComment[] = [];
+    for (;;) {
+      const { data, error } = await supabase
+        .from('post_comments')
+        .select('*')
+        .eq('team_id', teamId)
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(all.length, all.length + PAGE_SIZE - 1);
+      if (error) throw error;
+      all.push(...(data ?? []));
+      if (!data || data.length < PAGE_SIZE) return all;
+    }
   },
 
   async addComment(

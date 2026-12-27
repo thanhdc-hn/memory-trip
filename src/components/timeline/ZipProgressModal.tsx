@@ -10,18 +10,21 @@ import {
 import type { ZipPhase } from '@/hooks/use-photo-zip';
 
 interface ZipProgressModalProps {
+  /** Which export the texts are about. */
+  kind: 'zip' | 'book';
   open: boolean;
   phase: ZipPhase;
   progress: { loaded: number; total: number } | null;
 }
 
 /**
- * A progress dialog the user cannot dismiss while a photo ZIP is being built.
+ * A progress dialog the user cannot dismiss while a photo ZIP or memory book is being built.
  * Escape, outside-click and pointer-down-outside are all prevented, and there
  * is no close button. It closes only when the parent flips `open` to false
  * (i.e. the flow finished or failed).
  */
 export function ZipProgressModal({
+  kind,
   open,
   phase,
   progress,
@@ -30,7 +33,7 @@ export function ZipProgressModal({
 
   const status =
     phase === 'zipping' && progress
-      ? t('zip.zipping', { loaded: progress.loaded, total: progress.total })
+      ? t(`${kind}.zipping`, { loaded: progress.loaded, total: progress.total })
       : phase === 'packaging'
         ? t('zip.packaging')
         : t('zip.preparing');
@@ -53,7 +56,7 @@ export function ZipProgressModal({
           className="data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 bg-surface fixed top-[50%] left-[50%] z-50 grid w-[calc(100%-2rem)] max-w-sm translate-x-[-50%] translate-y-[-50%] gap-4 rounded-3xl border-2 border-gray-200 p-6 shadow-lg duration-200"
         >
           <DialogTitle className="text-text-h text-center text-lg font-bold">
-            {t('zip.title')}
+            {t(`${kind}.progressTitle`)}
           </DialogTitle>
 
           <div className="flex flex-col items-center gap-4 py-2">

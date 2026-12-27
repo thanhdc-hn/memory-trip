@@ -34,6 +34,7 @@ export function getTutorialSteps({
     { id: 'sort', target: '[data-tour="sort"]' },
     !closed && { id: 'share', target: '[data-tour="share"]' },
     { id: 'menuExport', target: '[data-tour="menu-export"]', inMenu: true },
+    { id: 'menuBook', target: '[data-tour="menu-book"]', inMenu: true },
     { id: 'menuPhotos', target: '[data-tour="menu-photos"]', inMenu: true },
     { id: 'menuTutorial', target: '[data-tour="menu-tutorial"]', inMenu: true },
     {

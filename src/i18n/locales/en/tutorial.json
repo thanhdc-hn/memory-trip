@@ -43,6 +43,10 @@
       "title": "Export memories 📖",
       "body": "In the ⋮ menu, choose this to turn your favorite memories into a PDF album."
     },
+    "menuBook": {
+      "title": "Save the memory book 📔",
+      "body": "Keep the whole trip in one file, with photos, captions, hearts and comments. Open it anytime, no internet needed."
+    },
     "menuPhotos": {
       "title": "Download photos 📦",
       "body": "Save all the trip's photos to your device in one ZIP file. Keep the app open until it's done."
@@ -57,7 +61,7 @@
     },
     "menuQuitClosed": {
       "title": "Quit the team 👋",
-      "body": "Leave the trip on this device. This trip is closed, so you can't come back once you leave. Save the album and photos first."
+      "body": "Leave the trip on this device. This trip is closed, so you can't come back once you leave. Save the memory book and photos first."
     },
     "settings": {
       "title": "Settings",

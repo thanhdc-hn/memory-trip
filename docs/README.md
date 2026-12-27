@@ -25,6 +25,7 @@ Files ending in `-plan.md` were written before the feature was built. They expla
 
 ### [`export/`](./export): saving memories
 
+- Memory book (offline HTML file): `src/services/memory-book.service.ts` loads the trip, `memory-book-html.ts` holds the markup.
 - Plans: [PDF album](./export/memory-album-export-plan.md), [photo ZIP](./export/download-photos-zip-plan.md).
 
 ### [`operations/`](./operations): releases and upgrades

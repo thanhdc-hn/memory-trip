@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Memory book: the whole trip as one HTML file with photos, captions, places, hearts and comments, readable offline. Phones can send it or save it from the share sheet. In the ⋮ menu, explained before the download and in the tutorial
 - Tutorial for the PDF export page, in three languages. Starts the first time the page is opened on a device, and can be reopened from the ? button in the header
 - Tutorial that points at the real buttons of the timeline, in three languages. Offered once per device after joining a trip, and always available from the ⋮ menu. It opens that menu to explain each of its items
 - Install guide for iPhone/iPad and Android in three languages, opened from a floating button above settings. Only shown on phones and tablets that run the app in a browser

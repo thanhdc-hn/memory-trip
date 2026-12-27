@@ -43,6 +43,10 @@
       "title": "Xuất album 📖",
       "body": "Trong menu ⋮, chọn mục này để ghép các kỷ niệm bạn thích thành một album PDF."
     },
+    "menuBook": {
+      "title": "Tải cuốn sổ 📔",
+      "body": "Lưu cả chuyến đi thành một file, có đủ ảnh, chú thích, tim và bình luận. Mở file để xem lại bất cứ lúc nào, không cần mạng."
+    },
     "menuPhotos": {
       "title": "Tải ảnh xuống 📦",
       "body": "Tải tất cả ảnh của chuyến đi về máy trong một file ZIP. Hãy giữ app mở đến khi tải xong."
@@ -57,7 +61,7 @@
     },
     "menuQuitClosed": {
       "title": "Rời nhóm 👋",
-      "body": "Thoát khỏi chuyến đi trên máy này. Chuyến đi đã đóng nên rời rồi sẽ không vào lại được, hãy lưu album và ảnh trước nhé."
+      "body": "Thoát khỏi chuyến đi trên máy này. Chuyến đi đã đóng nên rời rồi sẽ không vào lại được, hãy tải cuốn sổ và ảnh trước nhé."
     },
     "settings": {
       "title": "Cài đặt",

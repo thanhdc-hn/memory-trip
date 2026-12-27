@@ -42,10 +42,11 @@ export function WheelPickerModal<T>({
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      contentClassName="sm:max-w-[400px] w-[95vw] p-0 rounded-[2.5rem] overflow-visible"
+      contentClassName="w-[95vw] rounded-[2.5rem] px-2 pb-2 sm:max-w-[400px] sm:px-6"
     >
-      <div className="flex flex-col items-center justify-center overflow-visible p-4 pt-6 sm:p-8">
-        <div className="relative mb-6 flex aspect-square w-full max-w-[280px] items-center justify-center overflow-visible">
+      {/* The turning wheel is briefly wider than the dialog, which would flash a scrollbar. */}
+      <div className="flex flex-col items-center justify-center overflow-x-clip px-2 pt-6 pb-4">
+        <div className="relative mb-6 flex aspect-square w-full max-w-[280px] items-center justify-center">
           <RadialWheelPicker
             items={items}
             value={localValue}

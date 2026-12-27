@@ -68,8 +68,11 @@ export function useWheelRotation({
     onChangeRef.current?.(activeIndex);
   }, [activeIndex]);
 
-  const rotateToIndex = (index: number) => {
-    setRotation(-index * angleStep);
+  // Counts from the current turn, so the wheel never spins back at the ends.
+  const rotateBy = (steps: number) => {
+    setRotation(
+      (current) => -(Math.round(-current / angleStep) + steps) * angleStep,
+    );
   };
 
   return {
@@ -80,7 +83,7 @@ export function useWheelRotation({
     onPointerDown,
     onPointerMove,
     onPointerUp,
-    rotateToIndex,
+    rotateBy,
     angleStep,
   };
 }

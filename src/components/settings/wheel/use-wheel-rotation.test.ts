@@ -21,31 +21,36 @@ describe('useWheelRotation', () => {
     // angleStep = 45
 
     act(() => {
-      result.current.rotateToIndex(1);
+      result.current.rotateBy(1);
     });
     expect(result.current.rotation).toBe(-45);
     expect(result.current.activeIndex).toBe(1);
 
     act(() => {
-      result.current.rotateToIndex(7);
+      result.current.rotateBy(6);
     });
     expect(result.current.activeIndex).toBe(7);
     expect(result.current.rotation).toBe(-315);
   });
 
-  it('handles negative indices correctly (wrapping)', () => {
+  it('keeps turning the same way past both ends', () => {
     const { result } = renderHook(() =>
-      useWheelRotation({ itemCount: 4, initialIndex: 0 }),
+      useWheelRotation({ itemCount: 4, initialIndex: 3 }),
     );
     // angleStep = 90
-
-    act(() => {
-      // Rotate by 90 degrees (which is -(-1) * 90)
-      result.current.rotateToIndex(-1);
+    const seen = [1, 1, -1, -1, -1, -1, -1].map((steps) => {
+      act(() => result.current.rotateBy(steps));
+      return [result.current.activeIndex, result.current.rotation];
     });
-    // rotation = 90. activeIndex = Math.round(-90 / 90) = -1.
-    // (-1 % 4 + 4) % 4 = 3.
-    expect(result.current.activeIndex).toBe(3);
+    expect(seen).toEqual([
+      [0, -360],
+      [1, -450],
+      [0, -360],
+      [3, -270],
+      [2, -180],
+      [1, -90],
+      [0, expect.closeTo(0)],
+    ]);
   });
 
   it('snaps correctly on pointer up', () => {
@@ -60,6 +65,6 @@ describe('useWheelRotation', () => {
     // Actually, useWheelRotation's onPointerUp uses the current 'rotation' state.
 
     // This is a bit tricky to test via hook because 'rotation' is internal state.
-    // But since we are testing the logic, we can verify that rotateToIndex works.
+    // But since we are testing the logic, we can verify that rotateBy works.
   });
 });

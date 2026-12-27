@@ -34,6 +34,12 @@ describe('getEmojiSprite', () => {
     expect(getEmojiSprite('🍂', 20, 1)).not.toBe(base);
   });
 
+  it('shares one sprite between fractional sizes of the same pixel', () => {
+    const sprite = getEmojiSprite('🍂', 20.1, 2);
+    expect(getEmojiSprite('🍂', 20.9, 2)).toBe(sprite);
+    expect(sprite.width).toBe(42);
+  });
+
   it('rebuilds after the cache is cleared', () => {
     const a = getEmojiSprite('🍂', 20, 2);
     clearSpriteCache();

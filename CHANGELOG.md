@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Emoji effects no longer use more and more memory while the app stays open
 - Realtime updates now reach every member (Broadcast instead of `postgres_changes`)
 - The theme and effect pickers no longer flash a scrollbar and shake while the wheel turns, and their title is no longer stuck to the corner. Arrow keys keep turning the same way past the last item
 - The settings and install buttons no longer cover the "Create Album" button on phones

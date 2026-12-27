@@ -26,9 +26,15 @@ import { ZipProgressModal } from './ZipProgressModal';
 interface TimelineHeaderProps {
   team: PublicTeam | null;
   onOpenTutorial: () => void;
+  /** Keeps the menu open while the tutorial points at its items. */
+  tutorialMenuOpen: boolean;
 }
 
-export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
+export function TimelineHeader({
+  team,
+  onOpenTutorial,
+  tutorialMenuOpen,
+}: TimelineHeaderProps) {
   const navigate = useNavigate();
   const { t } = useTranslation('timeline');
   const { accentEmoji } = useThemeMeta();
@@ -78,7 +84,7 @@ export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
           <span className="sr-only">{t('shareTeam')}</span>
         </Button>
 
-        <div ref={menuRef} data-tour="menu" className="relative">
+        <div ref={menuRef} className="relative">
           <Button
             variant="ghost"
             size="icon"
@@ -89,9 +95,13 @@ export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
             <span className="sr-only">{t('moreOptions')}</span>
           </Button>
 
-          {menuOpen && (
-            <div className="bg-card border-border/50 animate-in fade-in zoom-in-95 absolute top-full right-0 z-50 mt-1 w-52 overflow-hidden rounded-xl border-2 py-1 shadow-lg">
+          {(menuOpen || tutorialMenuOpen) && (
+            <div
+              data-tour-panel
+              className="bg-card border-border/50 animate-in fade-in zoom-in-95 absolute top-full right-0 z-50 mt-1 w-52 overflow-hidden rounded-xl border-2 py-1 shadow-lg"
+            >
               <button
+                data-tour="menu-export"
                 disabled={!team}
                 onClick={() => {
                   setMenuOpen(false);
@@ -103,6 +113,7 @@ export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
                 {t('exportMemories')}
               </button>
               <button
+                data-tour="menu-photos"
                 disabled={!team || photoZip.active}
                 onClick={() => {
                   setMenuOpen(false);
@@ -114,6 +125,7 @@ export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
                 {t('downloadPhotos')}
               </button>
               <button
+                data-tour="menu-tutorial"
                 onClick={() => {
                   setMenuOpen(false);
                   onOpenTutorial();
@@ -124,6 +136,7 @@ export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
                 {t('tutorial')}
               </button>
               <button
+                data-tour="menu-quit"
                 onClick={() => {
                   setMenuOpen(false);
                   setShowQuit(true);

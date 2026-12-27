@@ -8,6 +8,8 @@ interface PostThumbnailProps {
   isSelected: boolean;
   isCover: boolean;
   generating: boolean;
+  /** Whether the tutorial points at this memory. */
+  isTourSample: boolean;
   onToggle: (id: string) => void;
   onSetCover: (id: string) => void;
   t: (key: string, options?: any) => string;
@@ -18,6 +20,7 @@ export function PostThumbnail({
   isSelected,
   isCover,
   generating,
+  isTourSample,
   onToggle,
   onSetCover,
   t,
@@ -39,7 +42,8 @@ export function PostThumbnail({
       type="button"
       disabled={generating}
       onClick={() => onToggle(post.id)}
-      className={`relative aspect-square overflow-hidden rounded-xl transition-transform active:scale-[0.98] ${
+      data-tour={isTourSample ? 'first-post' : undefined}
+      className={`relative aspect-square scroll-mt-24 overflow-hidden rounded-xl transition-transform active:scale-[0.98] ${
         isSelected ? 'ring-primary ring-4' : ''
       } ${generating ? 'pointer-events-none' : ''}`}
     >
@@ -86,6 +90,7 @@ export function PostThumbnail({
         <span
           role="button"
           tabIndex={0}
+          data-tour="cover"
           aria-label={isCover ? t('cover.unset') : t('cover.set')}
           onClick={(e) => {
             e.stopPropagation();

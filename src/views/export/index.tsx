@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CircleHelp } from 'lucide-react';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,15 +6,17 @@ import { useInView } from 'react-intersection-observer';
 import { useNavigate } from 'react-router-dom';
 
 import { AlbumPreview } from '@/components/timeline/AlbumPreview';
+import { ExportTutorial } from '@/components/tutorial/export-tutorial';
 import { Button } from '@/components/ui/button';
 import { useAlbumExport } from '@/hooks/use-album-export';
 import { useCurrentTeam } from '@/hooks/use-current-team';
 import { useToast } from '@/hooks/use-toast';
+import { useTooltipState } from '@/hooks/use-tooltip-state';
 import { useHoldAppUpdate } from '@/lib/app-update';
 import { generateAlbumPdf } from '@/services/album-pdf';
 import { exportService } from '@/services/export.service';
 import { type Post } from '@/services/posts.service';
-import { URL_PATH } from '@/utils/constants';
+import { STORAGE_KEY, URL_PATH } from '@/utils/constants';
 
 import { PostThumbnail } from './PostThumbnail';
 
@@ -80,6 +82,24 @@ export default function ExportPage() {
   }, [inView, loading, loadingMore, hasMore, loadPage]);
 
   const isLoading = teamLoading || loading;
+
+  const { showTooltip: tutorialUnseen, dismiss: markTutorialSeen } =
+    useTooltipState(STORAGE_KEY.EXPORT_TUTORIAL_SEEN);
+  const [tutorialOpened, setTutorialOpened] = useState(false);
+  const canShowTutorial = !isLoading && posts.length > 0;
+  const tutorialRunning = canShowTutorial && (tutorialUnseen || tutorialOpened);
+  // Shown as selected during the tutorial: the cover and create buttons only
+  // exist once something is. The real selection is left alone.
+  const tourSample = tutorialRunning
+    ? (posts.find((p) => p.image_path) ?? posts[0])
+    : null;
+  const shownCount =
+    tourSample && !isSelected(tourSample.id) ? count + 1 : count;
+
+  const handleCloseTutorial = () => {
+    markTutorialSeen();
+    setTutorialOpened(false);
+  };
 
   const handleCreateAlbum = async () => {
     if (!team || generating) return;
@@ -158,6 +178,16 @@ export default function ExportPage() {
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div className="text-text-h text-xl font-bold">{t('title')}</div>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="ml-auto"
+          disabled={!canShowTutorial || generating}
+          onClick={() => setTutorialOpened(true)}
+          aria-label={t('tutorial')}
+        >
+          <CircleHelp className="h-5 w-5" />
+        </Button>
       </header>
 
       <main className="w-full max-w-2xl flex-1 px-4 py-6 pb-28">
@@ -177,9 +207,10 @@ export default function ExportPage() {
                 <PostThumbnail
                   key={post.id}
                   post={post}
-                  isSelected={isSelected(post.id)}
+                  isSelected={isSelected(post.id) || post.id === tourSample?.id}
                   isCover={coverId === post.id}
                   generating={generating}
+                  isTourSample={post.id === tourSample?.id}
                   onToggle={toggle}
                   onSetCover={setCover}
                   t={t}
@@ -205,8 +236,11 @@ export default function ExportPage() {
         )}
       </main>
 
-      {count > 0 && (
-        <div className="border-border/50 bg-surface/90 safe-bottom fixed bottom-0 z-40 w-full border-t-2 px-4 py-3 backdrop-blur-md">
+      {shownCount > 0 && (
+        <div
+          data-bottom-bar
+          className="border-border/50 bg-surface/90 safe-bottom fixed bottom-0 z-40 w-full border-t-2 px-4 py-3 backdrop-blur-md"
+        >
           <div className="mx-auto flex max-w-2xl items-center justify-between gap-4">
             <span className="text-text font-medium">
               {generating && progress
@@ -214,13 +248,23 @@ export default function ExportPage() {
                     loaded: progress.loaded,
                     total: progress.total,
                   })
-                : t('selected', { count })}
+                : t('selected', { count: shownCount })}
             </span>
-            <Button onClick={handleCreateAlbum} disabled={generating}>
+            <Button
+              data-tour="create-album"
+              onClick={handleCreateAlbum}
+              disabled={generating}
+            >
               {generating ? t('creating') : t('createAlbum')}
             </Button>
           </div>
         </div>
+      )}
+      {tourSample && (
+        <ExportTutorial
+          hasPhoto={!!tourSample.image_path}
+          onClose={handleCloseTutorial}
+        />
       )}
       {previewBlob && team && (
         <AlbumPreview

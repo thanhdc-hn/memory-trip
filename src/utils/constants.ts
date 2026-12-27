@@ -28,6 +28,8 @@ export const STORAGE_KEY = {
   SETTINGS_HINT_SEEN: 'settings_hint_seen',
   // Whether this device was already offered the timeline tutorial.
   TUTORIAL_SEEN: 'tutorial_seen',
+  // Whether this device already saw the PDF export tutorial.
+  EXPORT_TUTORIAL_SEEN: 'export_tutorial_seen',
 };
 
 // Also used by the service worker (see vite.config.ts).

@@ -32,7 +32,10 @@ export function SettingsButton() {
 
   return (
     <>
-      <div className="pointer-events-none fixed right-3 bottom-3 z-50 flex items-center gap-2">
+      <div
+        data-floating
+        className="pointer-events-none fixed right-3 bottom-3 z-50 flex items-center gap-2"
+      >
         {showHint && (
           <span
             data-hint

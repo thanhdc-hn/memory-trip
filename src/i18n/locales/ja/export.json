@@ -1,6 +1,7 @@
 {
   "back": "タイムラインに戻る",
   "title": "思い出を選ぶ",
+  "tutorial": "使い方",
   "memoryAlt": "思い出",
   "empty": "書き出す思い出がまだありません",
   "preparing": "準備中 {{loaded}}/{{total}}…",

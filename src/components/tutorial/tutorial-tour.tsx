@@ -7,8 +7,9 @@ import { usePrefersReducedMotion } from '@/components/effects/use-prefers-reduce
 import { Button } from '@/components/ui/button';
 import { useHoldAppUpdate } from '@/lib/app-update';
 import { cn } from '@/lib/utils';
+import { EXPORT_MAX_SELECTION } from '@/utils/constants';
 
-import { FIRST_POST, type TutorialStep } from './tutorial-steps';
+import { FIRST_POST, MENU_PANEL, type TutorialStep } from './tutorial-steps';
 
 const MARGIN = 16;
 const GAP = 12;
@@ -33,7 +34,9 @@ function scrollToStep(step: TutorialStep, behavior: ScrollBehavior) {
   let top = 0;
   if (target && post) {
     const { bottom, height } = target.getBoundingClientRect();
-    top = post.getBoundingClientRect().top - MARGIN;
+    // Pages with a header that stays in view set a scroll margin on the post.
+    const margin = parseFloat(getComputedStyle(post).scrollMarginTop) || MARGIN;
+    top = post.getBoundingClientRect().top - margin;
     if (height < window.innerHeight)
       top = Math.max(top, bottom + MARGIN - window.innerHeight);
     top += window.scrollY;
@@ -63,8 +66,12 @@ function getLayout(step: TutorialStep, card: HTMLElement): Layout {
     height: Math.round(rect.height + SPOTLIGHT_PADDING * 2),
   };
   const lowest = viewHeight - height - MARGIN;
-  const below = spotlight.top + spotlight.height + GAP;
-  const above = spotlight.top - GAP - height;
+  // Keeps the whole menu in view, not just the item.
+  const panel = step.inMenu
+    ? document.querySelector(MENU_PANEL)?.getBoundingClientRect()
+    : undefined;
+  const below = (panel?.bottom ?? spotlight.top + spotlight.height) + GAP;
+  const above = (panel?.top ?? spotlight.top) - GAP - height;
   // Covers the end of the target when neither side has room.
   const top = below <= lowest ? below : above >= MARGIN ? above : lowest;
   const left = rect.left + rect.width / 2 - width / 2;
@@ -83,10 +90,16 @@ function getLayout(step: TutorialStep, card: HTMLElement): Layout {
 interface TutorialTourProps {
   steps: TutorialStep[];
   onClose: (reachedEnd: boolean) => void;
+  /** Opens or closes the header menu for the steps inside it. Must be stable. */
+  onMenuOpenChange?: (open: boolean) => void;
 }
 
 /** Points at the real buttons of the page, one step at a time. */
-export function TutorialTour({ steps, onClose }: TutorialTourProps) {
+export function TutorialTour({
+  steps,
+  onClose,
+  onMenuOpenChange,
+}: TutorialTourProps) {
   const { t } = useTranslation('tutorial');
   const reducedMotion = usePrefersReducedMotion();
   const [index, setIndex] = useState(0);
@@ -96,7 +109,15 @@ export function TutorialTour({ steps, onClose }: TutorialTourProps) {
   const step = steps[index];
   const isLast = index === steps.length - 1;
 
+  const inMenu = !!step.inMenu;
+
   useHoldAppUpdate(true);
+
+  useEffect(() => {
+    if (!inMenu) return;
+    onMenuOpenChange?.(true);
+    return () => onMenuOpenChange?.(false);
+  }, [inMenu, onMenuOpenChange]);
 
   useEffect(() => {
     scrollToStep(step, reducedMotion ? 'auto' : 'smooth');
@@ -155,7 +176,7 @@ export function TutorialTour({ steps, onClose }: TutorialTourProps) {
               {t(`steps.${step.id}.title`)}
             </DialogPrimitives.Title>
             <DialogPrimitives.Description className="text-text mt-1 text-sm leading-relaxed">
-              {t(`steps.${step.id}.body`)}
+              {t(`steps.${step.id}.body`, { max: EXPORT_MAX_SELECTION })}
             </DialogPrimitives.Description>
           </div>
 

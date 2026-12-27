@@ -1,6 +1,7 @@
 {
   "back": "Back to timeline",
   "title": "Pick your memories",
+  "tutorial": "Tutorial",
   "memoryAlt": "Memory",
   "empty": "No memories to export yet",
   "preparing": "Preparing {{loaded}}/{{total}}…",

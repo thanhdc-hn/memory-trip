@@ -39,9 +39,25 @@
       "title": "Invite your friends",
       "body": "Send a link or a QR code so the whole group can join."
     },
-    "menu": {
-      "title": "Keep the trip 📖",
-      "body": "Open this menu to export a PDF album, download all the photos or see this tutorial again."
+    "menuExport": {
+      "title": "Export memories 📖",
+      "body": "In the ⋮ menu, choose this to turn your favorite memories into a PDF album."
+    },
+    "menuPhotos": {
+      "title": "Download photos 📦",
+      "body": "Save all the trip's photos to your device in one ZIP file. Keep the app open until it's done."
+    },
+    "menuTutorial": {
+      "title": "Tutorial",
+      "body": "Open this tutorial again anytime."
+    },
+    "menuQuit": {
+      "title": "Quit the team 👋",
+      "body": "Leave the trip on this device. Memories you posted stay with the group, but unsent ones are deleted. You'll need the team code or an invite link to come back."
+    },
+    "menuQuitClosed": {
+      "title": "Quit the team 👋",
+      "body": "Leave the trip on this device. This trip is closed, so you can't come back once you leave. Save the album and photos first."
     },
     "settings": {
       "title": "Settings",
@@ -50,6 +66,18 @@
     "install": {
       "title": "Install the app 📱",
       "body": "See how to add Memory Trip to your home screen and open it like any other app."
+    },
+    "exportSelect": {
+      "title": "Pick memories ✅",
+      "body": "Tap a memory to add it to the album, and tap again to remove it. An album holds up to {{max}} memories, from oldest to newest."
+    },
+    "exportCover": {
+      "title": "Choose a cover ⭐",
+      "body": "Tap the star on a selected photo to use it as the cover."
+    },
+    "exportCreate": {
+      "title": "Create the album 📖",
+      "body": "Tap here to create and preview the album, then download the PDF to keep or print."
     }
   }
 }

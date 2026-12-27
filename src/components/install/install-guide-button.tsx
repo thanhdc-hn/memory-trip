@@ -21,6 +21,7 @@ export function InstallGuideButton() {
     <>
       <span
         data-tour="install"
+        data-floating
         className="fixed right-3 bottom-15 z-50 inline-flex"
       >
         <span

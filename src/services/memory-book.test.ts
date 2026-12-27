@@ -180,6 +180,8 @@ describe('createMemoryBook', () => {
   it('fails instead of saving a book without its comments', async () => {
     db.posts = [post('1')];
     db.commentsError = new Error('offline');
+    // A font still being read after the last test crashes jsdom.
+    fetchMock.mockRejectedValueOnce(new Error('offline'));
     await expect(createMemoryBook(team)).rejects.toThrow('offline');
   });
 

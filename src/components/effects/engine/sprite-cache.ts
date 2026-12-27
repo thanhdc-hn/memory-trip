@@ -29,12 +29,14 @@ export function getEmojiSprite(
   size: number,
   dpr = 1,
 ): HTMLCanvasElement {
-  const cacheKey = key(glyph, size, dpr);
+  // Particle sizes are random floats; whole pixels keep the cache bounded.
+  const spriteSize = Math.ceil(size);
+  const cacheKey = key(glyph, spriteSize, dpr);
   const cached = cache.get(cacheKey);
   if (cached) return cached;
 
   const canvas = document.createElement('canvas');
-  const side = Math.max(1, Math.ceil(size * dpr));
+  const side = Math.max(1, Math.ceil(spriteSize * dpr));
   canvas.width = side;
   canvas.height = side;
 
@@ -43,7 +45,7 @@ export function getEmojiSprite(
     ctx.clearRect(0, 0, side, side);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `${size * dpr * 0.9}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+    ctx.font = `${spriteSize * dpr * 0.9}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
     ctx.fillText(glyph, side / 2, side / 2);
   }
 

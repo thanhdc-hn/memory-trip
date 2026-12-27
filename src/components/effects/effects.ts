@@ -16,7 +16,7 @@
  * - `seasonal` : whether the effect participates in the `auto` season rotation.
  *                Non-seasonal effects are manual-only.
  */
-export type EffectKind = 'particle' | 'css' | 'water' | 'nebula';
+export type EffectKind = 'particle' | 'css' | 'water';
 
 interface EffectMeta {
   readonly id: string;
@@ -28,7 +28,7 @@ interface EffectMeta {
 
 /**
  * Phase 1 ships the four seasonal effects. Phase 2 appends the "fun" effects
- * (blossom, meteor, nebula, water, fire) as pure
+ * (blossom, meteor, travel, water, lanterns) as pure
  * data/draw additions — no logic changes (see docs/ui/ambient-effects-plan.md).
  */
 export const EFFECTS = [
@@ -83,10 +83,10 @@ export const EFFECTS = [
     seasonal: false,
   },
   {
-    id: 'nebula',
-    labelKey: 'effect.nebula',
-    icon: '✨',
-    kind: 'nebula',
+    id: 'travel',
+    labelKey: 'effect.travel',
+    icon: '✈️',
+    kind: 'particle',
     seasonal: false,
   },
   {
@@ -97,10 +97,10 @@ export const EFFECTS = [
     seasonal: false,
   },
   {
-    id: 'fire',
-    labelKey: 'effect.fire',
-    icon: '🔥',
-    kind: 'css',
+    id: 'lanterns',
+    labelKey: 'effect.lanterns',
+    icon: '🏮',
+    kind: 'particle',
     seasonal: false,
   },
   {

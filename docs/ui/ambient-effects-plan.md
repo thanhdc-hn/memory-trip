@@ -45,7 +45,7 @@ migrated into the new Settings tests.
   Sun) + `Auto` + `Off`. Fully shippable.
 - **Phase 2 (Task 10):** the 6 "fun" effects (Cherry blossom, Fireflies, Ink, Nebula,
   Water, Confetti) + Fog — proving the extensibility criterion in practice (data/draw-only).
-  Update: Bubbles was replaced by Ink effect, Balloons was replaced by Water effect, Fog was replaced by Aurora effect, and Butterflies was replaced by Nebula effect.
+  Update: Bubbles was replaced by Ink effect, Balloons was replaced by Water effect, Fog was replaced by Aurora effect, and Butterflies was replaced by Nebula effect. Later, Nebula was replaced by Travel and Fire by Lanterns, because both tinted the whole page.
 
 ## Background (from code investigation)
 
@@ -66,7 +66,11 @@ migrated into the new Settings tests.
   floating UI (gear, FAB, ScrollToTop, sticky header) → modals/toasts. The ambient layer renders
   **behind content** so text stays readable and it never covers the Settings modal or toasts.
 - **Aurora** is a flowing northern lights effect rendered on a canvas.
-- **Nebula** is a deep-space cosmic effect rendered on a canvas.
+- **Travel** (falling travel emojis) and **Lanterns** (rising, always upright) are plain particle effects.
+- **Meteor** uses the engine's `streak` mode: each star waits, crosses the screen once, then waits again.
+- **Snow** piles up on timeline cards. `SnowCap` is a child of the card and grows with a CSS transition; it also marks
+  the card with `data-snow-ledge`, which `ParticleCanvas` measures so that part of the flakes land there (`settle`).
+  Under another effect it melts in 45s, under Sun in 8s, and when effects are off in 2.5s.
 - **Route scoping:** effects render only on user-facing experience routes (home, timeline).
   Suppressed on `/admin`, `/export`, and `/join` so confetti/snow never cover the admin dashboard
   or the export/album screen. The layer mounts where these routes share a layout, not above the
@@ -95,9 +99,8 @@ flowchart TD
   H2 --> L["AmbientEffectLayer (behind content, route-scoped)"]
   L -->|kind=particle| C["ParticleCanvas: rAF + sprite cache"]
   C --> S["stepParticles (pure, tested)"]
-  L -->|kind=css| CSS["CSS sun/fire layers (no backdrop blur)"]
+  L -->|kind=css| CSS["CSS sun layer (no backdrop blur)"]
   L -->|kind=aurora| A["AuroraCanvas: rAF + ribbons"]
-  L -->|kind=nebula| Neb["NebulaCanvas: rAF + clouds/stars"]
   L -->|off / reduced-motion| N["nothing + Settings note"]
   R --> SP["SettingsPanel: language + theme + effect"]
   THEMES --> SP

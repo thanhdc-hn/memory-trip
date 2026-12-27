@@ -6,12 +6,17 @@ import { type ParticleEffectConfig } from './engine/particle-system';
  * here as data so adding an effect stays a data-only change.
  * - `circle` : filled dots (snow).
  * - `line`   : thin streaks (rain).
- * - `glyph`  : a cached emoji sprite (leaves, blossom, …).
+ * - `glyph`  : a cached emoji sprite (leaves, blossom, …). `upright` skips the
+ *              rotation, for glyphs that look wrong when tilted.
+ * - `meteor` : a glowing star with a fading tail along its flight path.
  */
 export type RenderSpec =
   | { kind: 'circle'; colors: readonly string[] }
   | { kind: 'line'; colors: readonly string[]; length: number; width: number }
-  | { kind: 'glyph'; glyphs: readonly string[] };
+  | { kind: 'glyph'; glyphs: readonly string[]; upright?: boolean }
+  | { kind: 'meteor'; colors: readonly string[]; tail: number };
+
+const METEOR_TAIL = 190;
 
 export interface ParticleEffectSpec {
   config: ParticleEffectConfig;
@@ -34,8 +39,9 @@ export const PARTICLE_CONFIGS: Partial<Record<EffectId, ParticleEffectSpec>> = {
       sway: { amplitude: [8, 26], frequency: [0.5, 1.3] },
       spin: [0, 0],
       opacity: [0.4, 0.9],
+      settle: { chance: 0.5, melt: 1.5 },
     },
-    render: { kind: 'circle', colors: ['#ffffff', '#eaf4ff'] },
+    render: { kind: 'circle', colors: ['#ffffff', '#cfe3f7'] },
   },
   rain: {
     config: {
@@ -83,20 +89,21 @@ export const PARTICLE_CONFIGS: Partial<Record<EffectId, ParticleEffectSpec>> = {
   },
   meteor: {
     config: {
-      density: 1.0,
-      maxCount: 20,
-      speed: [600, 950], // fast fall — shooting stars streak by quickly
-      size: [1, 3],
-      drift: [-560, -320], // steep diagonal, top-right → bottom-left
+      density: 1.2,
+      maxCount: 7, // a few at a time, or it reads as rain
+      speed: [230, 340],
+      size: [14, 24],
+      drift: [-460, -340], // shallow diagonal, top-right → bottom-left
       sway: { amplitude: [0, 0], frequency: [0, 0] }, // meteors travel straight
-      spin: [0, 0],
-      opacity: [0.5, 0.95],
+      spin: [-160, -60],
+      opacity: [0.75, 1],
+      streak: { delay: [0, 5], tail: METEOR_TAIL },
     },
     render: {
-      kind: 'line',
-      colors: ['#ffffff', '#dbeafe', '#bfdbfe'],
-      length: 50,
-      width: 2,
+      kind: 'meteor',
+      // Saturated enough to show on both light and dark moods.
+      colors: ['#fbbf24', '#fbbf24', '#60a5fa', '#c084fc'],
+      tail: METEOR_TAIL,
     },
   },
   'spring-leaves': {
@@ -111,6 +118,32 @@ export const PARTICLE_CONFIGS: Partial<Record<EffectId, ParticleEffectSpec>> = {
       opacity: [0.7, 0.95],
     },
     render: { kind: 'glyph', glyphs: ['🍃', '🌿'] },
+  },
+  travel: {
+    config: {
+      density: 1.8,
+      maxCount: 28,
+      speed: [30, 65],
+      size: [20, 32],
+      drift: [-18, 18],
+      sway: { amplitude: [15, 40], frequency: [0.3, 0.8] },
+      spin: [-35, 35],
+      opacity: [0.65, 0.9],
+    },
+    render: { kind: 'glyph', glyphs: ['✈️', '📸', '🧳', '🗺️', '🎒', '🧭'] },
+  },
+  lanterns: {
+    config: {
+      density: 1.8,
+      maxCount: 26,
+      speed: [-48, -20], // negative speed rises from the bottom edge
+      size: [22, 42],
+      drift: [-8, 8],
+      sway: { amplitude: [10, 30], frequency: [0.2, 0.6] },
+      spin: [0, 0],
+      opacity: [0.6, 0.9],
+    },
+    render: { kind: 'glyph', glyphs: ['🏮'], upright: true },
   },
   cats: {
     config: {
@@ -147,5 +180,4 @@ export const PARTICLE_CONFIGS: Partial<Record<EffectId, ParticleEffectSpec>> = {
  */
 export const CSS_EFFECT_CLASSES: Partial<Record<EffectId, string>> = {
   sun: 'mt-effect-sun',
-  fire: 'mt-effect-fire',
 };

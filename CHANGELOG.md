@@ -41,9 +41,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Captions and the author / date line use the frame ink; tape / sticker alternate by post id exactly like the timeline; text-only cards and the wide long-caption cards are themed too
   - `generateAlbumPdf` takes an optional `frame` argument (defaults to the active theme)
   - Tests: `album-frame.test.ts` (parsers, painting, every registry theme resolves to a drawable frame), `album-pdf.test.ts` (cards use the theme paper / ink / decoration); shared helpers `src/test/canvas-mock.ts` and `src/test/frame-css.ts`
+- Snow piles up on the timeline cards while the snow effect is on, and melts slowly when another effect is chosen, faster in the sun
+
+### Changed
+
+- The Nebula and Fire effects, which tinted the whole page, are replaced by Travel and Floating lanterns. Devices that had one of them selected go back to Auto
+- Meteor shower no longer looks like rain: a few glowing stars with fading tails cross the screen one after another
 
 ### Fixed
 
+- Emoji effects no longer use more and more memory while the app stays open
 - Realtime updates now reach every member (Broadcast instead of `postgres_changes`)
 - The theme and effect pickers no longer flash a scrollbar and shake while the wheel turns, and their title is no longer stuck to the corner. Arrow keys keep turning the same way past the last item
 - The settings and install buttons no longer cover the "Create Album" button on phones

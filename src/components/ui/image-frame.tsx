@@ -1,4 +1,9 @@
-import { type HTMLAttributes, forwardRef, useState } from 'react';
+import {
+  type HTMLAttributes,
+  type ReactNode,
+  forwardRef,
+  useState,
+} from 'react';
 
 import { cn } from '@/lib/utils';
 import type { FrameDecoration } from '@/utils/polaroid';
@@ -13,6 +18,8 @@ interface ImageFrameProps extends HTMLAttributes<HTMLDivElement> {
   decoration?: FrameDecoration | 'none';
   crossOrigin?: 'anonymous';
   onImageError?: () => void;
+  /** Drawn on the frame itself; `children` go inside the photo. */
+  overlay?: ReactNode;
 }
 
 const ImageFrame = forwardRef<HTMLDivElement, ImageFrameProps>(
@@ -26,6 +33,7 @@ const ImageFrame = forwardRef<HTMLDivElement, ImageFrameProps>(
       decoration = 'tape',
       crossOrigin,
       onImageError,
+      overlay,
       children,
       ...props
     },
@@ -43,6 +51,7 @@ const ImageFrame = forwardRef<HTMLDivElement, ImageFrameProps>(
         style={{ transform: `rotate(${rotation}deg)` }}
         {...props}
       >
+        {overlay}
         <div className="bg-sand/20 relative aspect-square overflow-hidden rounded-sm">
           {!loaded && (
             <div className="bg-sand/20 absolute inset-0 animate-pulse" />

@@ -45,18 +45,21 @@ describe('AmbientEffectLayer', () => {
     expect(container.querySelector('[data-effect="snow"]')).not.toBeNull();
   });
 
-  it.each(['rain', 'leaves', 'cats', 'spooky'] as const)(
-    'renders a canvas for the %s particle effect',
-    (effect) => {
-      mockMatchMedia(false);
-      useEffectStore.setState({ selection: effect });
-      const { container } = render(<AmbientEffectLayer />);
-      expect(container.querySelector('canvas')).not.toBeNull();
-      expect(
-        container.querySelector(`[data-effect="${effect}"]`),
-      ).not.toBeNull();
-    },
-  );
+  it.each([
+    'rain',
+    'leaves',
+    'meteor',
+    'travel',
+    'lanterns',
+    'cats',
+    'spooky',
+  ] as const)('renders a canvas for the %s particle effect', (effect) => {
+    mockMatchMedia(false);
+    useEffectStore.setState({ selection: effect });
+    const { container } = render(<AmbientEffectLayer />);
+    expect(container.querySelector('canvas')).not.toBeNull();
+    expect(container.querySelector(`[data-effect="${effect}"]`)).not.toBeNull();
+  });
 
   it('renders a CSS layer (not a canvas) for the sun effect', () => {
     mockMatchMedia(false);
@@ -73,22 +76,6 @@ describe('AmbientEffectLayer', () => {
     const { container } = render(<AmbientEffectLayer />);
     expect(container.querySelector('canvas')).not.toBeNull();
     expect(container.querySelector('[data-effect="water"]')).not.toBeNull();
-  });
-
-  it('renders a canvas for the nebula effect', () => {
-    mockMatchMedia(false);
-    useEffectStore.setState({ selection: 'nebula' });
-    const { container } = render(<AmbientEffectLayer />);
-    expect(container.querySelector('canvas')).not.toBeNull();
-    expect(container.querySelector('[data-effect="nebula"]')).not.toBeNull();
-  });
-
-  it('renders nebula even when the user prefers reduced motion', () => {
-    mockMatchMedia(true);
-    useEffectStore.setState({ selection: 'nebula' });
-    const { container } = render(<AmbientEffectLayer />);
-    expect(container.querySelector('canvas')).not.toBeNull();
-    expect(container.querySelector('[data-effect="nebula"]')).not.toBeNull();
   });
 
   it('renders nothing when the effect is off', () => {

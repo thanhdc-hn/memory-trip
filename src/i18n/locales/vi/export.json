@@ -1,6 +1,7 @@
 {
   "back": "Quay lại dòng thời gian",
   "title": "Chọn kỷ niệm của bạn",
+  "tutorial": "Hướng dẫn",
   "memoryAlt": "Kỷ niệm",
   "empty": "Chưa có kỷ niệm nào để xuất",
   "preparing": "Đang chuẩn bị {{loaded}}/{{total}}…",

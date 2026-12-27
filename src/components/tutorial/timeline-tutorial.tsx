@@ -15,6 +15,7 @@ interface TimelineTutorialProps {
   ready: boolean;
   running: boolean;
   onRunningChange: (running: boolean) => void;
+  onMenuOpenChange: (open: boolean) => void;
   closed: boolean;
   canPost: boolean;
 }
@@ -74,8 +75,9 @@ export function TimelineTutorial({
 function RunningTour({
   closed,
   canPost,
+  onMenuOpenChange,
   onClose,
-}: Pick<TimelineTutorialProps, 'closed' | 'canPost'> & {
+}: Pick<TimelineTutorialProps, 'closed' | 'canPost' | 'onMenuOpenChange'> & {
   onClose: (reachedEnd: boolean) => void;
 }) {
   // Kept as they were at the start, so the step count never changes midway.
@@ -86,5 +88,11 @@ function RunningTour({
       canInstall: getInstallPlatform() !== null,
     }),
   );
-  return <TutorialTour steps={steps} onClose={onClose} />;
+  return (
+    <TutorialTour
+      steps={steps}
+      onClose={onClose}
+      onMenuOpenChange={onMenuOpenChange}
+    />
+  );
 }

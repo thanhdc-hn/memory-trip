@@ -17,7 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Tutorial that points at the real buttons of the timeline, in three languages. Offered once per device after joining a trip, and always available from the ⋮ menu
+- Memory book: the whole trip as one HTML file with photos, captions, places, hearts and comments, readable offline. Phones can send it or save it from the share sheet. In the ⋮ menu, explained before the download and in the tutorial
+- Tutorial for the PDF export page, in three languages. Starts the first time the page is opened on a device, and can be reopened from the ? button in the header
+- Tutorial that points at the real buttons of the timeline, in three languages. Offered once per device after joining a trip, and always available from the ⋮ menu. It opens that menu to explain each of its items
 - Install guide for iPhone/iPad and Android in three languages, opened from a floating button above settings. Only shown on phones and tablets that run the app in a browser
 - Privacy page at `/privacy` in Vietnamese, English and Japanese, linked from the footer of every page
 - Contact page at `/contact` with email and Zalo, linked from the team code dialog, plus a floating Zalo button on the home page
@@ -43,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Realtime updates now reach every member (Broadcast instead of `postgres_changes`)
+- The theme and effect pickers no longer flash a scrollbar and shake while the wheel turns, and their title is no longer stuck to the corner. Arrow keys keep turning the same way past the last item
+- The settings and install buttons no longer cover the "Create Album" button on phones
 - App updates no longer reload the page while a memory is being written, sent or exported
 - Apps installed before this release pick up the new version by themselves instead of waiting for every tab to close
 - Memories no longer repeat when new ones arrive while scrolling; hearts load in one request per page

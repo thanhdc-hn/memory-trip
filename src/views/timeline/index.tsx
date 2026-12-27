@@ -85,6 +85,7 @@ export default function TimelinePage() {
 
   const closureWarning = useClosureWarning(team);
   const [tutorialRunning, setTutorialRunning] = useState(false);
+  const [tutorialMenuOpen, setTutorialMenuOpen] = useState(false);
   const [showCreateSheet, setShowCreateSheet] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
@@ -126,6 +127,7 @@ export default function TimelinePage() {
       <TimelineHeader
         team={team}
         onOpenTutorial={() => setTutorialRunning(true)}
+        tutorialMenuOpen={tutorialMenuOpen}
       />
 
       {team?.close_at && (
@@ -142,6 +144,7 @@ export default function TimelinePage() {
         }
         running={tutorialRunning}
         onRunningChange={setTutorialRunning}
+        onMenuOpenChange={setTutorialMenuOpen}
         closed={!!team?.is_locked}
         canPost={!team?.is_locked && remaining > 0}
       />

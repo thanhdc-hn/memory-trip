@@ -11,6 +11,8 @@ import { STORAGE_KEY } from '@/utils/constants';
 import { TimelineTutorial } from './timeline-tutorial';
 import { getTutorialSteps } from './tutorial-steps';
 
+const onMenuOpenChange = vi.fn();
+
 function Page({ ready = true, closed = false, canPost = true }) {
   const [running, setRunning] = useState(false);
   return (
@@ -21,6 +23,7 @@ function Page({ ready = true, closed = false, canPost = true }) {
         ready={ready}
         running={running}
         onRunningChange={setRunning}
+        onMenuOpenChange={onMenuOpenChange}
         closed={closed}
         canPost={canPost}
       />
@@ -36,6 +39,7 @@ const seen = () => localStorage.getItem(STORAGE_KEY.TUTORIAL_SEEN);
 beforeEach(async () => {
   localStorage.clear();
   window.scrollTo = vi.fn();
+  onMenuOpenChange.mockClear();
   await i18n.changeLanguage('en');
 });
 
@@ -53,7 +57,11 @@ describe('getTutorialSteps', () => {
       'comments',
       'sort',
       'share',
-      'menu',
+      'menuExport',
+      'menuBook',
+      'menuPhotos',
+      'menuTutorial',
+      'menuQuit',
       'settings',
       'install',
     ]);
@@ -65,7 +73,11 @@ describe('getTutorialSteps', () => {
       'comments',
       'sort',
       'share',
-      'menu',
+      'menuExport',
+      'menuBook',
+      'menuPhotos',
+      'menuTutorial',
+      'menuQuit',
       'settings',
     ]);
   });
@@ -75,7 +87,11 @@ describe('getTutorialSteps', () => {
       'heart',
       'commentsClosed',
       'sort',
-      'menu',
+      'menuExport',
+      'menuBook',
+      'menuPhotos',
+      'menuTutorial',
+      'menuQuitClosed',
       'settings',
     ]);
   });
@@ -104,20 +120,39 @@ describe('TimelineTutorial', () => {
     render(<Page />);
     expect(screen.getByText('Settings live here')).toBeInTheDocument();
     click('Start');
-    expect(screen.getByText('Step 1 of 8')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 12')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
 
     click('Next');
     click('Back');
-    expect(screen.getByText('Step 1 of 8')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 12')).toBeInTheDocument();
 
-    for (let i = 1; i < 8; i++) click('Next');
-    expect(screen.getByText('Step 8 of 8')).toBeInTheDocument();
+    for (let i = 1; i < 12; i++) click('Next');
+    expect(screen.getByText('Step 12 of 12')).toBeInTheDocument();
     click('Done');
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByText('Settings live here')).toBeNull();
     expect(localStorage.getItem(STORAGE_KEY.HEART_TOOLTIP)).toBe('true');
+  });
+
+  it('opens the header menu only for the steps inside it', () => {
+    render(<Page />);
+    click('Start');
+    while (!screen.queryByText('Export memories 📖')) {
+      expect(onMenuOpenChange).not.toHaveBeenCalled();
+      click('Next');
+    }
+    expect(onMenuOpenChange.mock.calls).toEqual([[true]]);
+    for (let i = 0; i < 4; i++) click('Next');
+    expect(screen.getByText('Quit the team 👋')).toBeInTheDocument();
+    expect(onMenuOpenChange.mock.calls).toEqual([[true]]);
+    click('Next');
+    expect(onMenuOpenChange.mock.calls).toEqual([[true], [false]]);
+
+    click('Back');
+    click('Skip');
+    expect(onMenuOpenChange).toHaveBeenLastCalledWith(false);
   });
 
   it('keeps the hints when it is skipped', () => {
@@ -133,7 +168,7 @@ describe('TimelineTutorial', () => {
     localStorage.setItem(STORAGE_KEY.TUTORIAL_SEEN, 'true');
     render(<Page />);
     click('Tutorial menu item');
-    expect(screen.getByText('Step 1 of 8')).toBeInTheDocument();
+    expect(screen.getByText('Step 1 of 12')).toBeInTheDocument();
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
   });

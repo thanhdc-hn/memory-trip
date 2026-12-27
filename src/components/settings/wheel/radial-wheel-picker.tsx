@@ -45,7 +45,7 @@ export function RadialWheelPicker<T>({
     onPointerDown,
     onPointerMove,
     onPointerUp,
-    rotateToIndex,
+    rotateBy,
   } = useWheelRotation({
     itemCount: items.length,
     initialIndex,
@@ -64,10 +64,10 @@ export function RadialWheelPicker<T>({
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      rotateToIndex(activeIndex - 1);
+      rotateBy(-1);
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      rotateToIndex(activeIndex + 1);
+      rotateBy(1);
     } else if (e.key === 'Enter') {
       e.preventDefault();
       onConfirm(items[activeIndex].id);

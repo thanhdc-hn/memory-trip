@@ -1,4 +1,5 @@
 import {
+  BookHeart,
   CircleHelp,
   Download,
   Images,
@@ -14,6 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { ShareTeamModal } from '@/components/share/share-team-modal';
 import { useThemeMeta } from '@/components/theme/theme-provider';
 import { Button } from '@/components/ui/button';
+import { useMemoryBook } from '@/hooks/use-memory-book';
 import { usePhotoZip } from '@/hooks/use-photo-zip';
 import { useTeamStats } from '@/hooks/use-team-stats';
 import type { PublicTeam } from '@/services/public-team.service';
@@ -22,18 +24,28 @@ import { URL_PATH } from '@/utils/constants';
 import { QuitTeamDialog } from './QuitTeamDialog';
 import { TripStatsStrip } from './TripStatsStrip';
 import { ZipProgressModal } from './ZipProgressModal';
+import { MemoryBookModal } from './memory-book-modal';
+import { MemoryBookReadyModal } from './memory-book-ready-modal';
 
 interface TimelineHeaderProps {
   team: PublicTeam | null;
   onOpenTutorial: () => void;
+  /** Keeps the menu open while the tutorial points at its items. */
+  tutorialMenuOpen: boolean;
 }
 
-export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
+export function TimelineHeader({
+  team,
+  onOpenTutorial,
+  tutorialMenuOpen,
+}: TimelineHeaderProps) {
   const navigate = useNavigate();
   const { t } = useTranslation('timeline');
   const { accentEmoji } = useThemeMeta();
   const stats = useTeamStats(team?.id || null);
   const photoZip = usePhotoZip();
+  const memoryBook = useMemoryBook();
+  const [showBook, setShowBook] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [showQuit, setShowQuit] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -78,7 +90,7 @@ export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
           <span className="sr-only">{t('shareTeam')}</span>
         </Button>
 
-        <div ref={menuRef} data-tour="menu" className="relative">
+        <div ref={menuRef} className="relative">
           <Button
             variant="ghost"
             size="icon"
@@ -89,9 +101,13 @@ export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
             <span className="sr-only">{t('moreOptions')}</span>
           </Button>
 
-          {menuOpen && (
-            <div className="bg-card border-border/50 animate-in fade-in zoom-in-95 absolute top-full right-0 z-50 mt-1 w-52 overflow-hidden rounded-xl border-2 py-1 shadow-lg">
+          {(menuOpen || tutorialMenuOpen) && (
+            <div
+              data-tour-panel
+              className="bg-card border-border/50 animate-in fade-in zoom-in-95 absolute top-full right-0 z-50 mt-1 w-52 overflow-hidden rounded-xl border-2 py-1 shadow-lg"
+            >
               <button
+                data-tour="menu-export"
                 disabled={!team}
                 onClick={() => {
                   setMenuOpen(false);
@@ -103,6 +119,19 @@ export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
                 {t('exportMemories')}
               </button>
               <button
+                data-tour="menu-book"
+                disabled={!team || memoryBook.active}
+                onClick={() => {
+                  setMenuOpen(false);
+                  setShowBook(true);
+                }}
+                className="text-text/80 hover:bg-primary/10 hover:text-primary flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-40"
+              >
+                <BookHeart className="h-4 w-4" />
+                {t('memoryBook')}
+              </button>
+              <button
+                data-tour="menu-photos"
                 disabled={!team || photoZip.active}
                 onClick={() => {
                   setMenuOpen(false);
@@ -114,6 +143,7 @@ export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
                 {t('downloadPhotos')}
               </button>
               <button
+                data-tour="menu-tutorial"
                 onClick={() => {
                   setMenuOpen(false);
                   onOpenTutorial();
@@ -124,6 +154,7 @@ export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
                 {t('tutorial')}
               </button>
               <button
+                data-tour="menu-quit"
                 onClick={() => {
                   setMenuOpen(false);
                   setShowQuit(true);
@@ -154,7 +185,25 @@ export function TimelineHeader({ team, onOpenTutorial }: TimelineHeaderProps) {
         onClose={() => setShowShare(false)}
       />
       <QuitTeamDialog open={showQuit} onOpenChange={setShowQuit} />
+      <MemoryBookModal
+        open={showBook}
+        onOpenChange={setShowBook}
+        onDownload={() => void memoryBook.start(team)}
+      />
       <ZipProgressModal
+        kind="book"
+        open={memoryBook.active}
+        phase={memoryBook.phase}
+        progress={memoryBook.progress}
+      />
+      <MemoryBookReadyModal
+        book={memoryBook.ready}
+        onShare={memoryBook.share}
+        onDownload={memoryBook.save}
+        onClose={memoryBook.discard}
+      />
+      <ZipProgressModal
+        kind="zip"
         open={photoZip.active}
         phase={photoZip.phase}
         progress={photoZip.progress}

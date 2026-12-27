@@ -39,9 +39,29 @@
       "title": "Mời bạn bè",
       "body": "Gửi link hoặc mã QR để cả nhóm cùng tham gia."
     },
-    "menu": {
-      "title": "Lưu lại chuyến đi 📖",
-      "body": "Mở menu này để xuất album PDF, tải toàn bộ ảnh hoặc xem lại hướng dẫn."
+    "menuExport": {
+      "title": "Xuất album 📖",
+      "body": "Trong menu ⋮, chọn mục này để ghép các kỷ niệm bạn thích thành một album PDF."
+    },
+    "menuBook": {
+      "title": "Tải cuốn sổ 📔",
+      "body": "Lưu cả chuyến đi thành một file, có đủ ảnh, chú thích, tim và bình luận. Mở file để xem lại bất cứ lúc nào, không cần mạng."
+    },
+    "menuPhotos": {
+      "title": "Tải ảnh xuống 📦",
+      "body": "Tải tất cả ảnh của chuyến đi về máy trong một file ZIP. Hãy giữ app mở đến khi tải xong."
+    },
+    "menuTutorial": {
+      "title": "Hướng dẫn",
+      "body": "Mở lại phần hướng dẫn này bất cứ lúc nào."
+    },
+    "menuQuit": {
+      "title": "Rời nhóm 👋",
+      "body": "Thoát khỏi chuyến đi trên máy này. Kỷ niệm đã đăng vẫn còn trong nhóm, còn bài chưa gửi sẽ bị xóa. Muốn quay lại, bạn cần mã nhóm hoặc link mời."
+    },
+    "menuQuitClosed": {
+      "title": "Rời nhóm 👋",
+      "body": "Thoát khỏi chuyến đi trên máy này. Chuyến đi đã đóng nên rời rồi sẽ không vào lại được, hãy tải cuốn sổ và ảnh trước nhé."
     },
     "settings": {
       "title": "Cài đặt",
@@ -50,6 +70,18 @@
     "install": {
       "title": "Cài app lên điện thoại 📱",
       "body": "Xem cách thêm Memory Trip vào màn hình chính để mở nhanh như một app."
+    },
+    "exportSelect": {
+      "title": "Chọn kỷ niệm ✅",
+      "body": "Bấm vào từng kỷ niệm để đưa vào album, bấm lần nữa để bỏ chọn. Mỗi album chứa tối đa {{max}} kỷ niệm, xếp từ cũ đến mới."
+    },
+    "exportCover": {
+      "title": "Chọn ảnh bìa ⭐",
+      "body": "Bấm ngôi sao trên một ảnh đã chọn để dùng ảnh đó làm bìa."
+    },
+    "exportCreate": {
+      "title": "Tạo album 📖",
+      "body": "Bấm vào đây để tạo và xem trước album, rồi tải file PDF về máy để giữ lại hoặc in ra."
     }
   }
 }

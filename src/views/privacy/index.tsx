@@ -6,7 +6,7 @@ import { InfoHeading, InfoPage } from '@/components/layout/info-page';
 import { URL_PATH } from '@/utils/constants';
 
 // Change this together with the text in locales/*/privacy.json.
-const UPDATED_AT = '2026-12-26';
+const UPDATED_AT = '2026-12-27';
 
 interface Section {
   title: string;

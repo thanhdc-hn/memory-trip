@@ -13,6 +13,7 @@ import {
 } from '@/services/album-frame';
 import type { Post } from '@/services/posts.service';
 import type { PublicTeam } from '@/services/public-team.service';
+import { downloadBlob } from '@/utils/download-blob';
 import { getFrameDecoration } from '@/utils/polaroid';
 import { slugify } from '@/utils/slugify';
 import { getDateFormat } from '@/utils/time';
@@ -527,14 +528,7 @@ function albumFilename(team: PublicTeam): string {
  * Downloads the PDF as a file.
  */
 export function downloadAlbumPdf(blob: Blob, team: PublicTeam): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = albumFilename(team);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, albumFilename(team));
 }
 
 /**

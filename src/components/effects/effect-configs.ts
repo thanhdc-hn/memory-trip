@@ -8,11 +8,15 @@ import { type ParticleEffectConfig } from './engine/particle-system';
  * - `line`   : thin streaks (rain).
  * - `glyph`  : a cached emoji sprite (leaves, blossom, …). `upright` skips the
  *              rotation, for glyphs that look wrong when tilted.
+ * - `meteor` : a glowing star with a fading tail along its flight path.
  */
 export type RenderSpec =
   | { kind: 'circle'; colors: readonly string[] }
   | { kind: 'line'; colors: readonly string[]; length: number; width: number }
-  | { kind: 'glyph'; glyphs: readonly string[]; upright?: boolean };
+  | { kind: 'glyph'; glyphs: readonly string[]; upright?: boolean }
+  | { kind: 'meteor'; colors: readonly string[]; tail: number };
+
+const METEOR_TAIL = 190;
 
 export interface ParticleEffectSpec {
   config: ParticleEffectConfig;
@@ -84,20 +88,21 @@ export const PARTICLE_CONFIGS: Partial<Record<EffectId, ParticleEffectSpec>> = {
   },
   meteor: {
     config: {
-      density: 1.0,
-      maxCount: 20,
-      speed: [600, 950], // fast fall — shooting stars streak by quickly
-      size: [1, 3],
-      drift: [-560, -320], // steep diagonal, top-right → bottom-left
+      density: 1.2,
+      maxCount: 7, // a few at a time, or it reads as rain
+      speed: [230, 340],
+      size: [14, 24],
+      drift: [-460, -340], // shallow diagonal, top-right → bottom-left
       sway: { amplitude: [0, 0], frequency: [0, 0] }, // meteors travel straight
-      spin: [0, 0],
-      opacity: [0.5, 0.95],
+      spin: [-160, -60],
+      opacity: [0.75, 1],
+      streak: { delay: [0, 5], tail: METEOR_TAIL },
     },
     render: {
-      kind: 'line',
-      colors: ['#ffffff', '#dbeafe', '#bfdbfe'],
-      length: 50,
-      width: 2,
+      kind: 'meteor',
+      // Saturated enough to show on both light and dark moods.
+      colors: ['#fbbf24', '#fbbf24', '#60a5fa', '#c084fc'],
+      tail: METEOR_TAIL,
     },
   },
   'spring-leaves': {

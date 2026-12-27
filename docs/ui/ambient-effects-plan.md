@@ -67,6 +67,7 @@ migrated into the new Settings tests.
   **behind content** so text stays readable and it never covers the Settings modal or toasts.
 - **Aurora** is a flowing northern lights effect rendered on a canvas.
 - **Travel** (falling travel emojis) and **Lanterns** (rising, always upright) are plain particle effects.
+- **Meteor** uses the engine's `streak` mode: each star waits, crosses the screen once, then waits again.
 - **Route scoping:** effects render only on user-facing experience routes (home, timeline).
   Suppressed on `/admin`, `/export`, and `/join` so confetti/snow never cover the admin dashboard
   or the export/album screen. The layer mounts where these routes share a layout, not above the

@@ -125,6 +125,50 @@ describe('stepParticleSystem', () => {
   });
 });
 
+describe('streaks', () => {
+  const streaks: ParticleEffectConfig = {
+    ...config,
+    speed: [200, 300],
+    drift: [-400, -300],
+    streak: { delay: [1, 2], tail: 100 },
+  };
+
+  it('starts above the screen and holds still during the delay', () => {
+    const system = createParticleSystem(streaks, bounds, createRng(5));
+    const p = system.particles[0];
+    expect(p.y).toBe(-p.size);
+    const before = { ...p };
+    stepParticleSystem(system, 0.5);
+    expect(p).toEqual({ ...before, delay: before.delay - 0.5 });
+  });
+
+  it('waits again only once the tail has left the side of the screen', () => {
+    const system = createParticleSystem(streaks, bounds, createRng(5));
+    const p = system.particles[0];
+    Object.assign(p, { delay: 0, x: -50, y: 300 });
+    stepParticleSystem(system, 0);
+    expect(p.x).toBe(-50); // no wrap to the other side
+    p.x = -(100 + p.size + 1);
+    stepParticleSystem(system, 0);
+    expect(p.y).toBe(-p.size);
+    expect(p.delay).toBeGreaterThanOrEqual(1);
+  });
+
+  it.each([-350, 350])('crosses the screen with a drift of %i', (drift) => {
+    const system = createParticleSystem(
+      { ...streaks, drift: [drift, drift] },
+      bounds,
+      createRng(11),
+    );
+    for (const p of system.particles) {
+      // Where the path meets the bottom edge, or the side it enters from.
+      const xAtBottom = p.x + (p.driftX * (bounds.height + p.size)) / p.vy;
+      expect(Math.min(p.x, xAtBottom)).toBeLessThanOrEqual(bounds.width);
+      expect(Math.max(p.x, xAtBottom)).toBeGreaterThanOrEqual(0);
+    }
+  });
+});
+
 describe('resizeParticleSystem', () => {
   it('grows the pool when the viewport enlarges', () => {
     const system = createParticleSystem(
@@ -165,6 +209,7 @@ describe('renderX', () => {
       size: 10,
       opacity: 1,
       variant: 0,
+      delay: 0,
     };
     expect(renderX(p)).toBeCloseTo(120);
   });

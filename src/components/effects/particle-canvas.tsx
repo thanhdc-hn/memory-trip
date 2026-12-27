@@ -21,6 +21,50 @@ function pickFrom<T>(items: readonly T[], variant: number): T {
   return items[Math.min(items.length - 1, Math.floor(variant * items.length))];
 }
 
+function drawMeteor(
+  ctx: CanvasRenderingContext2D,
+  p: Particle,
+  color: string,
+  tail: number,
+): void {
+  const radius = p.size / 2;
+
+  ctx.save();
+  ctx.rotate(Math.atan2(p.vy, p.driftX));
+  const trail = ctx.createLinearGradient(0, 0, -tail, 0);
+  trail.addColorStop(0, `${color}cc`);
+  trail.addColorStop(1, `${color}00`);
+  ctx.fillStyle = trail;
+  ctx.beginPath();
+  ctx.moveTo(0, -radius * 0.45);
+  ctx.lineTo(-tail, 0);
+  ctx.lineTo(0, radius * 0.45);
+  ctx.fill();
+  ctx.restore();
+
+  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, p.size);
+  glow.addColorStop(0, `${color}80`);
+  glow.addColorStop(1, `${color}00`);
+  ctx.fillStyle = glow;
+  ctx.fillRect(-p.size, -p.size, p.size * 2, p.size * 2);
+
+  // Five-pointed star; the round stroke softens its tips.
+  ctx.rotate((p.rotation * Math.PI) / 180);
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? radius * 0.5 : radius;
+    const angle = (i * Math.PI) / 5;
+    ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+  }
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = radius * 0.3;
+  ctx.fill();
+  ctx.stroke();
+}
+
 function drawParticle(
   ctx: CanvasRenderingContext2D,
   p: Particle,
@@ -58,6 +102,10 @@ function drawParticle(
         dpr,
       );
       ctx.drawImage(sprite, -p.size / 2, -p.size / 2, p.size, p.size);
+      break;
+    }
+    case 'meteor': {
+      drawMeteor(ctx, p, pickFrom(render.colors, p.variant), render.tail);
       break;
     }
   }

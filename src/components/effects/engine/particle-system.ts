@@ -39,6 +39,16 @@ export interface ParticleEffectConfig {
   spin: Range;
   /** Opacity, 0..1. */
   opacity: Range;
+  /**
+   * One-off streaks (shooting stars) instead of a continuous fall: each particle
+   * waits, crosses the screen once along its own diagonal, then waits again.
+   */
+  streak?: {
+    /** Wait before each crossing, s. */
+    delay: Range;
+    /** Tail length, px; a streak only ends once its tail has left the screen. */
+    tail: number;
+  };
 }
 
 export interface Particle {
@@ -60,6 +70,8 @@ export interface Particle {
   opacity: number;
   /** Stable 0..1 value for picking a color/glyph variant at render time. */
   variant: number;
+  /** Seconds left before the particle starts moving (streaks only). */
+  delay: number;
 }
 
 export interface ParticleSystem {
@@ -104,7 +116,7 @@ function spawnParticle(
   if (opts.atTop) y = -size;
   else if (opts.atBottom) y = bounds.height + size;
 
-  return {
+  const particle: Particle = {
     x: rng() * bounds.width,
     y,
     vy: pick(rng, config.speed),
@@ -117,7 +129,38 @@ function spawnParticle(
     size,
     opacity: pick(rng, config.opacity),
     variant: rng(),
+    delay: 0,
   };
+
+  if (config.streak) {
+    // Start above the screen, and also beyond the side it comes from, so the
+    // diagonals cover the lower corners too.
+    const reach = (bounds.height * particle.driftX) / particle.vy;
+    const start = rng() * (bounds.width + Math.abs(reach));
+    particle.x = reach > 0 ? start - reach : start;
+    particle.y = -size;
+    particle.delay = pick(rng, config.streak.delay);
+  }
+
+  return particle;
+}
+
+function stepStreak(system: ParticleSystem, p: Particle, dt: number): void {
+  const { bounds, config, rng } = system;
+  if (p.delay > 0) {
+    p.delay -= dt;
+    return;
+  }
+
+  p.x += p.driftX * dt;
+  p.y += p.vy * dt;
+  p.rotation += p.spin * dt;
+
+  const margin = (config.streak?.tail ?? 0) + p.size;
+  const gone =
+    p.y > bounds.height + margin ||
+    (p.driftX < 0 ? p.x < -margin : p.x > bounds.width + margin);
+  if (gone) Object.assign(p, spawnParticle(config, bounds, rng));
 }
 
 /** Build a system pre-filled with particles scattered across the bounds. */
@@ -146,6 +189,11 @@ export function stepParticleSystem(
   const wrapWidth = bounds.width + 2 * RESPAWN_MARGIN;
 
   for (const p of system.particles) {
+    if (config.streak) {
+      stepStreak(system, p, dt);
+      continue;
+    }
+
     p.y += p.vy * dt;
     p.x += p.driftX * dt;
     p.swayPhase += p.swayFrequency * dt;

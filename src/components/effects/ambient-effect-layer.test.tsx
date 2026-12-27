@@ -45,18 +45,21 @@ describe('AmbientEffectLayer', () => {
     expect(container.querySelector('[data-effect="snow"]')).not.toBeNull();
   });
 
-  it.each(['rain', 'leaves', 'travel', 'lanterns', 'cats', 'spooky'] as const)(
-    'renders a canvas for the %s particle effect',
-    (effect) => {
-      mockMatchMedia(false);
-      useEffectStore.setState({ selection: effect });
-      const { container } = render(<AmbientEffectLayer />);
-      expect(container.querySelector('canvas')).not.toBeNull();
-      expect(
-        container.querySelector(`[data-effect="${effect}"]`),
-      ).not.toBeNull();
-    },
-  );
+  it.each([
+    'rain',
+    'leaves',
+    'meteor',
+    'travel',
+    'lanterns',
+    'cats',
+    'spooky',
+  ] as const)('renders a canvas for the %s particle effect', (effect) => {
+    mockMatchMedia(false);
+    useEffectStore.setState({ selection: effect });
+    const { container } = render(<AmbientEffectLayer />);
+    expect(container.querySelector('canvas')).not.toBeNull();
+    expect(container.querySelector(`[data-effect="${effect}"]`)).not.toBeNull();
+  });
 
   it('renders a CSS layer (not a canvas) for the sun effect', () => {
     mockMatchMedia(false);

@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The Nebula and Fire effects, which tinted the whole page, are replaced by Travel and Floating lanterns. Devices that had one of them selected go back to Auto
+- Meteor shower no longer looks like rain: a few glowing stars with fading tails cross the screen one after another
 
 ### Fixed
 

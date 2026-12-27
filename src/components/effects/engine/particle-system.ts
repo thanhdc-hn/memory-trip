@@ -7,6 +7,7 @@
  * horizontal oscillation applied at *render* time via `renderX`, so the base
  * `x` integrates only the constant drift and stays easy to reason about.
  */
+import { type Ledge, findLanding } from './ledges';
 
 export interface Bounds {
   width: number;
@@ -49,6 +50,13 @@ export interface ParticleEffectConfig {
     /** Tail length, px; a streak only ends once its tail has left the screen. */
     tail: number;
   };
+  /** Lets part of the particles land on the ledges given to the step (snow). */
+  settle?: {
+    /** Share of particles that land instead of falling past, 0..1. */
+    chance: number;
+    /** Time a landed particle takes to melt away, s. */
+    melt: number;
+  };
 }
 
 export interface Particle {
@@ -72,6 +80,8 @@ export interface Particle {
   variant: number;
   /** Seconds left before the particle starts moving (streaks only). */
   delay: number;
+  /** Seconds left before a landed particle is gone; 0 while it falls. */
+  melting: number;
 }
 
 export interface ParticleSystem {
@@ -130,6 +140,7 @@ function spawnParticle(
     opacity: pick(rng, config.opacity),
     variant: rng(),
     delay: 0,
+    melting: 0,
   };
 
   if (config.streak) {
@@ -179,11 +190,12 @@ export function createParticleSystem(
 /**
  * Advance every particle by `dt` seconds (mutates and returns the system).
  * Particles wrap horizontally and respawn at the top once fully past the bottom,
- * giving a continuous ambient stream.
+ * giving a continuous ambient stream. Particles that `settle` stop on `ledges`.
  */
 export function stepParticleSystem(
   system: ParticleSystem,
   dt: number,
+  ledges: readonly Ledge[] = [],
 ): ParticleSystem {
   const { bounds, config, rng } = system;
   const wrapWidth = bounds.width + 2 * RESPAWN_MARGIN;
@@ -194,6 +206,15 @@ export function stepParticleSystem(
       continue;
     }
 
+    if (p.melting > 0) {
+      p.melting -= dt;
+      if (p.melting <= 0) {
+        Object.assign(p, spawnParticle(config, bounds, rng, { atTop: true }));
+      }
+      continue;
+    }
+
+    const fromY = p.y;
     p.y += p.vy * dt;
     p.x += p.driftX * dt;
     p.swayPhase += p.swayFrequency * dt;
@@ -201,6 +222,15 @@ export function stepParticleSystem(
 
     if (p.x < -RESPAWN_MARGIN) p.x += wrapWidth;
     else if (p.x > bounds.width + RESPAWN_MARGIN) p.x -= wrapWidth;
+
+    if (config.settle && p.variant < config.settle.chance) {
+      const landing = findLanding(ledges, renderX(p), fromY, p.y);
+      if (landing !== null) {
+        p.y = landing;
+        p.melting = config.settle.melt;
+        continue;
+      }
+    }
 
     if (p.vy < 0) {
       // Moving up (e.g. rising particles)

@@ -656,6 +656,67 @@ body:has([data-tutorial]) [data-hint] {
   );
 }
 
+/* Snow piled on a timeline card: grows fast at first, then slowly.
+ * Each melt speed needs its own (invisible) end value: a running transition
+ * ignores a new duration while its end value stays the same. */
+.mt-snow-cap {
+  --melt: 2.5s;
+  --melted: 0;
+  position: absolute;
+  left: -3px;
+  width: calc(100% + 6px);
+  overflow: visible;
+  opacity: var(--melted);
+  transform: scaleY(var(--melted));
+  transition:
+    transform var(--melt) linear,
+    opacity calc(var(--melt) * 0.3) linear calc(var(--melt) * 0.7);
+}
+
+.mt-snow-cap[data-melt='sun'] {
+  --melt: 8s;
+  --melted: 0.001;
+}
+
+.mt-snow-cap[data-melt='slow'] {
+  --melt: 45s;
+  --melted: 0.002;
+}
+
+.mt-snow-cap[data-snowing='true'] {
+  opacity: 1;
+  transform: scaleY(1);
+  transition:
+    transform 90s cubic-bezier(0.1, 0.6, 0.3, 1),
+    opacity 1s ease-out;
+}
+
+@starting-style {
+  .mt-snow-cap[data-snowing='true'] {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+/* The blue edge keeps the snow visible on white paper and light moods. */
+.mt-snow-cap-shade {
+  fill: #8fb4d8;
+  opacity: 0.55;
+  transform: translateY(2px);
+}
+
+.mt-snow-cap-snow {
+  stroke: #b9d5ee;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-snow-cap {
+    transition: none;
+  }
+}
+
 /* Water Refraction: subtle wavy distortion applied to everything behind it. */
 .mt-effect-water-refraction {
   backdrop-filter: url(#mt-water-refraction);

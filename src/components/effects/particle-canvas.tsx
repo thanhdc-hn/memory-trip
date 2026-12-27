@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-import { type ParticleEffectSpec, type RenderSpec } from './effect-configs';
+import { type ParticleEffectSpec } from './effect-configs';
+import { type Ledge, measureLedges } from './engine/ledges';
 import {
   type Particle,
   type ParticleSystem,
@@ -16,6 +17,8 @@ import { getEmojiSprite } from './engine/sprite-cache';
 const MAX_FRAME_DT = 0.05;
 /** Cap DPR so high-density-display phones don't pay for huge canvases. */
 const MAX_DPR = 2;
+/** How often the cards that snow lands on are measured again, ms. */
+const LEDGE_REFRESH = 500;
 
 function pickFrom<T>(items: readonly T[], variant: number): T {
   return items[Math.min(items.length - 1, Math.floor(variant * items.length))];
@@ -68,11 +71,14 @@ function drawMeteor(
 function drawParticle(
   ctx: CanvasRenderingContext2D,
   p: Particle,
-  render: RenderSpec,
+  { config, render }: ParticleEffectSpec,
   dpr: number,
 ): void {
   ctx.save();
-  ctx.globalAlpha = p.opacity;
+  ctx.globalAlpha =
+    config.settle && p.melting > 0
+      ? (p.opacity * p.melting) / config.settle.melt
+      : p.opacity;
   ctx.translate(renderX(p), p.y);
 
   switch (render.kind) {
@@ -135,6 +141,9 @@ export function ParticleCanvas({ spec }: { spec: ParticleEffectSpec }) {
     let raf = 0;
     let lastTime = 0;
     let running = false;
+    let ledges: Ledge[] = [];
+    let ledgesDue = 0;
+    let scrollY = window.scrollY;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -149,16 +158,31 @@ export function ParticleCanvas({ spec }: { spec: ParticleEffectSpec }) {
         : createParticleSystem(spec.config, bounds, createRng(Date.now()));
     };
 
+    const updateLedges = (time: number, particles: Particle[]) => {
+      const scrolled = window.scrollY - scrollY;
+      if (scrolled !== 0) {
+        // Landed flakes follow their card; nothing new lands while scrolling.
+        scrollY += scrolled;
+        for (const p of particles) if (p.melting > 0) p.y -= scrolled;
+        ledges = [];
+        ledgesDue = time + LEDGE_REFRESH / 2;
+      } else if (time >= ledgesDue) {
+        ledges = measureLedges(window.innerHeight);
+        ledgesDue = time + LEDGE_REFRESH;
+      }
+    };
+
     const frame = (time: number) => {
       if (!running || !system) return;
       const dt = lastTime
         ? Math.min((time - lastTime) / 1000, MAX_FRAME_DT)
         : 0;
       lastTime = time;
-      stepParticleSystem(system, dt);
+      if (spec.config.settle) updateLedges(time, system.particles);
+      stepParticleSystem(system, dt, ledges);
       ctx.clearRect(0, 0, system.bounds.width, system.bounds.height);
       for (const particle of system.particles) {
-        drawParticle(ctx, particle, spec.render, dpr);
+        drawParticle(ctx, particle, spec, dpr);
       }
       raf = requestAnimationFrame(frame);
     };

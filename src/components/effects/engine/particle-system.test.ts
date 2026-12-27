@@ -169,6 +169,37 @@ describe('streaks', () => {
   });
 });
 
+describe('settling', () => {
+  const ledge = { left: 0, right: bounds.width, y: 400, slope: 0 };
+  const setup = (chance: number) => {
+    const system = createParticleSystem(
+      { ...config, settle: { chance, melt: 1 } },
+      bounds,
+      createRng(5),
+    );
+    const p = system.particles[0];
+    Object.assign(p, { x: 500, y: 399, variant: 0.4 });
+    return { system, p };
+  };
+
+  it('lands on a ledge, melts there, then falls again from the top', () => {
+    const { system, p } = setup(0.5);
+    stepParticleSystem(system, 0.1, [ledge]);
+    expect(p).toMatchObject({ y: 400, melting: 1 });
+    stepParticleSystem(system, 0.6, [ledge]);
+    expect(p.y).toBe(400);
+    stepParticleSystem(system, 0.6, [ledge]);
+    expect(p).toMatchObject({ y: -p.size, melting: 0 });
+  });
+
+  it('lets the other particles fall past', () => {
+    const { system, p } = setup(0.3);
+    stepParticleSystem(system, 0.1, [ledge]);
+    expect(p.y).toBeGreaterThan(400);
+    expect(p.melting).toBe(0);
+  });
+});
+
 describe('resizeParticleSystem', () => {
   it('grows the pool when the viewport enlarges', () => {
     const system = createParticleSystem(
@@ -210,6 +241,7 @@ describe('renderX', () => {
       opacity: 1,
       variant: 0,
       delay: 0,
+      melting: 0,
     };
     expect(renderX(p)).toBeCloseTo(120);
   });

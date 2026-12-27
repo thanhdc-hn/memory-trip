@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 
+import { SnowCap } from '@/components/effects/snow-cap';
 import { FloatingHeart } from '@/components/timeline/FloatingHeart';
 import { HeartButton } from '@/components/timeline/HeartButton';
 import { HeartTooltip } from '@/components/timeline/HeartTooltip';
@@ -75,7 +76,8 @@ export function PostCard({
   });
 
   // Generate a semi-random rotation based on post ID
-  const rotation = (parseInt(post.id.substring(0, 8), 16) % 6) - 3;
+  const seed = parseInt(post.id.substring(0, 8), 16);
+  const rotation = (seed % 6) - 3;
   const decoration = getFrameDecoration(post.id);
 
   return (
@@ -115,6 +117,7 @@ export function PostCard({
             caption={post.caption || undefined}
             rotation={rotation}
             decoration={decoration}
+            overlay={<SnowCap seed={seed} tilt={rotation} />}
             className="w-full cursor-pointer touch-manipulation transition-transform select-none active:scale-[0.98]"
           >
             <div className="absolute top-2 left-2">
@@ -146,6 +149,7 @@ export function PostCard({
             style={{ transform: `rotate(${rotation}deg)` }}
             onClick={onDoubleTap}
           >
+            <SnowCap seed={seed} tilt={rotation} />
             {flyingHearts.map((heart) => (
               <FloatingHeart
                 key={heart.id}

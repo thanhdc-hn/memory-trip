@@ -39,8 +39,9 @@ export const PARTICLE_CONFIGS: Partial<Record<EffectId, ParticleEffectSpec>> = {
       sway: { amplitude: [8, 26], frequency: [0.5, 1.3] },
       spin: [0, 0],
       opacity: [0.4, 0.9],
+      settle: { chance: 0.5, melt: 1.5 },
     },
-    render: { kind: 'circle', colors: ['#ffffff', '#eaf4ff'] },
+    render: { kind: 'circle', colors: ['#ffffff', '#cfe3f7'] },
   },
   rain: {
     config: {

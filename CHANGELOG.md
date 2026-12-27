@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Captions and the author / date line use the frame ink; tape / sticker alternate by post id exactly like the timeline; text-only cards and the wide long-caption cards are themed too
   - `generateAlbumPdf` takes an optional `frame` argument (defaults to the active theme)
   - Tests: `album-frame.test.ts` (parsers, painting, every registry theme resolves to a drawable frame), `album-pdf.test.ts` (cards use the theme paper / ink / decoration); shared helpers `src/test/canvas-mock.ts` and `src/test/frame-css.ts`
+- Snow piles up on the timeline cards while the snow effect is on, and melts slowly when another effect is chosen, faster in the sun
 
 ### Changed
 

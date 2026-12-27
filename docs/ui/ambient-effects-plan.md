@@ -68,6 +68,9 @@ migrated into the new Settings tests.
 - **Aurora** is a flowing northern lights effect rendered on a canvas.
 - **Travel** (falling travel emojis) and **Lanterns** (rising, always upright) are plain particle effects.
 - **Meteor** uses the engine's `streak` mode: each star waits, crosses the screen once, then waits again.
+- **Snow** piles up on timeline cards. `SnowCap` is a child of the card and grows with a CSS transition; it also marks
+  the card with `data-snow-ledge`, which `ParticleCanvas` measures so that part of the flakes land there (`settle`).
+  Under another effect it melts in 45s, under Sun in 8s, and when effects are off in 2.5s.
 - **Route scoping:** effects render only on user-facing experience routes (home, timeline).
   Suppressed on `/admin`, `/export`, and `/join` so confetti/snow never cover the admin dashboard
   or the export/album screen. The layer mounts where these routes share a layout, not above the

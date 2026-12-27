@@ -25,22 +25,22 @@ Themes define the overall color palette, typography, and mood of the application
 
 Ambient effects provide environmental "weather" overlays. They can be particle-based (Canvas) or layer-based (CSS).
 
-| ID              | Name           | Icon | Kind     | Seasonal |
-| :-------------- | :------------- | :--- | :------- | :------- |
-| `auto`          | Auto           | 🪄   | -        | -        |
-| `off`           | Off            | 🚫   | -        | -        |
-| `snow`          | Snow           | ❄️   | Particle | Yes      |
-| `rain`          | Rain           | 🌧️   | Particle | Yes      |
-| `sun`           | Sun            | ☀️   | CSS      | Yes      |
-| `leaves`        | Leaves         | 🍂   | Particle | Yes      |
-| `blossom`       | Cherry blossom | 🌸   | Particle | No       |
-| `meteor`        | Meteor shower  | ☄️   | Particle | No       |
-| `spring-leaves` | Spring leaves  | 🍃   | Particle | No       |
-| `ink`           | Ink diffusion  | 🖋️   | Ink      | No       |
-| `aurora`        | Aurora         | ✨   | Aurora   | No       |
-| `nebula`        | Nebula         | 🌌   | Nebula   | No       |
-| `water`         | Water          | 🌊   | Water    | No       |
-| `fire`          | Fire           | 🔥   | CSS      | No       |
+| ID              | Name              | Icon | Kind     | Seasonal |
+| :-------------- | :---------------- | :--- | :------- | :------- |
+| `auto`          | Auto              | 🪄   | -        | -        |
+| `off`           | Off               | 🚫   | -        | -        |
+| `snow`          | Snow              | ❄️   | Particle | Yes      |
+| `rain`          | Rain              | 🌧️   | Particle | Yes      |
+| `sun`           | Sun               | ☀️   | CSS      | Yes      |
+| `leaves`        | Leaves            | 🍂   | Particle | Yes      |
+| `blossom`       | Cherry blossom    | 🌸   | Particle | No       |
+| `meteor`        | Meteor shower     | ☄️   | Particle | No       |
+| `spring-leaves` | Spring leaves     | 🍃   | Particle | No       |
+| `ink`           | Ink diffusion     | 🖋️   | Ink      | No       |
+| `aurora`        | Aurora            | ✨   | Aurora   | No       |
+| `travel`        | Travel            | ✈️   | Particle | No       |
+| `water`         | Water             | 🌊   | Water    | No       |
+| `lanterns`      | Floating lanterns | 🏮   | Particle | No       |
 
 ---
 

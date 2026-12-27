@@ -51,7 +51,7 @@ function drawParticle(
       break;
     }
     case 'glyph': {
-      ctx.rotate((p.rotation * Math.PI) / 180);
+      if (!render.upright) ctx.rotate((p.rotation * Math.PI) / 180);
       const sprite = getEmojiSprite(
         pickFrom(render.glyphs, p.variant),
         p.size,

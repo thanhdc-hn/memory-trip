@@ -2,7 +2,6 @@ import { cn } from '@/lib/utils';
 
 import { CSS_EFFECT_CLASSES, PARTICLE_CONFIGS } from './effect-configs';
 import { getEffectById } from './effect-utils';
-import { NebulaCanvas } from './nebula-canvas';
 import { ParticleCanvas } from './particle-canvas';
 import { usePrefersReducedMotion } from './use-prefers-reduced-motion';
 import { useResolvedEffect } from './use-resolved-effect';
@@ -22,13 +21,11 @@ export function AmbientEffectLayer() {
   const effect = useResolvedEffect();
   const reducedMotion = usePrefersReducedMotion();
 
-  if (!effect) return null;
+  if (!effect || reducedMotion) return null;
 
   const definition = getEffectById(effect);
   const particle = PARTICLE_CONFIGS[effect];
   const cssClass = CSS_EFFECT_CLASSES[effect];
-
-  if (reducedMotion && definition.kind !== 'nebula') return null;
 
   return (
     <div
@@ -46,7 +43,6 @@ export function AmbientEffectLayer() {
           <WaterCanvas />
         </>
       )}
-      {definition.kind === 'nebula' && <NebulaCanvas />}
       {definition.kind === 'css' && cssClass && (
         <div className={cn('absolute inset-0', cssClass)} />
       )}

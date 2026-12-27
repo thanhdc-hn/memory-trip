@@ -6,12 +6,13 @@ import { type ParticleEffectConfig } from './engine/particle-system';
  * here as data so adding an effect stays a data-only change.
  * - `circle` : filled dots (snow).
  * - `line`   : thin streaks (rain).
- * - `glyph`  : a cached emoji sprite (leaves, blossom, …).
+ * - `glyph`  : a cached emoji sprite (leaves, blossom, …). `upright` skips the
+ *              rotation, for glyphs that look wrong when tilted.
  */
 export type RenderSpec =
   | { kind: 'circle'; colors: readonly string[] }
   | { kind: 'line'; colors: readonly string[]; length: number; width: number }
-  | { kind: 'glyph'; glyphs: readonly string[] };
+  | { kind: 'glyph'; glyphs: readonly string[]; upright?: boolean };
 
 export interface ParticleEffectSpec {
   config: ParticleEffectConfig;
@@ -112,6 +113,32 @@ export const PARTICLE_CONFIGS: Partial<Record<EffectId, ParticleEffectSpec>> = {
     },
     render: { kind: 'glyph', glyphs: ['🍃', '🌿'] },
   },
+  travel: {
+    config: {
+      density: 1.8,
+      maxCount: 28,
+      speed: [30, 65],
+      size: [20, 32],
+      drift: [-18, 18],
+      sway: { amplitude: [15, 40], frequency: [0.3, 0.8] },
+      spin: [-35, 35],
+      opacity: [0.65, 0.9],
+    },
+    render: { kind: 'glyph', glyphs: ['✈️', '📸', '🧳', '🗺️', '🎒', '🧭'] },
+  },
+  lanterns: {
+    config: {
+      density: 1.8,
+      maxCount: 26,
+      speed: [-48, -20], // negative speed rises from the bottom edge
+      size: [22, 42],
+      drift: [-8, 8],
+      sway: { amplitude: [10, 30], frequency: [0.2, 0.6] },
+      spin: [0, 0],
+      opacity: [0.6, 0.9],
+    },
+    render: { kind: 'glyph', glyphs: ['🏮'], upright: true },
+  },
   cats: {
     config: {
       density: 2.5,
@@ -147,5 +174,4 @@ export const PARTICLE_CONFIGS: Partial<Record<EffectId, ParticleEffectSpec>> = {
  */
 export const CSS_EFFECT_CLASSES: Partial<Record<EffectId, string>> = {
   sun: 'mt-effect-sun',
-  fire: 'mt-effect-fire',
 };

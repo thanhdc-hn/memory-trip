@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `generateAlbumPdf` takes an optional `frame` argument (defaults to the active theme)
   - Tests: `album-frame.test.ts` (parsers, painting, every registry theme resolves to a drawable frame), `album-pdf.test.ts` (cards use the theme paper / ink / decoration); shared helpers `src/test/canvas-mock.ts` and `src/test/frame-css.ts`
 
+### Changed
+
+- The Nebula and Fire effects, which tinted the whole page, are replaced by Travel and Floating lanterns. Devices that had one of them selected go back to Auto
+
 ### Fixed
 
 - Realtime updates now reach every member (Broadcast instead of `postgres_changes`)

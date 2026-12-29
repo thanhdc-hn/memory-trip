@@ -23,6 +23,10 @@ import { useTeams } from '@admin/hooks/use-teams';
 import { teamService } from '@admin/services/team.service';
 import { PUBLIC_SITE_URL } from '@admin/utils/constants';
 
+const GB = 1024 * 1024 * 1024;
+// File storage included in the Supabase free plan.
+const STORAGE_LIMIT_GB = 1;
+
 export default function AdminDashboard() {
   const {
     isAuthenticated,
@@ -101,10 +105,9 @@ export default function AdminDashboard() {
   };
 
   const formatStorageSize = () => {
-    const gb = 1024 * 1024 * 1024;
     if (!storageSize) return '0 KB';
-    if (storageSize >= gb) {
-      return `${(storageSize / gb).toFixed(2)} GB`;
+    if (storageSize >= GB) {
+      return `${(storageSize / GB).toFixed(2)} GB`;
     } else if (storageSize >= 1024 * 1024) {
       return `${(storageSize / (1024 * 1024)).toFixed(2)} MB`;
     } else if (storageSize >= 1024) {
@@ -160,14 +163,14 @@ export default function AdminDashboard() {
                     ) : (
                       '—'
                     )}
-                    <span>/ 5 GB</span>
+                    <span>/ {STORAGE_LIMIT_GB} GB</span>
                   </span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
                   <div
                     className="bg-primary h-full rounded-full transition-all"
                     style={{
-                      width: `${storageSize !== null ? Math.min((storageSize / (5 * 1024 * 1024 * 1024)) * 100, 100) : 0}%`,
+                      width: `${storageSize !== null ? Math.min((storageSize / (STORAGE_LIMIT_GB * GB)) * 100, 100) : 0}%`,
                     }}
                   />
                 </div>

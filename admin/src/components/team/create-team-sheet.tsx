@@ -19,13 +19,11 @@ export function CreateTeamSheet({
   onCreate: (data: {
     name: string;
     invite_code: string;
-    password?: string;
     post_limit?: number | null;
   }) => Promise<void>;
 }) {
   const [name, setName] = useState('');
   const [inviteCode, setInviteCode] = useState('');
-  const [password, setPassword] = useState('');
   const [postLimit, setPostLimit] = useState<number | null>(null);
   const [isManualInviteCode, setIsManualInviteCode] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -41,7 +39,6 @@ export function CreateTeamSheet({
     if (!open) {
       setName('');
       setInviteCode('');
-      setPassword('');
       setPostLimit(null);
       setIsManualInviteCode(false);
       setError(null);
@@ -61,7 +58,6 @@ export function CreateTeamSheet({
       await onCreate({
         name: name.trim(),
         invite_code: normalizedInviteCode,
-        password: password.trim() || undefined,
         post_limit: postLimit,
       });
       onOpenChange(false);
@@ -130,19 +126,6 @@ export function CreateTeamSheet({
 
           <div className="space-y-2">
             <label className="ml-1 text-sm font-bold text-gray-700">
-              Invite Password (optional)
-            </label>
-            <Input
-              type="password"
-              placeholder="Keep it secret"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="rounded-xl"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="ml-1 text-sm font-bold text-gray-700">
               Post Limit
             </label>
             <div className="grid grid-cols-4 gap-2">
@@ -165,6 +148,10 @@ export function CreateTeamSheet({
             </div>
           </div>
         </div>
+        <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-700">
+          The first person to join chooses the password and becomes the team
+          leader. Send the link to the organizer before anyone else.
+        </p>
         <div className="flex gap-3">
           <Button
             type="button"

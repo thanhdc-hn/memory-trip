@@ -19,6 +19,7 @@ import { ActionIcon } from '@admin/components/ui/admin-ui';
 import { usePendingAction } from '@admin/hooks/use-pending-action';
 import type { Team } from '@admin/services/team.service';
 import { PUBLIC_SITE_URL } from '@admin/utils/constants';
+import { getTeamStatus } from '@admin/utils/team-status';
 
 export type { Team };
 
@@ -34,6 +35,7 @@ export function TeamCard({
   onQRGenerate: (id: string) => void;
 }) {
   const { isPending, run } = usePendingAction();
+  const status = getTeamStatus(team);
 
   const copyInviteLink = () => {
     const link = getInviteUrl(team.invite_code, PUBLIC_SITE_URL);
@@ -55,15 +57,15 @@ export function TeamCard({
             <div className="group-hover:text-primary flex text-lg font-bold text-gray-900 transition-colors">
               <div className="flex-1">{team.name}</div>
               <Badge
-                variant={team.is_locked ? 'destructive' : 'secondary'}
+                variant={status === 'Active' ? 'secondary' : 'destructive'}
                 className="gap-1"
               >
-                {team.is_locked ? (
-                  <Lock className="h-3 w-3" />
-                ) : (
+                {status === 'Active' ? (
                   <Unlock className="h-3 w-3" />
+                ) : (
+                  <Lock className="h-3 w-3" />
                 )}
-                {team.is_locked ? 'Locked' : 'Active'}
+                {status}
               </Badge>
             </div>
             <div className="flex items-center gap-3">
@@ -71,7 +73,7 @@ export function TeamCard({
                 <Calendar className="h-3 w-3" />
                 {dayjs(team.created_at).format('MM/DD/YYYY')}
               </div>
-              {team.invite_password && (
+              {team.has_password && (
                 <div className="flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-600">
                   <Lock className="h-2.5 w-2.5" />
                   Protected

@@ -1,6 +1,7 @@
 import type { Handler } from '@netlify/functions';
 
 import {
+  TEAM_COLUMNS,
   errorResponse,
   successResponse,
   supabase,
@@ -16,11 +17,7 @@ export const handler: Handler = async (event) => {
   if (authError) return authError;
 
   try {
-    const { name, invite_code, invite_password, post_limit } = JSON.parse(
-      event.body || '{}',
-    );
-
-    const password = invite_password?.trim() || null;
+    const { name, invite_code, post_limit } = JSON.parse(event.body || '{}');
 
     if (!name || !invite_code) {
       return {
@@ -35,11 +32,10 @@ export const handler: Handler = async (event) => {
         {
           name,
           invite_code,
-          invite_password: password,
           post_limit: post_limit ?? null,
         },
       ])
-      .select()
+      .select(TEAM_COLUMNS)
       .single();
 
     if (error) throw error;

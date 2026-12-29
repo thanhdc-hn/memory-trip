@@ -2,7 +2,9 @@ import dayjs from 'dayjs';
 import {
   CalendarClock,
   CalendarX,
+  Crown,
   Image as ImageIcon,
+  KeyRound,
   Lock,
   MessageSquare,
   RotateCcw,
@@ -23,6 +25,24 @@ import { ConfirmDialog, DangerZone } from '@admin/components/ui/danger-zone';
 import { usePendingAction } from '@admin/hooks/use-pending-action';
 import { useTeams } from '@admin/hooks/use-teams';
 import type { Team } from '@admin/services/team.service';
+import { getTeamStatus } from '@admin/utils/team-status';
+
+import { ChangeLeaderModal } from './change-leader-modal';
+
+function getPasswordStatus(team: Team): string {
+  if (!team.password_pending)
+    return team.has_password ? 'Protected' : 'No password';
+  return team.leader_name
+    ? 'Waiting for the leader to set a new one'
+    : 'Set by the first person to join';
+}
+
+function getResetDescription(team: Team): string {
+  const removed = `The password of ${team.name} will be removed. Current members stay in the team.`;
+  return team.leader_name
+    ? `${removed} Nobody new can join until the leader (${team.leader_name}) opens the app and sets a new one.`
+    : `${removed} This team has no leader, so the next person with the invite link chooses the password, becomes the leader and sees every existing post.`;
+}
 
 export function TeamDetailView({
   team,
@@ -36,19 +56,21 @@ export function TeamDetailView({
   onDeleteTeam: () => Promise<unknown>;
   onLockTimeline: () => Promise<unknown>;
 }) {
-  const { updateTeam } = useTeams();
+  const { updateTeam, resetPassword, setLeader } = useTeams();
   const [name, setName] = useState(team.name);
   const [inviteCode, setInviteCode] = useState(team.invite_code);
-  const [password, setPassword] = useState(team.invite_password || '');
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [showChangeLeader, setShowChangeLeader] = useState(false);
   const lockAction = usePendingAction();
   const reopenAction = usePendingAction();
 
   const closeAt = team.close_at ? dayjs(team.close_at) : null;
   const isCloseScheduled = !!closeAt && closeAt.isAfter(dayjs());
-  const isClosed = !!closeAt && !closeAt.isAfter(dayjs());
+  const status = getTeamStatus(team);
+  const isClosed = status === 'Closed';
 
   const handleScheduleClose = () =>
     updateTeam({
@@ -65,14 +87,10 @@ export function TeamDetailView({
   useEffect(() => {
     setName(team.name);
     setInviteCode(team.invite_code);
-    setPassword(team.invite_password || '');
     setError(null);
   }, [team]);
 
-  const hasChanges =
-    name !== team.name ||
-    inviteCode !== team.invite_code ||
-    (password || undefined) !== (team.invite_password || undefined);
+  const hasChanges = name !== team.name || inviteCode !== team.invite_code;
 
   const handleUpdate = async () => {
     if (!name || !inviteCode) return;
@@ -87,7 +105,6 @@ export function TeamDetailView({
         input: {
           name: name.trim(),
           invite_code: normalizedInviteCode,
-          invite_password: password.trim() || null,
         },
       });
     } catch (err: any) {
@@ -116,8 +133,8 @@ export function TeamDetailView({
           </div>
           <StatBadge
             label="Status"
-            value={team.is_locked ? 'Locked' : 'Active'}
-            color={team.is_locked ? 'destructive' : 'success'}
+            value={status}
+            color={status === 'Active' ? 'success' : 'destructive'}
           />
         </div>
 
@@ -196,18 +213,6 @@ export function TeamDetailView({
                 <p className="ml-1 text-xs font-medium text-red-500">{error}</p>
               )}
             </div>
-            <div className="space-y-2">
-              <label className="ml-1 text-xs font-bold text-gray-500 uppercase">
-                Password (Optional)
-              </label>
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Leave blank for no password"
-                className="rounded-xl"
-              />
-            </div>
             <Button
               className="h-11 w-full gap-2 rounded-xl"
               disabled={!hasChanges || isUpdating || !name || !inviteCode}
@@ -217,6 +222,52 @@ export function TeamDetailView({
               <ActionIcon icon={Save} isPending={isUpdating} />
               {isUpdating ? 'Saving...' : 'Save Changes'}
             </Button>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="space-y-4">
+        <div className="px-1 font-bold text-gray-900">Leader and Password</div>
+        <Card>
+          <CardContent className="divide-y divide-gray-100 p-4">
+            <div className="flex items-center gap-3 pb-4">
+              <Crown className="h-5 w-5 shrink-0 text-amber-500" />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-bold text-gray-900">
+                  {team.leader_name ?? 'No leader yet'}
+                </div>
+                <p className="text-xs text-gray-500">
+                  Members: {team.member_count ?? 0}
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="shrink-0 rounded-xl"
+                disabled={!team.member_count}
+                onClick={() => setShowChangeLeader(true)}
+              >
+                Change leader
+              </Button>
+            </div>
+            <div className="flex items-center gap-3 pt-4">
+              <KeyRound className="h-5 w-5 shrink-0 text-gray-400" />
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-bold text-gray-900">Password</div>
+                <p className="text-xs text-gray-500">
+                  {getPasswordStatus(team)}
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="shrink-0 rounded-xl"
+                disabled={team.password_pending}
+                onClick={() => setShowResetConfirm(true)}
+              >
+                Reset password
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -241,7 +292,9 @@ export function TeamDetailView({
               <span className="text-sm font-bold">
                 {team.is_locked ? 'Unlock Timeline' : 'Lock Timeline'}
               </span>
-              <span className="text-[10px] opacity-60">Prevent new posts</span>
+              <span className="text-[10px] opacity-60">
+                Prevent new posts and members
+              </span>
             </div>
           </Button>
 
@@ -317,6 +370,23 @@ export function TeamDetailView({
           onDeleteTeam={onDeleteTeam}
         />
       </div>
+
+      {showChangeLeader && (
+        <ChangeLeaderModal
+          team={team}
+          onClose={() => setShowChangeLeader(false)}
+          onConfirm={(memberId) => setLeader({ id: team.id, memberId })}
+        />
+      )}
+
+      <ConfirmDialog
+        open={showResetConfirm}
+        onOpenChange={setShowResetConfirm}
+        title="Reset Password?"
+        description={getResetDescription(team)}
+        confirmText="Reset Password"
+        onConfirm={() => resetPassword(team.id)}
+      />
 
       <ConfirmDialog
         open={showCloseConfirm}

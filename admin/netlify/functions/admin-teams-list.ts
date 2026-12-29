@@ -1,6 +1,7 @@
 import type { Handler } from '@netlify/functions';
 
 import {
+  TEAM_COLUMNS,
   errorResponse,
   successResponse,
   supabase,
@@ -19,28 +20,22 @@ export const handler: Handler = async (event) => {
     const { data, error } = await supabase
       .from('teams')
       .select(
-        `
-        *,
-        posts:posts!left(image_path)
-        `,
+        `${TEAM_COLUMNS}, password_hash, posts(image_path), team_members(nickname, is_leader)`,
       )
       .order('created_at', { ascending: false });
 
     if (error) throw error;
 
-    const teams = (data || []).map((team: any) => {
-      const postCount = team.posts?.length || 0;
-      const imageCount =
-        team.posts?.filter((p: any) => !!p.image_path).length || 0;
-      return {
+    const teams = (data || []).map(
+      ({ posts, team_members: members, password_hash, ...team }: any) => ({
         ...team,
-        post_count: postCount,
-        image_count: imageCount,
-      };
-    });
-
-    // Remove the raw posts data from the response to keep it clean
-    teams.forEach((t: any) => delete t.posts);
+        has_password: password_hash !== null,
+        leader_name: members.find((m: any) => m.is_leader)?.nickname ?? null,
+        member_count: members.length,
+        post_count: posts.length,
+        image_count: posts.filter((p: any) => !!p.image_path).length,
+      }),
+    );
 
     return successResponse(teams);
   } catch (error) {

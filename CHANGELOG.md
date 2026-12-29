@@ -9,14 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Team passwords are stored as bcrypt hashes and can no longer be read by admins. Existing passwords keep working. **Run `20261229_team_leader.sql`, then deploy both sites**
 - Team ids are only given out by the `join_team` RPC; `public_team_preview` is no longer readable by clients
 - Password attempts are limited for teams and for the admin login
 - Hearts, comments and photos are limited to the caller's team; closed trips and post limits are enforced by the database
 - Admin sessions are signed on the server; `VITE_SUPABASE_ADMIN_SECRET` is gone. **Rotate `ADMIN_SECRET` and `ADMIN_PASSWORD`**
+- Locking a team only stops new posts and new members. Editing, deleting, comments and team management keep working. A trip past its closing date is still read-only
 - Admin moved from `/admin` to its own site in `admin/`, installable on Android. The public site no longer has the admin functions or needs the service role key (see DEPLOY.md, section 5.5)
 
 ### Added
 
+- Team leader: the first person to join sets the team password, or leaves it empty after a warning, and leads the team. The leader can delete any memory, change the password and hand over the role, and picks a successor when leaving
+- Admin can appoint a new leader and reset the password. Nobody new can join after a reset until the leader has chosen a new password
+- Privacy page: what not to post, and what the app stores about members
 - Memory book: the whole trip as one HTML file with photos, captions, places, hearts and comments, readable offline. Phones can send it or save it from the share sheet. In the ⋮ menu, explained before the download and in the tutorial
 - Tutorial for the PDF export page, in three languages. Starts the first time the page is opened on a device, and can be reopened from the ? button in the header
 - Tutorial that points at the real buttons of the timeline, in three languages. Offered once per device after joining a trip, and always available from the ⋮ menu. It opens that menu to explain each of its items

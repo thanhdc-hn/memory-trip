@@ -21,7 +21,7 @@ Files ending in `-plan.md` were written before the feature was built. They expla
 
 ### [`timeline/`](./timeline): posts and trips
 
-- Plans: [timeline upgrade](./timeline/timeline-upgrade-plan.md), [closing trips and post limits](./timeline/trip-close-and-post-limit-plan.md).
+- Plans: [timeline upgrade](./timeline/timeline-upgrade-plan.md), [closing trips and post limits](./timeline/trip-close-and-post-limit-plan.md), [team leader and passwords](./timeline/team-leader-password-plan.md) (Vietnamese).
 
 ### [`export/`](./export): saving memories
 

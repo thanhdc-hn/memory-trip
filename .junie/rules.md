@@ -17,6 +17,10 @@
   - `teams`: service role only. Clients go through `find_team_by_invite_code`, `join_team` and `get_current_team`.
   - `posts`, `post_reactions`, `post_comments`: every request MUST send the `x-team-id` header matching the row's team.
   - The team id is the access key of a team: never return it to someone who has not joined.
+  - `team_members`: service role only. Passwords are bcrypt hashes in `teams.password_hash`: never send them to a browser, the admin site included.
+  - Every change to members, the leader or the password locks the team row first, and a team with members always has one leader.
+  - `is_locked` only blocks new posts and new members (`is_team_open`). Past `close_at` a trip is read-only (`is_trip_closed`, `isReadOnly()` in the app).
+  - Leader-only RPCs call `assert_team_leader`. The leader can delete any post, but only authors edit posts or delete comments.
   - Editing or deleting own content goes through RPCs that check the `x-device-token` header against `content_owners`.
   - A closed or full team is enforced by the `posts_enforce_rules` trigger, not only by the UI.
   - Realtime uses Broadcast from database triggers and sends ids only. Do not use `postgres_changes`: it cannot see the headers.

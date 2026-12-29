@@ -153,6 +153,7 @@ Dự án sử dụng kiến trúc bảo mật nhiều lớp:
 - **`teams`**: Thông tin nhóm. Chỉ service role đọc được; client dùng các hàm RPC.
 - **`posts`**, **`post_reactions`**, **`post_comments`**: Bài viết, tim và bình luận.
 - **`content_owners`**: Hash của thiết bị đã tạo bài/bình luận, client không đọc được.
+- **`team_members`**: Thành viên và nhóm trưởng của từng nhóm. Client không đọc trực tiếp được.
 - **`auth_attempts`**: Đếm số lần thử mật khẩu.
 
 **Quy tắc bảo mật:**
@@ -175,6 +176,9 @@ Các API quản trị được đặt tại `admin/netlify/functions/`:
 - `admin-teams-update`: Cập nhật thông tin/trạng thái khóa team.
 - `admin-teams-delete`: Xóa team.
 - `admin-teams-clear-data`: Xóa toàn bộ bài và ảnh của team.
+- `admin-teams-reset-password`: Xóa mật khẩu để nhóm trưởng đặt lại.
+- `admin-teams-members`: Lấy danh sách thành viên.
+- `admin-teams-set-leader`: Chỉ định nhóm trưởng.
 - `admin-storage`: Xem dung lượng ảnh đã dùng.
 
 Sử dụng `admin/src/services/team.service.ts` để gọi các API này từ giao diện.

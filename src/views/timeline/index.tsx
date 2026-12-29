@@ -4,6 +4,8 @@ import { useInView } from 'react-intersection-observer';
 
 import { UploadFabButton } from '@/components/memory/upload-fab-button';
 import { CreatePostSheet } from '@/components/posts/CreatePostSheet';
+import { LeaderNoticeModal } from '@/components/team/leader-notice-modal';
+import { ResetPasswordModal } from '@/components/team/reset-password-modal';
 import { ClosureWarningModal } from '@/components/timeline/ClosureWarningModal';
 import { EmptyTimelineState } from '@/components/timeline/EmptyTimelineState';
 import { NewMemoriesPill } from '@/components/timeline/NewMemoriesPill';
@@ -20,9 +22,11 @@ import { useOutbox } from '@/features/outbox/use-outbox';
 import { useClosureWarning } from '@/hooks/use-closure-warning';
 import { useCurrentTeam } from '@/hooks/use-current-team';
 import { useOnline } from '@/hooks/use-online';
+import { useLeaderNotice } from '@/hooks/use-team-leader';
 import { useTeamStats } from '@/hooks/use-team-stats';
 import { useTimeline } from '@/hooks/use-timeline';
 import type { TimelineSort } from '@/services/posts.service';
+import { isReadOnly } from '@/services/public-team.service';
 import { POST_WAIT_TIME, STORAGE_KEY } from '@/utils/constants';
 import storage from '@/utils/storage';
 import { formatCooldown } from '@/utils/time';
@@ -48,7 +52,8 @@ export default function TimelinePage() {
     : Infinity;
   const limitReached =
     !!team?.post_limit && !!stats && stats.memory_count >= team.post_limit;
-  const readOnly = !team || team.is_locked;
+  const readOnly = !team || isReadOnly(team);
+  const canPost = !!team && !team.is_locked && remaining > 0;
   const {
     posts,
     loading: postsLoading,
@@ -84,6 +89,10 @@ export default function TimelinePage() {
   }, [resetNewPostsCount]);
 
   const closureWarning = useClosureWarning(team);
+  const leaderNotice = useLeaderNotice(team);
+  // Saving needs a connection, so memories stay readable without one.
+  const mustSetPassword =
+    online && !readOnly && !!team.is_leader && !!team.password_pending;
   const [tutorialRunning, setTutorialRunning] = useState(false);
   const [tutorialMenuOpen, setTutorialMenuOpen] = useState(false);
   const [showCreateSheet, setShowCreateSheet] = useState(false);
@@ -104,7 +113,7 @@ export default function TimelinePage() {
   }, []);
 
   const handleCreatePost = () => {
-    if (readOnly || remaining <= 0) return;
+    if (!canPost) return;
     setShowCreateSheet(true);
   };
 
@@ -130,9 +139,24 @@ export default function TimelinePage() {
         tutorialMenuOpen={tutorialMenuOpen}
       />
 
+      {/* One at a time, most urgent first. */}
+      <ResetPasswordModal
+        open={mustSetPassword && !tutorialRunning && !showCreateSheet}
+      />
+
+      <LeaderNoticeModal
+        open={
+          leaderNotice.open &&
+          !mustSetPassword &&
+          !tutorialRunning &&
+          !showCreateSheet
+        }
+        onClose={leaderNotice.dismiss}
+      />
+
       {team?.close_at && (
         <ClosureWarningModal
-          open={closureWarning.open}
+          open={closureWarning.open && !mustSetPassword && !leaderNotice.open}
           closeAt={team.close_at}
           onClose={closureWarning.dismiss}
         />
@@ -140,13 +164,20 @@ export default function TimelinePage() {
 
       <TimelineTutorial
         ready={
-          !loading && !isUnavailable && !closureWarning.open && !showCreateSheet
+          !loading &&
+          !isUnavailable &&
+          !mustSetPassword &&
+          !leaderNotice.open &&
+          !closureWarning.open &&
+          !showCreateSheet
         }
         running={tutorialRunning}
         onRunningChange={setTutorialRunning}
         onMenuOpenChange={setTutorialMenuOpen}
-        closed={!!team?.is_locked}
-        canPost={!team?.is_locked && remaining > 0}
+        locked={!!team?.is_locked}
+        readOnly={readOnly}
+        isLeader={!!team?.is_leader}
+        canPost={canPost}
       />
 
       <NewMemoriesPill count={newPostsCount} onClick={handleShowNewMemories} />
@@ -159,7 +190,9 @@ export default function TimelinePage() {
           {team?.is_locked && (
             <div className="animate-in fade-in slide-in-from-top-4 mb-6 duration-500">
               <div className="bg-primary/10 rounded-2xl p-4 text-center">
-                <p className="text-primary font-medium">{t('closed')}</p>
+                <p className="text-primary font-medium">
+                  {t(readOnly ? 'closed' : 'locked')}
+                </p>
               </div>
             </div>
           )}
@@ -241,7 +274,7 @@ export default function TimelinePage() {
         </main>
       </PullToRefresh>
 
-      {!readOnly && remaining > 0 && (
+      {canPost ? (
         <UploadFabButton
           label={
             cooldown > 0
@@ -253,6 +286,8 @@ export default function TimelinePage() {
           loading={cooldown > 0}
           className="shadow-sticker"
         />
+      ) : (
+        <div className="h-24" />
       )}
 
       <CreatePostSheet
@@ -264,9 +299,6 @@ export default function TimelinePage() {
       />
 
       <ScrollToTopButton newPostsCount={newPostsCount} />
-
-      {/* Spacing for FAB */}
-      <div className="h-24" />
     </div>
   );
 }

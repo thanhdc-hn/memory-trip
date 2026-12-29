@@ -41,7 +41,7 @@ describe('useClosureWarning', () => {
   it.each([
     ['no trip yet', null],
     ['no closing date', team({ close_at: null })],
-    ['a closed trip', team({ is_locked: true })],
+    ['a closed trip', team({ is_locked: true, is_closed: true })],
     ['a past date', team({ close_at: '2020-01-01T00:00:00Z' })],
   ])('stays closed with %s', (_, value) => {
     expect(renderHook(() => useClosureWarning(value)).result.current.open).toBe(

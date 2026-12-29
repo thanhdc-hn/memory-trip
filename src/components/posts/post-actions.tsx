@@ -13,8 +13,8 @@ import { EditPostSheet } from './edit-post-sheet';
 const ITEM_CLASS =
   'flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors';
 
-/** Edit / delete menu, shown to the author only. */
-export function PostActions({ post }: { post: Post }) {
+/** Edit / delete menu for the author. The team leader can only delete. */
+export function PostActions({ post, isMine }: { post: Post; isMine: boolean }) {
   const { t } = useTranslation('posts');
   const [menuOpen, setMenuOpen] = useState(false);
   const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null);
@@ -51,13 +51,15 @@ export function PostActions({ post }: { post: Post }) {
 
       {menuOpen && (
         <div className="bg-card border-border/50 animate-in fade-in zoom-in-95 absolute right-0 bottom-full z-30 mb-1 w-36 overflow-hidden rounded-xl border-2 py-1 shadow-lg">
-          <button
-            onClick={() => openDialog('edit')}
-            className={`${ITEM_CLASS} text-text/80 hover:bg-primary/10`}
-          >
-            <Pencil className="h-4 w-4" />
-            {t('edit')}
-          </button>
+          {isMine && (
+            <button
+              onClick={() => openDialog('edit')}
+              className={`${ITEM_CLASS} text-text/80 hover:bg-primary/10`}
+            >
+              <Pencil className="h-4 w-4" />
+              {t('edit')}
+            </button>
+          )}
           <button
             onClick={() => openDialog('delete')}
             className={`${ITEM_CLASS} text-coral hover:bg-coral/10`}
@@ -80,7 +82,11 @@ export function PostActions({ post }: { post: Post }) {
       <Modal
         open={dialog === 'delete'}
         onOpenChange={(open) => !open && closeDialog()}
-        title={t('deleteTitle')}
+        title={
+          isMine
+            ? t('deleteTitle')
+            : t('deleteOtherTitle', { name: post.author_name })
+        }
         description={t('deleteDescription')}
         contentClassName="sm:max-w-[400px] rounded-3xl"
       >

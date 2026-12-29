@@ -16,8 +16,10 @@ interface TimelineTutorialProps {
   running: boolean;
   onRunningChange: (running: boolean) => void;
   onMenuOpenChange: (open: boolean) => void;
-  closed: boolean;
+  locked: boolean;
+  readOnly: boolean;
   canPost: boolean;
+  isLeader: boolean;
 }
 
 /** Offers the tour once per device, then only runs it from the header menu. */
@@ -73,18 +75,25 @@ export function TimelineTutorial({
 }
 
 function RunningTour({
-  closed,
+  locked,
+  readOnly,
   canPost,
+  isLeader,
   onMenuOpenChange,
   onClose,
-}: Pick<TimelineTutorialProps, 'closed' | 'canPost' | 'onMenuOpenChange'> & {
+}: Pick<
+  TimelineTutorialProps,
+  'locked' | 'readOnly' | 'canPost' | 'isLeader' | 'onMenuOpenChange'
+> & {
   onClose: (reachedEnd: boolean) => void;
 }) {
   // Kept as they were at the start, so the step count never changes midway.
   const [steps] = useState(() =>
     getTutorialSteps({
-      closed,
+      locked,
+      readOnly,
       canPost,
+      isLeader,
       canInstall: getInstallPlatform() !== null,
     }),
   );

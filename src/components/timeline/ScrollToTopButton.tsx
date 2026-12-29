@@ -42,7 +42,7 @@ export function ScrollToTopButton({
     <div
       className={cn(
         'fixed z-50 transition-all duration-300',
-        aboveInstallButton ? 'right-2 bottom-28' : 'right-8 bottom-8',
+        aboveInstallButton ? 'right-2 bottom-28' : 'right-2 bottom-20',
         isVisible
           ? 'translate-y-0 opacity-100'
           : 'pointer-events-none translate-y-10 opacity-0',

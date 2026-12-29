@@ -1,7 +1,9 @@
 import { LogOut } from 'lucide-react';
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { MemberPicker } from '@/components/team/member-picker';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,6 +16,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useOutboxStore } from '@/features/outbox/outbox-store';
+import { useIsLeader, useTeamMembers } from '@/hooks/use-team-leader';
 import { leaveTeam } from '@/utils/trip-session';
 
 interface QuitTeamDialogProps {
@@ -28,6 +31,25 @@ export function QuitTeamDialog({
   const { t } = useTranslation('timeline');
 
   const unsentCount = useOutboxStore((s) => s.items.length);
+  const isLeader = useIsLeader();
+  const { data: members, isError } = useTeamMembers(isLeader && open !== false);
+  const [pickedId, setPickedId] = useState<string>();
+  const [leaving, setLeaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const successorId =
+    members?.find(({ id }) => id === pickedId)?.id ?? members?.[0]?.id;
+
+  const handleLeave = async () => {
+    setLeaving(true);
+    setFailed(false);
+    try {
+      await leaveTeam(isLeader, successorId);
+    } catch (err) {
+      console.error('Failed to leave the team:', err);
+      setFailed(true);
+      setLeaving(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -52,7 +74,27 @@ export function QuitTeamDialog({
             {t('quitDialog.description')}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex justify-center py-6 text-6xl">👋</div>
+        {isLeader && members?.length ? (
+          <div className="space-y-2">
+            <p className="text-text text-sm font-medium">
+              {t('team:quit.successor')}
+            </p>
+            <MemberPicker
+              label={t('team:quit.successor')}
+              members={members}
+              selectedId={successorId}
+              onSelect={setPickedId}
+              disabled={leaving}
+            />
+          </div>
+        ) : (
+          <div className="flex justify-center py-6 text-6xl">👋</div>
+        )}
+        {(failed || (isLeader && isError)) && (
+          <p role="alert" className="text-coral text-center text-sm">
+            {t('team:quit.failed')}
+          </p>
+        )}
         {unsentCount > 0 && (
           <p className="text-coral text-center text-sm font-medium">
             {t('quitDialog.unsent', { count: unsentCount })}
@@ -67,7 +109,8 @@ export function QuitTeamDialog({
           <Button
             variant="destructive"
             className="flex-1 sm:flex-none"
-            onClick={() => void leaveTeam()}
+            disabled={leaving || (isLeader && !members)}
+            onClick={() => void handleLeave()}
           >
             {t('quitDialog.confirm')}
           </Button>

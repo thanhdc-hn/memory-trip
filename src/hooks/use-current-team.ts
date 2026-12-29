@@ -8,7 +8,7 @@ import { publicTeamService } from '@/services/public-team.service';
 import { STORAGE_KEY } from '@/utils/constants.ts';
 import { queryKeys } from '@/utils/query-keys';
 import storage from '@/utils/storage.ts';
-import { leaveTeam } from '@/utils/trip-session';
+import { forgetTeam } from '@/utils/trip-session';
 
 export function useCurrentTeam() {
   const navigate = useNavigate();
@@ -28,7 +28,7 @@ export function useCurrentTeam() {
   useEffect(() => {
     if (!hasJoined) navigate('/');
     // The team was deleted.
-    else if (data === null) void leaveTeam();
+    else if (data === null) void forgetTeam();
   }, [hasJoined, data, navigate]);
 
   const unavailable =

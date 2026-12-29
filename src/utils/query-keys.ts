@@ -2,6 +2,7 @@ import type { TimelineSort } from '@/services/posts.service';
 
 export const queryKeys = {
   currentTeam: ['current-team'] as const,
+  teamMembers: ['team-members'] as const,
   teamStats: (teamId: string) => ['team-stats', teamId] as const,
   timelines: (teamId: string) => ['timeline', teamId] as const,
   timeline: (teamId: string, sort: TimelineSort) =>

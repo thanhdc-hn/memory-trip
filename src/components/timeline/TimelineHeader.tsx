@@ -1,6 +1,7 @@
 import {
   BookHeart,
   CircleHelp,
+  Crown,
   Download,
   Images,
   LogOut,
@@ -13,12 +14,14 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import { ShareTeamModal } from '@/components/share/share-team-modal';
+import { ManageTeamModal } from '@/components/team/manage-team-modal';
 import { useThemeMeta } from '@/components/theme/theme-provider';
 import { Button } from '@/components/ui/button';
 import { useMemoryBook } from '@/hooks/use-memory-book';
 import { usePhotoZip } from '@/hooks/use-photo-zip';
 import { useTeamStats } from '@/hooks/use-team-stats';
-import type { PublicTeam } from '@/services/public-team.service';
+import { cn } from '@/lib/utils';
+import { type PublicTeam, isReadOnly } from '@/services/public-team.service';
 import { URL_PATH } from '@/utils/constants';
 
 import { QuitTeamDialog } from './QuitTeamDialog';
@@ -48,6 +51,8 @@ export function TimelineHeader({
   const [showBook, setShowBook] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [showQuit, setShowQuit] = useState(false);
+  const [showManage, setShowManage] = useState(false);
+  const canManage = !!team?.is_leader && !isReadOnly(team);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -104,7 +109,11 @@ export function TimelineHeader({
           {(menuOpen || tutorialMenuOpen) && (
             <div
               data-tour-panel
-              className="bg-card border-border/50 animate-in fade-in zoom-in-95 absolute top-full right-0 z-50 mt-1 w-52 overflow-hidden rounded-xl border-2 py-1 shadow-lg"
+              className={cn(
+                'bg-card border-border/50 animate-in fade-in zoom-in-95 absolute top-full right-0 z-50 mt-1 w-52 overflow-hidden rounded-xl border-2 py-1 shadow-lg',
+                // Leaves room for the tutorial card below the menu.
+                tutorialMenuOpen && '[@media(max-height:700px)]:max-h-[30svh]',
+              )}
             >
               <button
                 data-tour="menu-export"
@@ -142,6 +151,19 @@ export function TimelineHeader({
                 <Images className="h-4 w-4" />
                 {t('downloadPhotos')}
               </button>
+              {canManage && (
+                <button
+                  data-tour="menu-manage"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setShowManage(true);
+                  }}
+                  className="text-text/80 hover:bg-primary/10 hover:text-primary flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium transition-colors"
+                >
+                  <Crown className="h-4 w-4" />
+                  {t('team:manage.title')}
+                </button>
+              )}
               <button
                 data-tour="menu-tutorial"
                 onClick={() => {
@@ -177,6 +199,14 @@ export function TimelineHeader({
           {t('headerTagline')} <span aria-hidden="true">{accentEmoji}</span>
         </p>
         <TripStatsStrip stats={stats} />
+        {team?.leader_name && (
+          <p className="text-text/70 font-rounded truncate px-4 text-xs">
+            <span aria-hidden="true">👑 </span>
+            {team.is_leader
+              ? t('team:leader.you')
+              : t('team:leader.name', { name: team.leader_name })}
+          </p>
+        )}
       </div>
 
       <ShareTeamModal
@@ -184,6 +214,9 @@ export function TimelineHeader({
         isOpen={showShare}
         onClose={() => setShowShare(false)}
       />
+      {showManage && canManage && (
+        <ManageTeamModal onClose={() => setShowManage(false)} />
+      )}
       <QuitTeamDialog open={showQuit} onOpenChange={setShowQuit} />
       <MemoryBookModal
         open={showBook}

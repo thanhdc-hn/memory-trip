@@ -23,7 +23,7 @@ async function forgetImage(imagePath: string) {
   await Promise.all(copies.map((request) => cache.delete(request)));
 }
 
-/** Edit and delete actions for the author of a post. */
+/** Edit (author only) and delete (author or team leader) actions of a post. */
 export function useManagePost(post: Post, onDone: () => void) {
   const client = useQueryClient();
   const { toast } = useToast();

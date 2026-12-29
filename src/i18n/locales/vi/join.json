@@ -12,10 +12,14 @@
     "tooltip": "✨ Chưa ưng cái tên này? Thử tên khác nhé!",
     "randomize": "Đổi biệt danh ngẫu nhiên"
   },
+  "firstMember": "Bạn là người đầu tiên vào nhóm, nên sẽ là nhóm trưởng 👑",
   "password": {
     "label": "Mật khẩu bí mật",
     "placeholder": "Nhập mật khẩu nhóm",
-    "error": "Ối! Sai mật khẩu rồi ✨"
+    "error": "Ối! Sai mật khẩu rồi ✨",
+    "createLabel": "Đặt mật khẩu cho nhóm",
+    "createPlaceholder": "Để trống nếu không cần",
+    "createHint": "Từ {{min}} ký tự. Hãy ghi nhớ để gửi cho bạn bè, vì mật khẩu không xem lại được."
   },
   "submit": "THAM GIA KHÔNG GIAN",
   "joining": "ĐANG THAM GIA...",
@@ -28,6 +32,11 @@
     "label": "ĐÃ LƯU TRỮ",
     "description": "Không gian kỷ niệm này đã bị khóa. Hiện tại không thể tham gia được nữa.",
     "contact": "Liên hệ quản trị viên để được hỗ trợ."
+  },
+  "waiting": {
+    "label": "ĐANG CHỜ MẬT KHẨU MỚI",
+    "description": "Mật khẩu của nhóm vừa được đặt lại. Hãy nhắn nhóm trưởng mở app để chọn mật khẩu mới nhé!",
+    "retry": "Kiểm tra lại"
   },
   "codeModal": {
     "title": "Nhập mã nhóm",
@@ -43,6 +52,7 @@
     "notFound": "Ối! Không tìm thấy nhóm. Hãy hỏi người tổ chức chuyến đi nhé! 💫",
     "network": "Lỗi mạng. Vui lòng kiểm tra kết nối! 🌐",
     "throttled": "Bạn thử hơi nhiều lần rồi. Hãy đợi khoảng 10 phút rồi thử lại nhé! ⏳",
-    "wrongPassword": "Mật khẩu chưa đúng, thử lại nhé! 🔑"
+    "wrongPassword": "Mật khẩu chưa đúng, thử lại nhé! 🔑",
+    "alreadySetUp": "Vừa có người vào nhóm trước bạn và làm nhóm trưởng. Hãy tham gia lại nhé!"
   }
 }

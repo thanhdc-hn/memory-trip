@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { publicTeamService } from '@/services/public-team.service';
 import type { JoinResult, TeamPreview } from '@/services/public-team.service';
 import { STORAGE_KEY, URL_PATH } from '@/utils/constants.ts';
+import { markLeaderNoticeSeen } from '@/utils/leader-notice';
 import storage from '@/utils/storage.ts';
 import { enterTeam } from '@/utils/trip-session';
 
@@ -51,6 +52,16 @@ export function usePublicTeam(inviteCode: string | undefined) {
     fetchTeam();
   }, [inviteCode, navigate]);
 
+  /** Loads the preview again after the team changed. */
+  const refreshTeam = useCallback(async () => {
+    if (!inviteCode) return;
+    try {
+      setTeam(await publicTeamService.getTeamByInviteCode(inviteCode));
+    } catch (err) {
+      console.error('Failed to refresh team:', err);
+    }
+  }, [inviteCode]);
+
   /** Opens the timeline on success, otherwise reports why joining failed. */
   const joinTeam = async (
     nickname: string,
@@ -58,12 +69,18 @@ export function usePublicTeam(inviteCode: string | undefined) {
   ): Promise<JoinResult['status'] | 'error'> => {
     if (!team) return 'not_found';
     try {
-      const result = await publicTeamService.joinTeam(
-        team.invite_code,
+      const create = team.join_mode === 'create';
+      const result = await publicTeamService.joinTeam({
+        code: team.invite_code,
+        nickname,
         password,
-      );
-      if (result.status === 'ok')
+        create,
+      });
+      if (result.status === 'ok') {
+        // The join page has already told them that they lead the team.
+        if (create) markLeaderNoticeSeen(result.team_id);
         await enterTeam(result.team_id, nickname, URL_PATH.TIMELINE);
+      }
       return result.status;
     } catch (err) {
       console.error('Failed to join team:', err);
@@ -71,5 +88,5 @@ export function usePublicTeam(inviteCode: string | undefined) {
     }
   };
 
-  return { team, loading, failed, joinTeam };
+  return { team, loading, failed, joinTeam, refreshTeam };
 }

@@ -13,7 +13,13 @@ import { getTutorialSteps } from './tutorial-steps';
 
 const onMenuOpenChange = vi.fn();
 
-function Page({ ready = true, closed = false, canPost = true }) {
+function Page({
+  ready = true,
+  locked = false,
+  readOnly = false,
+  canPost = true,
+  isLeader = false,
+}) {
   const [running, setRunning] = useState(false);
   return (
     <ThemeProvider>
@@ -24,8 +30,10 @@ function Page({ ready = true, closed = false, canPost = true }) {
         running={running}
         onRunningChange={setRunning}
         onMenuOpenChange={onMenuOpenChange}
-        closed={closed}
+        locked={locked}
+        readOnly={readOnly}
         canPost={canPost}
+        isLeader={isLeader}
       />
     </ThemeProvider>
   );
@@ -46,11 +54,18 @@ beforeEach(async () => {
 afterEach(() => localStorage.clear());
 
 describe('getTutorialSteps', () => {
-  const ids = (options: Parameters<typeof getTutorialSteps>[0]) =>
-    getTutorialSteps(options).map(({ id }) => id);
+  const ids = (options: Partial<Parameters<typeof getTutorialSteps>[0]>) =>
+    getTutorialSteps({
+      locked: false,
+      readOnly: false,
+      canPost: false,
+      canInstall: false,
+      isLeader: false,
+      ...options,
+    }).map(({ id }) => id);
 
   it('covers everything on an open trip', () => {
-    expect(ids({ closed: false, canPost: true, canInstall: true })).toEqual([
+    expect(ids({ canPost: true, canInstall: true })).toEqual([
       'post',
       'manage',
       'heart',
@@ -68,7 +83,7 @@ describe('getTutorialSteps', () => {
   });
 
   it('leaves out posting when the trip is full', () => {
-    expect(ids({ closed: false, canPost: false, canInstall: false })).toEqual([
+    expect(ids({})).toEqual([
       'heart',
       'comments',
       'sort',
@@ -82,8 +97,22 @@ describe('getTutorialSteps', () => {
     ]);
   });
 
-  it('leaves out posting and inviting when the trip is closed', () => {
-    expect(ids({ closed: true, canPost: false, canInstall: false })).toEqual([
+  it('only leaves out posting and inviting when the team is locked', () => {
+    expect(ids({ locked: true })).toEqual([
+      'heart',
+      'comments',
+      'sort',
+      'menuExport',
+      'menuBook',
+      'menuPhotos',
+      'menuTutorial',
+      'menuQuitClosed',
+      'settings',
+    ]);
+  });
+
+  it('leaves out commenting too when the trip is closed', () => {
+    expect(ids({ locked: true, readOnly: true })).toEqual([
       'heart',
       'commentsClosed',
       'sort',
@@ -94,6 +123,26 @@ describe('getTutorialSteps', () => {
       'menuQuitClosed',
       'settings',
     ]);
+  });
+});
+
+describe('getTutorialSteps for the leader', () => {
+  const steps = (readOnly: boolean) =>
+    getTutorialSteps({
+      locked: true,
+      readOnly,
+      canPost: false,
+      canInstall: false,
+      isLeader: true,
+    }).map(({ id }) => id);
+
+  it('explains how to manage the team, right after the downloads', () => {
+    const ids = steps(false);
+    expect(ids[ids.indexOf('menuPhotos') + 1]).toBe('menuManage');
+  });
+
+  it('leaves it out when the trip is closed', () => {
+    expect(steps(true)).not.toContain('menuManage');
   });
 });
 

@@ -1,5 +1,6 @@
 {
   "closed": "Cuốn sổ kỷ niệm của chuyến đi này đã đóng 🌙",
+  "locked": "Nhóm đang khóa 🔒 Chưa đăng thêm kỷ niệm và chưa nhận thêm người mới được.",
   "limitReached": "Chuyến đi này đã đạt giới hạn {{count}} kỷ niệm 📦",
   "closure": {
     "title": "Chuyến đi này sắp đóng 🌙",
@@ -91,7 +92,7 @@
     "sending": "Đang gửi…",
     "waiting": "Đang chờ đến lượt",
     "offline": "Sẽ tự gửi khi có mạng",
-    "failed": "Không gửi được: chuyến đi đã đóng hoặc đã đủ số kỷ niệm.",
+    "failed": "Không gửi được: nhóm đang khóa, đã đóng hoặc đã đủ số kỷ niệm.",
     "discard": "Bỏ"
   },
   "comments": {

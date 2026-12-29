@@ -13,11 +13,21 @@
       ]
     },
     {
+      "title": "Những gì không nên đăng",
+      "items": [
+        "Đừng đăng ảnh nhạy cảm hoặc ảnh 18+, kể cả khi nhóm chỉ có người quen. Ai trong nhóm cũng xem và tải ảnh về được, và app không thu hồi được ảnh đã tải.",
+        "Không ứng dụng nào an toàn tuyệt đối. Nếu một tấm ảnh bị lộ sẽ gây hại cho bạn hoặc người khác, tốt nhất là đừng đăng.",
+        "Cũng đừng đăng ảnh giấy tờ tùy thân, thẻ ngân hàng hay mật khẩu."
+      ]
+    },
+    {
       "title": "App lưu những gì",
       "items": [
         "Nội dung bạn đăng: biệt danh, ảnh, chú thích, địa điểm bạn tự nhập, ngày chụp, bình luận và thời điểm đăng.",
         "Tim bạn thả, gắn với một mã ngẫu nhiên thay cho tên của bạn.",
-        "Một chuỗi được mã hóa từ mã bí mật trên máy bạn, để chỉ bạn mới sửa hoặc xóa được bài và bình luận của mình.",
+        "Một chuỗi được mã hóa từ mã bí mật trên máy bạn, để nhận ra bài, bình luận của bạn và nhận ra bạn trong nhóm.",
+        "Danh sách thành viên: biệt danh, ngày vào nhóm, lần mở app gần nhất và ai là nhóm trưởng.",
+        "Mật khẩu nhóm ở dạng mã hóa một chiều, không ai đọc lại được.",
         "Địa chỉ IP khi bạn nhập mật khẩu nhóm, để chặn việc dò mật khẩu. App xóa ngay khi bạn nhập đúng. Nếu nhập sai, địa chỉ này hết tác dụng sau 10 phút và được dọn khi đã quá một ngày, vào lần tiếp theo có người nhập mật khẩu.",
         "Khi bạn liên hệ, chúng tôi nhận được tin nhắn cùng địa chỉ email hoặc tên Zalo của bạn, và chỉ dùng để trả lời bạn."
       ]
@@ -41,8 +51,9 @@
       "title": "Ai xem được",
       "items": [
         "Mọi người trong nhóm. Ai có link hoặc mã mời, và mật khẩu nếu nhóm có đặt, đều vào được nhóm. Hãy chỉ gửi cho người bạn tin tưởng.",
+        "Cả nhóm thấy tên nhóm trưởng. Nhóm trưởng và người vận hành xem được danh sách thành viên.",
         "Thành viên có thể tải ảnh về, xuất thành album PDF hoặc tải cả cuốn sổ, gồm cả bình luận. App không thu hồi được các bản đã tải.",
-        "Người vận hành Memory Trip có quyền kỹ thuật để truy cập dữ liệu và xem mật khẩu nhóm. Đừng đặt mật khẩu nhóm trùng với mật khẩu bạn dùng ở nơi khác."
+        "Người vận hành Memory Trip có quyền kỹ thuật để truy cập dữ liệu, nhưng không đọc được mật khẩu nhóm. Dù vậy, đừng đặt mật khẩu trùng với mật khẩu bạn dùng ở nơi khác."
       ]
     },
     {
@@ -58,15 +69,16 @@
       "items": [
         "Nội dung được giữ đến khi có người xóa. Chuyến đi đã đóng vẫn xem được chứ không tự mất.",
         "Khi chuyến đi còn mở, bạn xóa được bài và bình luận của mình trên chính thiết bị đã đăng. Xóa bài sẽ xóa luôn ảnh, tim và bình luận của bài đó.",
-        "Nếu bạn đã đổi máy, đã xóa dữ liệu trình duyệt hoặc chuyến đi đã đóng, hãy liên hệ để được xóa giúp. Bạn cũng có thể yêu cầu xóa cả chuyến đi.",
-        "Rời nhóm không xóa những bài bạn đã đăng."
+        "Khi chuyến đi còn mở, nhóm trưởng xóa được bài của mọi người trong nhóm, nhưng không sửa được.",
+        "Nếu bạn đã đổi máy hoặc đã xóa dữ liệu trình duyệt, hãy nhờ nhóm trưởng xóa bài giúp, hoặc liên hệ với chúng tôi. Nếu chuyến đi đã đóng thì chỉ có thể liên hệ. Bạn cũng có thể yêu cầu xóa cả chuyến đi.",
+        "Khi bạn rời nhóm lúc có mạng, app xóa bạn khỏi danh sách thành viên. Những bài bạn đã đăng vẫn còn."
       ]
     },
     {
       "title": "Ảnh có người khác",
       "items": [
         "Hãy hỏi ý kiến trước khi đăng ảnh có người khác, nhất là trẻ em.",
-        "Nếu bạn thấy ảnh của mình mà không muốn để ở đó, hãy nhờ người đăng xóa hoặc liên hệ với chúng tôi."
+        "Nếu bạn thấy ảnh của mình mà không muốn để ở đó, hãy nhờ người đăng hoặc nhóm trưởng xóa, hoặc liên hệ với chúng tôi."
       ]
     },
     {

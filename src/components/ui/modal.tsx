@@ -24,6 +24,8 @@ interface ModalProps {
   contentClassName?: string;
   /** For content that would be lost by a stray tap. */
   keepOnOutsideClick?: boolean;
+  /** Without a close button, for a choice that has to be made. */
+  hideClose?: boolean;
 }
 
 export function Modal({
@@ -36,6 +38,7 @@ export function Modal({
   onOpenChange,
   contentClassName,
   keepOnOutsideClick,
+  hideClose,
 }: ModalProps) {
   // Fix for iOS scroll lock issue when modal is closed
   useEffect(() => {
@@ -56,6 +59,7 @@ export function Modal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent
+        hideClose={hideClose}
         onInteractOutside={
           keepOnOutsideClick ? (e) => e.preventDefault() : undefined
         }

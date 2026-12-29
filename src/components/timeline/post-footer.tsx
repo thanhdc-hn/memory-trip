@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { PostActions } from '@/components/posts/post-actions';
 import { useIsMine } from '@/hooks/use-my-content';
+import { useIsLeader } from '@/hooks/use-team-leader';
 import type { Post, TimelineSort } from '@/services/posts.service';
 import { getDateFormat } from '@/utils/time';
 
@@ -27,6 +28,7 @@ export function PostFooter({
   const { t, i18n } = useTranslation('timeline');
   const [showComments, setShowComments] = useState(false);
   const isMine = useIsMine(post.id);
+  const isLeader = useIsLeader();
   // The day heading shows the posting day, so point out older photos.
   const isOlderPhoto =
     sort === 'created_at' &&
@@ -46,7 +48,9 @@ export function PostFooter({
         <span className="text-text/70 font-rounded ml-auto text-lg">
           {dayjs(post[sort]).format('HH:mm')}
         </span>
-        {isMine && !readOnly && <PostActions post={post} />}
+        {(isMine || isLeader) && !readOnly && (
+          <PostActions post={post} isMine={isMine} />
+        )}
       </div>
 
       {(post.location || isOlderPhoto) && (

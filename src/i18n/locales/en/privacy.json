@@ -13,11 +13,21 @@
       ]
     },
     {
+      "title": "What not to post",
+      "items": [
+        "Do not post intimate or 18+ photos, even if you know everyone in the group. Any member can see and download them, and the app cannot take back a downloaded photo.",
+        "No app is completely safe. If a photo would harm you or someone else if it leaked, it is best not to post it.",
+        "Do not post photos of identity documents, bank cards or passwords either."
+      ]
+    },
+    {
       "title": "What the app stores",
       "items": [
         "What you post: your nickname, photos, captions, any location you type in, the date a photo was taken, comments and the time you posted.",
         "The hearts you give, linked to a random code instead of your name.",
-        "A scrambled version of a secret code on your device, so only you can edit or delete your own memories and comments.",
+        "A scrambled version of a secret code on your device, to recognise your memories and comments, and you as a member of the group.",
+        "The list of members: nickname, the date they joined, when they last opened the app, and who the leader is.",
+        "The group password, scrambled so that nobody can read it back.",
         "Your IP address when you enter a group password, to stop people from guessing it. It is deleted as soon as you get the password right. After a wrong try, it stops counting after 10 minutes and is cleared once it is over a day old, the next time someone enters a password.",
         "If you contact us, we receive your message and your email address or Zalo name, and use them only to reply to you."
       ]
@@ -41,8 +51,9 @@
       "title": "Who can see it",
       "items": [
         "Everyone in the group. Anyone with the invite link or code, and the password if the group has one, can join. Only share it with people you trust.",
+        "Everyone in the group sees the name of the leader. The leader and the people who run Memory Trip can see the list of members.",
         "Members can download photos, save them as a PDF album, or save the whole memory book, including comments. The app cannot take back copies that were downloaded.",
-        "The people who run Memory Trip have technical access to the data and can see group passwords. Do not use a group password that you also use somewhere else."
+        "The people who run Memory Trip have technical access to the data, but cannot read group passwords. Even so, do not use a group password that you also use somewhere else."
       ]
     },
     {
@@ -58,15 +69,16 @@
       "items": [
         "Content is kept until someone deletes it. A closed trip can still be viewed; it does not disappear by itself.",
         "While a trip is open, you can delete your own memories and comments on the device you posted them from. Deleting a memory also deletes its photo, hearts and comments.",
-        "If you changed devices, cleared your browser data or the trip is closed, contact us and we will delete it for you. You can also ask us to delete a whole trip.",
-        "Leaving a group does not delete the memories you posted."
+        "While a trip is open, the leader can delete anyone's memories, but cannot edit them.",
+        "If you changed devices or cleared your browser data, ask the leader to delete your memory, or contact us. If the trip is closed, contact us. You can also ask us to delete a whole trip.",
+        "When you leave a group while online, the app removes you from the list of members. The memories you posted stay."
       ]
     },
     {
       "title": "Photos of other people",
       "items": [
         "Ask before you post a photo of someone else, especially a child.",
-        "If you find a photo of yourself that you do not want here, ask the person who posted it to delete it, or contact us."
+        "If you find a photo of yourself that you do not want here, ask the person who posted it or the leader to delete it, or contact us."
       ]
     },
     {

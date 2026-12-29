@@ -53,7 +53,7 @@
     },
     "menuManage": {
       "title": "Quản lý nhóm 👑",
-      "body": "Chỉ nhóm trưởng có mục này. Vào đây để đổi mật khẩu hoặc chuyển quyền. Bạn cũng xóa được kỷ niệm của mọi người bằng nút ⋯ dưới mỗi kỷ niệm."
+      "body": "Chỉ nhóm trưởng có mục này. Vào đây để đổi mật khẩu hoặc chuyển quyền. Bạn cũng xóa được kỷ niệm (nút ⋯ dưới mỗi kỷ niệm) và bình luận của mọi người."
     },
     "menuTutorial": {
       "title": "Hướng dẫn",

@@ -27,7 +27,7 @@ a separate admin site (`admin/`) with the serverless functions that manage teams
 
 1. Open **SQL Editor** in the Supabase dashboard.
 2. Run every file in `supabase/migrations/`, one at a time, in file name order:
-   `20260603_schema.sql`, `20261225_hardening_and_memories.sql`, then `20261229_team_leader.sql`.
+   `20260603_schema.sql`, `20261225_hardening_and_memories.sql`, `20261229_team_leader.sql`, then `20261230_comment_limits.sql`.
 
 This creates the tables, RLS policies, the private `memory-images` storage bucket, and the
 functions the app calls.

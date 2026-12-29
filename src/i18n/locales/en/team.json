@@ -27,7 +27,7 @@
     "title": "You are the new leader 👑",
     "description": "From now on you can:",
     "password": "Change the team password",
-    "delete": "Delete anyone's memory with the ⋯ button below it",
+    "delete": "Delete anyone's memories (the ⋯ button below each one) and comments",
     "transfer": "Hand the leader role to someone else",
     "where": "The password and the leader role are in the ⋮ menu, under \"Manage team\".",
     "ok": "Got it"

@@ -4,20 +4,20 @@ Trạng thái: chờ duyệt. Branch: `feature/team-leader-password`.
 
 ## 1. Specs đã chốt
 
-| Chủ đề                   | Quyết định                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------------- |
-| Tạo nhóm                 | Admin chỉ nhập tên, mã mời, giới hạn bài. Không còn ô mật khẩu.                                 |
-| Người đầu tiên join      | Đặt mật khẩu ngay ở màn join, để trống là không có mật khẩu. Tự động thành nhóm trưởng.         |
-| Quyền nhóm trưởng        | Xóa post của mọi người. Không sửa post, không xóa bình luận của người khác.                     |
-| Đổi mật khẩu             | Nhóm trưởng tự đổi bất cứ lúc nào trong menu.                                                   |
-| Admin                    | Chỉ còn nút reset mật khẩu, có popup confirm.                                                   |
-| Sau khi reset            | Nhóm trưởng thấy modal đặt mật khẩu khi mở app. Để trống thì hiện popup cảnh báo.               |
-| Trong lúc chờ đặt lại    | Người mới tạm thời không vào được. Người đã ở trong nhóm dùng bình thường.                      |
-| Nhóm trưởng rời nhóm     | Chọn người nhận quyền trong popup, có gợi ý sẵn một người.                                      |
-| Mất máy, đổi trình duyệt | Nhóm trưởng chuyển quyền bất cứ lúc nào trong menu. Mất hẳn thì admin chỉ định từ danh sách.    |
-| Lưu mật khẩu             | Mã hóa một chiều (bcrypt). Không ai xem lại được, kể cả admin.                                  |
-| Người đang ở trong nhóm  | Đổi hoặc reset mật khẩu không đẩy ai ra, chỉ áp dụng cho người vào sau.                         |
-| Hiển thị                 | Mọi người thấy 👑 và tên nhóm trưởng ở đầu timeline. Danh sách thành viên chỉ nhóm trưởng thấy. |
+| Chủ đề                   | Quyết định                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------ |
+| Tạo nhóm                 | Admin chỉ nhập tên, mã mời, giới hạn bài. Không còn ô mật khẩu.                                  |
+| Người đầu tiên join      | Đặt mật khẩu ngay ở màn join, để trống là không có mật khẩu. Tự động thành nhóm trưởng.          |
+| Quyền nhóm trưởng        | Xóa post của mọi người. Không sửa post. Từ `20261230_comment_limits.sql`: xóa được cả bình luận. |
+| Đổi mật khẩu             | Nhóm trưởng tự đổi bất cứ lúc nào trong menu.                                                    |
+| Admin                    | Chỉ còn nút reset mật khẩu, có popup confirm.                                                    |
+| Sau khi reset            | Nhóm trưởng thấy modal đặt mật khẩu khi mở app. Để trống thì hiện popup cảnh báo.                |
+| Trong lúc chờ đặt lại    | Người mới tạm thời không vào được. Người đã ở trong nhóm dùng bình thường.                       |
+| Nhóm trưởng rời nhóm     | Chọn người nhận quyền trong popup, có gợi ý sẵn một người.                                       |
+| Mất máy, đổi trình duyệt | Nhóm trưởng chuyển quyền bất cứ lúc nào trong menu. Mất hẳn thì admin chỉ định từ danh sách.     |
+| Lưu mật khẩu             | Mã hóa một chiều (bcrypt). Không ai xem lại được, kể cả admin.                                   |
+| Người đang ở trong nhóm  | Đổi hoặc reset mật khẩu không đẩy ai ra, chỉ áp dụng cho người vào sau.                          |
+| Hiển thị                 | Mọi người thấy 👑 và tên nhóm trưởng ở đầu timeline. Danh sách thành viên chỉ nhóm trưởng thấy.  |
 
 ## 2. Các điểm tôi tự chọn, cần bạn xem lại
 

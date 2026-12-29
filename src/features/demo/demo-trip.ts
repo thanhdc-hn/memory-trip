@@ -1,4 +1,6 @@
-import type { PostComment } from '@/services/comments.service';
+import type { InfiniteData } from '@tanstack/react-query';
+
+import type { CommentPage } from '@/services/comments.service';
 import type { Post } from '@/services/posts.service';
 import type { TeamStats } from '@/services/public-team.service';
 import type { Engagement } from '@/services/reactions.service';
@@ -158,17 +160,23 @@ export function createDemoTrip(texts: Record<string, DemoTexts>) {
       hasHearted: false,
       commentCount: demo.comments.length,
     });
-    client.setQueryData<PostComment[]>(
-      queryKeys.comments(id),
-      demo.comments.map(([author_name, at], i) => ({
-        id: `${id}-${i}`,
-        post_id: id,
-        team_id: DEMO_TEAM_ID,
-        author_name,
-        body: comments[i],
-        created_at: toIso(at),
-      })),
-    );
+    const page: CommentPage = {
+      comments: demo.comments
+        .map(([author_name, at], i) => ({
+          id: `${id}-${i}`,
+          post_id: id,
+          team_id: DEMO_TEAM_ID,
+          author_name,
+          body: comments[i],
+          created_at: toIso(at),
+        }))
+        .reverse(),
+      nextCursor: null,
+    };
+    client.setQueryData<InfiniteData<CommentPage>>(queryKeys.comments(id), {
+      pages: [page],
+      pageParams: [null],
+    });
     if (imageUrl) {
       for (const resized of [true, false])
         client.setQueryData(

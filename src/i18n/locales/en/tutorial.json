@@ -53,7 +53,7 @@
     },
     "menuManage": {
       "title": "Manage team 👑",
-      "body": "Only the leader has this. Change the password or hand over your role here. You can also delete anyone's memory with the ⋯ button below it."
+      "body": "Only the leader has this. Change the password or hand over your role here. You can also delete anyone's memories (the ⋯ button below each one) and comments."
     },
     "menuTutorial": {
       "title": "Tutorial",

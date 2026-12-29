@@ -74,6 +74,7 @@ export function PostFooter({
       {showComments && (
         <CommentsSheet
           post={post}
+          commentCount={commentCount}
           readOnly={readOnly}
           onClose={() => setShowComments(false)}
         />

@@ -132,6 +132,8 @@ beforeAll(async () => {
   );
   hashOfSecret = rows[0].password_hash;
   await db.exec(migration('20261229_team_leader.sql'));
+  await db.exec(migration('20261230_comment_limits.sql'));
+  await db.exec(migration('20261230_comment_limits.sql'));
 }, 60_000);
 
 beforeEach(async () => {
@@ -354,16 +356,13 @@ describe('team leader', () => {
     expect(await removePhoto()).toHaveLength(1);
   });
 
-  it('cannot touch comments, other teams or closed trips', async () => {
+  it('cannot touch other teams or closed trips', async () => {
     const id = await addPost(member, TEAM_B);
     const [comment] = await asAnon<{ id: string }>(
       member,
       `insert into post_comments (post_id, team_id, author_name, body) values ($1, $2, 'B', 'hi') returning id`,
       [id, TEAM_B],
     );
-    await expect(
-      asAnon(lead, 'select delete_comment($1)', [comment.id]),
-    ).rejects.toThrow('not_owner');
 
     await asAnon(lead, 'select delete_post($1)', [LEGACY_POST]);
     await expect(
@@ -375,6 +374,9 @@ describe('team leader', () => {
     await expect(asAnon(lead, 'select delete_post($1)', [id])).rejects.toThrow(
       'trip_closed',
     );
+    await expect(
+      asAnon(lead, 'select delete_comment($1)', [comment.id]),
+    ).rejects.toThrow('trip_closed');
   });
 
   it('keeps every right while the team is locked', async () => {
@@ -645,6 +647,84 @@ describe('reactions and comments', () => {
     ).rejects.toThrow('not_owner');
     await asAnon(alice, 'select delete_comment($1)', [id]);
     expect(await asAnon(alice, 'select * from post_comments')).toEqual([]);
+  });
+
+  it('lets the leader delete any comment, but nothing else with it', async () => {
+    const id = await comment(alice, LEGACY_POST);
+    const post = await addPost(alice);
+    await currentTeam(bob, 'Bob');
+    await asAnon(bob, 'select delete_comment($1)', [id]);
+    expect(await asAnon(alice, 'select * from post_comments')).toEqual([]);
+
+    await asAnon(bob, 'select delete_comment($1)', [post]);
+    await asAnon(alice, `select update_post($1, 'mine', null, null)`, [post]);
+
+    // Leading one team gives no rights in another.
+    const other = await comment(alice, LEGACY_POST);
+    await enter(BOB, 'Bob');
+    await asAnon({ team: TEAM_B, device: BOB }, 'select delete_comment($1)', [
+      other,
+    ]);
+    expect(await asAnon(alice, 'select * from post_comments')).toHaveLength(1);
+  });
+
+  describe('limits', () => {
+    const fill = (count: number, age: string) =>
+      db.exec(`
+        alter table post_comments disable trigger comments_enforce_rules;
+        insert into post_comments (post_id, team_id, author_name, body, created_at)
+          select '${LEGACY_POST}', '${TEAM_A}', 'A', 'x', now() - interval '${age}'
+          from generate_series(1, ${count});
+        insert into content_owners (content_id, team_id, owner_hash)
+          select id, team_id, 'other' from post_comments on conflict do nothing;
+        alter table post_comments enable trigger comments_enforce_rules;`);
+
+    it('stops a device after 10 comments a minute', async () => {
+      for (let i = 0; i < 10; i++) await comment(alice, LEGACY_POST);
+      await expect(comment(alice, LEGACY_POST)).rejects.toThrow(
+        'comments_too_fast',
+      );
+      await comment(bob, LEGACY_POST);
+      await db.exec(
+        `update post_comments set created_at = now() - interval '2 minutes'`,
+      );
+      await comment(alice, LEGACY_POST);
+    });
+
+    it('counts comments sent in one request or with an old date', async () => {
+      const send = (count: number) =>
+        asAnon(
+          alice,
+          `insert into post_comments (post_id, team_id, author_name, body, created_at)
+           select $1, $2, 'A', 'x', '2020-01-01' from generate_series(1, $3::int)`,
+          [LEGACY_POST, TEAM_A, count],
+        );
+      await expect(send(11)).rejects.toThrow('comments_too_fast');
+      await send(10);
+      await expect(send(1)).rejects.toThrow('comments_too_fast');
+    });
+
+    it('stops a team after 60 comments a minute from any device', async () => {
+      await fill(59, '10 seconds');
+      await comment(alice, LEGACY_POST);
+      await expect(comment(bob, LEGACY_POST)).rejects.toThrow(
+        'comments_too_fast',
+      );
+    });
+
+    it('takes up to 200 comments on a memory', async () => {
+      await fill(199, '1 day');
+      const id = await comment(alice, LEGACY_POST);
+      await expect(comment(bob, LEGACY_POST)).rejects.toThrow('comments_full');
+      await asAnon(alice, 'select delete_comment($1)', [id]);
+      await comment(bob, LEGACY_POST);
+    });
+
+    it('needs a device token', async () => {
+      await expect(comment({ team: TEAM_A }, LEGACY_POST)).rejects.toThrow(
+        'device_required',
+      );
+    });
   });
 
   it('allows comments in locked teams, but not on closed trips', async () => {

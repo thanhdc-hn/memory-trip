@@ -105,6 +105,8 @@
     "send": "Send",
     "delete": "Delete comment",
     "failed": "Couldn't send the comment. Please try again.",
+    "tooFast": "You're sending comments too quickly. Wait about a minute, then try again.",
+    "full": "This memory has reached its limit of {{limit}} comments.",
     "deleteFailed": "Couldn't delete the comment. Please try again.",
     "loadFailed": "Couldn't load comments."
   },

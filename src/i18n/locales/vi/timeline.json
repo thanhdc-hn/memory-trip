@@ -105,6 +105,8 @@
     "send": "Gửi",
     "delete": "Xóa bình luận",
     "failed": "Không gửi được bình luận. Vui lòng thử lại.",
+    "tooFast": "Bạn gửi hơi nhanh. Chờ khoảng một phút rồi thử lại nhé.",
+    "full": "Kỷ niệm này đã đủ {{limit}} bình luận.",
     "deleteFailed": "Không xóa được bình luận. Vui lòng thử lại.",
     "loadFailed": "Không tải được bình luận."
   },

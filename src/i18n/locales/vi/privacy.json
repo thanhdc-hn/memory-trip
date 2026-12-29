@@ -25,26 +25,26 @@
       "items": [
         "Nội dung bạn đăng: biệt danh, ảnh, chú thích, địa điểm bạn tự nhập, ngày chụp, bình luận và thời điểm đăng.",
         "Tim bạn thả, gắn với một mã ngẫu nhiên thay cho tên của bạn.",
-        "Một chuỗi được mã hóa từ mã bí mật trên máy bạn, để nhận ra bài, bình luận của bạn và nhận ra bạn trong nhóm.",
+        "Một mã riêng để app nhận ra máy của bạn. Nhờ mã này, app biết bạn đã vào nhóm và cho bạn sửa, xóa bài hoặc xóa bình luận của mình. Mã được tạo ngẫu nhiên, không chứa thông tin cá nhân.",
         "Danh sách thành viên: biệt danh, ngày vào nhóm, lần mở app gần nhất và ai là nhóm trưởng.",
-        "Mật khẩu nhóm ở dạng mã hóa một chiều, không ai đọc lại được.",
-        "Địa chỉ IP khi bạn nhập mật khẩu nhóm, để chặn việc dò mật khẩu. App xóa ngay khi bạn nhập đúng. Nếu nhập sai, địa chỉ này hết tác dụng sau 10 phút và được dọn khi đã quá một ngày, vào lần tiếp theo có người nhập mật khẩu.",
+        "Mật khẩu nhóm, được lưu theo cách không ai đọc lại được, kể cả chúng tôi.",
+        "Địa chỉ mạng (IP) khi bạn nhập mật khẩu nhóm, để chặn người cố đoán mật khẩu. App xóa ngay khi bạn nhập đúng. Nếu bạn nhập sai, app chỉ dùng địa chỉ này trong 10 phút. Khi đã quá một ngày, nó được xóa vào lần tiếp theo có người nhập mật khẩu.",
         "Khi bạn liên hệ, chúng tôi nhận được tin nhắn cùng địa chỉ email hoặc tên Zalo của bạn, và chỉ dùng để trả lời bạn."
       ]
     },
     {
       "title": "Vị trí trong ảnh",
       "items": [
-        "Ảnh được thu nhỏ ngay trên máy bạn trước khi gửi. Bước này xóa vị trí GPS và thông tin máy ảnh; app chỉ giữ lại ngày chụp.",
+        "Ảnh được thu nhỏ ngay trên máy bạn trước khi gửi. Bước này xóa nơi chụp và thông tin máy ảnh; app chỉ giữ lại ngày chụp.",
         "Nếu trình duyệt không xử lý được ảnh, ảnh gốc có thể được gửi đi kèm các thông tin đó. Nếu bạn lo ngại, hãy tắt vị trí của ảnh trước khi đăng."
       ]
     },
     {
       "title": "Những gì nằm trên máy bạn",
       "items": [
-        "Nhóm đang tham gia, biệt danh, ngôn ngữ, giao diện và các mã ngẫu nhiên của thiết bị.",
+        "Nhóm đang tham gia, biệt danh, ngôn ngữ, giao diện và các mã riêng của máy.",
         "Bản sao bài và ảnh đã xem để mở lại khi mất mạng, cùng những bài đang chờ gửi.",
-        "Khi bạn rời nhóm, app xóa bản sao và các bài chưa gửi khỏi máy. Mã của thiết bị vẫn được giữ để bạn sửa được bài cũ nếu vào lại nhóm."
+        "Khi bạn rời nhóm, app xóa bản sao và các bài chưa gửi khỏi máy. Các mã riêng của máy vẫn được giữ để bạn sửa được bài cũ nếu vào lại nhóm."
       ]
     },
     {
@@ -53,15 +53,15 @@
         "Mọi người trong nhóm. Ai có link hoặc mã mời, và mật khẩu nếu nhóm có đặt, đều vào được nhóm. Hãy chỉ gửi cho người bạn tin tưởng.",
         "Cả nhóm thấy tên nhóm trưởng. Nhóm trưởng và người vận hành xem được danh sách thành viên.",
         "Thành viên có thể tải ảnh về, xuất thành album PDF hoặc tải cả cuốn sổ, gồm cả bình luận. App không thu hồi được các bản đã tải.",
-        "Người vận hành Memory Trip có quyền kỹ thuật để truy cập dữ liệu, nhưng không đọc được mật khẩu nhóm. Dù vậy, đừng đặt mật khẩu trùng với mật khẩu bạn dùng ở nơi khác."
+        "Người vận hành Memory Trip có thể xem dữ liệu của nhóm, nhưng không đọc được mật khẩu nhóm. Dù vậy, đừng đặt mật khẩu trùng với mật khẩu bạn dùng ở nơi khác."
       ]
     },
     {
       "title": "Dịch vụ bên ngoài",
       "items": [
-        "Supabase lưu nội dung và ảnh của nhóm. Netlify đưa trang web đến máy bạn. Máy chủ của họ có thể đặt ở nước khác.",
-        "Google Fonts cung cấp phông chữ, jsDelivr cung cấp công cụ thu nhỏ ảnh, Unsplash cung cấp ảnh mẫu ở trang chủ và trong chuyến đi mẫu. Các bên này không nhận nội dung bạn đăng.",
-        "Giống như khi mở mọi trang web, các dịch vụ trên thấy địa chỉ IP và loại trình duyệt của bạn, và có thể ghi lại theo chính sách riêng của họ."
+        "Bài và ảnh của nhóm được lưu ở một dịch vụ lưu trữ (Supabase). Trang web chạy trên một dịch vụ khác (Netlify). Dữ liệu có thể nằm ở nước khác.",
+        "App lấy phông chữ, công cụ thu nhỏ ảnh và ảnh mẫu từ ba dịch vụ khác (Google Fonts, jsDelivr, Unsplash). Họ không nhận nội dung bạn đăng.",
+        "Giống như khi mở mọi trang web, các dịch vụ trên thấy địa chỉ mạng (IP) và loại trình duyệt của bạn, và có thể ghi lại theo chính sách riêng của họ."
       ]
     },
     {
@@ -69,7 +69,7 @@
       "items": [
         "Nội dung được giữ đến khi có người xóa. Chuyến đi đã đóng vẫn xem được chứ không tự mất.",
         "Khi chuyến đi còn mở, bạn xóa được bài và bình luận của mình trên chính thiết bị đã đăng. Xóa bài sẽ xóa luôn ảnh, tim và bình luận của bài đó.",
-        "Khi chuyến đi còn mở, nhóm trưởng xóa được bài của mọi người trong nhóm, nhưng không sửa được.",
+        "Khi chuyến đi còn mở, nhóm trưởng xóa được bài và bình luận của mọi người trong nhóm, nhưng không sửa được.",
         "Nếu bạn đã đổi máy hoặc đã xóa dữ liệu trình duyệt, hãy nhờ nhóm trưởng xóa bài giúp, hoặc liên hệ với chúng tôi. Nếu chuyến đi đã đóng thì chỉ có thể liên hệ. Bạn cũng có thể yêu cầu xóa cả chuyến đi.",
         "Khi bạn rời nhóm lúc có mạng, app xóa bạn khỏi danh sách thành viên. Những bài bạn đã đăng vẫn còn."
       ]

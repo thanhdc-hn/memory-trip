@@ -1,20 +1,33 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { addMyContent } from '@/features/timeline/sync-post';
 import { offlineQuery } from '@/lib/query-client';
-import { commentsService } from '@/services/comments.service';
+import { type CommentPage, commentsService } from '@/services/comments.service';
 import type { Post } from '@/services/posts.service';
 import { STORAGE_KEY } from '@/utils/constants';
 import { queryKeys } from '@/utils/query-keys';
 import storage from '@/utils/storage';
 
+/** Oldest first, the order they are read in. */
+const flattenComments = ({ pages }: InfiniteData<CommentPage>) =>
+  pages.flatMap(({ comments }) => comments).reverse();
+
+/** Loads the latest comments first, then older ones on demand. */
 export function useComments(post: Post, defaultName: string) {
   const client = useQueryClient();
 
-  const query = useQuery({
+  const query = useInfiniteQuery({
     ...offlineQuery,
     queryKey: queryKeys.comments(post.id),
-    queryFn: () => commentsService.getComments(post.id),
+    queryFn: ({ pageParam }) => commentsService.getComments(post.id, pageParam),
+    initialPageParam: null as CommentPage['nextCursor'],
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
+    select: flattenComments,
   });
 
   const refresh = () =>
@@ -37,6 +50,8 @@ export function useComments(post: Post, defaultName: string) {
       addMyContent(client, [comment.id]);
       return refresh();
     },
+    // The memory may be full by now.
+    onError: refresh,
   });
 
   const remove = useMutation({

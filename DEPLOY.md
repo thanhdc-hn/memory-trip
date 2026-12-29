@@ -27,7 +27,7 @@ a separate admin site (`admin/`) with the serverless functions that manage teams
 
 1. Open **SQL Editor** in the Supabase dashboard.
 2. Run every file in `supabase/migrations/`, one at a time, in file name order:
-   `20260603_schema.sql`, then `20261225_hardening_and_memories.sql`.
+   `20260603_schema.sql`, `20261225_hardening_and_memories.sql`, `20261229_team_leader.sql`, then `20261230_comment_limits.sql`.
 
 This creates the tables, RLS policies, the private `memory-images` storage bucket, and the
 functions the app calls.
@@ -131,7 +131,8 @@ Environment variables: `VITE_PUBLIC_SITE_URL` (URL of the public app; the build 
 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, `ADMIN_SECRET`.
 
 The site publishes these functions under `/.netlify/functions/`: `admin-login`, `admin-teams-list`,
-`admin-teams-create`, `admin-teams-update`, `admin-teams-delete`, `admin-teams-clear-data`, `admin-storage`.
+`admin-teams-create`, `admin-teams-update`, `admin-teams-delete`, `admin-teams-clear-data`,
+`admin-teams-reset-password`, `admin-teams-members`, `admin-teams-set-leader`, `admin-storage`.
 
 On Android, open the site in Chrome and choose **Add to Home screen → Install** to use it as an app.
 
@@ -172,7 +173,7 @@ For an instance where `/admin` was still part of the public app:
 - [ ] Open the site — the home page loads.
 - [ ] Open the admin site and log in with `ADMIN_PASSWORD`.
 - [ ] Create a team and copy its link: it starts with the URL of the public app.
-- [ ] Join that team from the public flow and post a memory with an image.
+- [ ] Join that team from the public flow: you choose the password and become the leader. Post a memory with an image.
 - [ ] Confirm the image appears (the bucket is private; the app loads images through signed URLs).
 - [ ] Join the same team on a second device: a new post there shows up on the first one without a reload.
 - [ ] Install the PWA ("Add to Home Screen") to verify the service worker.

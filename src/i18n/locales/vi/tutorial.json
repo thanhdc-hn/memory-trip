@@ -37,7 +37,7 @@
     },
     "share": {
       "title": "Mời bạn bè",
-      "body": "Gửi link hoặc mã QR để cả nhóm cùng tham gia."
+      "body": "Gửi link hoặc mã QR để cả nhóm cùng tham gia. Nếu nhóm có mật khẩu, nhớ gửi kèm nhé."
     },
     "menuExport": {
       "title": "Xuất album 📖",
@@ -51,17 +51,21 @@
       "title": "Tải ảnh xuống 📦",
       "body": "Tải tất cả ảnh của chuyến đi về máy trong một file ZIP. Hãy giữ app mở đến khi tải xong."
     },
+    "menuManage": {
+      "title": "Quản lý nhóm 👑",
+      "body": "Chỉ nhóm trưởng có mục này. Vào đây để đổi mật khẩu hoặc chuyển quyền. Bạn cũng xóa được kỷ niệm (nút ⋯ dưới mỗi kỷ niệm) và bình luận của mọi người."
+    },
     "menuTutorial": {
       "title": "Hướng dẫn",
       "body": "Mở lại phần hướng dẫn này bất cứ lúc nào."
     },
     "menuQuit": {
       "title": "Rời nhóm 👋",
-      "body": "Thoát khỏi chuyến đi trên máy này. Kỷ niệm đã đăng vẫn còn trong nhóm, còn bài chưa gửi sẽ bị xóa. Muốn quay lại, bạn cần mã nhóm hoặc link mời."
+      "body": "Thoát khỏi chuyến đi trên máy này. Kỷ niệm đã đăng vẫn còn trong nhóm, còn bài chưa gửi sẽ bị xóa. Muốn quay lại, bạn cần mã nhóm hoặc link mời, và mật khẩu nếu nhóm có đặt."
     },
     "menuQuitClosed": {
       "title": "Rời nhóm 👋",
-      "body": "Thoát khỏi chuyến đi trên máy này. Chuyến đi đã đóng nên rời rồi sẽ không vào lại được, hãy tải cuốn sổ và ảnh trước nhé."
+      "body": "Thoát khỏi chuyến đi trên máy này. Nhóm đang không nhận người vào, nên rời rồi sẽ không vào lại được. Hãy tải cuốn sổ và ảnh trước nhé."
     },
     "settings": {
       "title": "Cài đặt",

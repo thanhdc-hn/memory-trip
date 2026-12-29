@@ -13,44 +13,55 @@
       ]
     },
     {
+      "title": "What not to post",
+      "items": [
+        "Do not post intimate or 18+ photos, even if you know everyone in the group. Any member can see and download them, and the app cannot take back a downloaded photo.",
+        "No app is completely safe. If a photo would harm you or someone else if it leaked, it is best not to post it.",
+        "Do not post photos of identity documents, bank cards or passwords either."
+      ]
+    },
+    {
       "title": "What the app stores",
       "items": [
         "What you post: your nickname, photos, captions, any location you type in, the date a photo was taken, comments and the time you posted.",
         "The hearts you give, linked to a random code instead of your name.",
-        "A scrambled version of a secret code on your device, so only you can edit or delete your own memories and comments.",
-        "Your IP address when you enter a group password, to stop people from guessing it. It is deleted as soon as you get the password right. After a wrong try, it stops counting after 10 minutes and is cleared once it is over a day old, the next time someone enters a password.",
+        "A code that lets the app recognise your device. With it, the app knows you have joined the group and lets you edit or delete your memories and delete your comments. The code is random and holds no personal details.",
+        "The list of members: nickname, the date they joined, when they last opened the app, and who the leader is.",
+        "The group password, stored in a way that nobody can read back, not even us.",
+        "Your network (IP) address when you enter a group password, to stop people from guessing it. It is deleted as soon as you get the password right. After a wrong try, the app only uses it for 10 minutes. Once it is over a day old, it is deleted the next time someone enters a password.",
         "If you contact us, we receive your message and your email address or Zalo name, and use them only to reply to you."
       ]
     },
     {
       "title": "Location inside photos",
       "items": [
-        "Photos are made smaller on your device before they are sent. This removes the GPS location and camera details; the app only keeps the date the photo was taken.",
+        "Photos are made smaller on your device before they are sent. This removes where they were taken and the camera details; the app only keeps the date they were taken.",
         "If your browser cannot process a photo, the original may be sent with those details still in it. If this worries you, remove the location from the photo before posting it."
       ]
     },
     {
       "title": "What stays on your device",
       "items": [
-        "The group you joined, your nickname, language, theme and the random codes of your device.",
+        "The group you joined, your nickname, language, theme and your device's own codes.",
         "Copies of memories and photos you have seen, so you can open them offline, and memories waiting to be sent.",
-        "When you leave a group, the app removes these copies and any unsent memories from your device. The device codes stay, so you can still edit your old memories if you join again."
+        "When you leave a group, the app removes these copies and any unsent memories from your device. Your device's own codes stay, so you can still edit your old memories if you join again."
       ]
     },
     {
       "title": "Who can see it",
       "items": [
         "Everyone in the group. Anyone with the invite link or code, and the password if the group has one, can join. Only share it with people you trust.",
+        "Everyone in the group sees the name of the leader. The leader and the people who run Memory Trip can see the list of members.",
         "Members can download photos, save them as a PDF album, or save the whole memory book, including comments. The app cannot take back copies that were downloaded.",
-        "The people who run Memory Trip have technical access to the data and can see group passwords. Do not use a group password that you also use somewhere else."
+        "The people who run Memory Trip can see your group's data, but cannot read group passwords. Even so, do not use a group password that you also use somewhere else."
       ]
     },
     {
       "title": "Outside services",
       "items": [
-        "Supabase stores your group's content and photos. Netlify delivers the website to you. Their servers may be in another country.",
-        "Google Fonts provides the fonts, jsDelivr provides the tool that makes photos smaller, and Unsplash provides the sample photos on the home page and in the sample trip. They do not receive what you post.",
-        "As with any website, these services can see your IP address and browser type, and may log them under their own policies."
+        "Your group's memories and photos are kept by a storage service (Supabase). The website runs on another service (Netlify). The data may be in another country.",
+        "The app gets its fonts, the tool that makes photos smaller and the sample photos from three other services (Google Fonts, jsDelivr, Unsplash). They do not receive what you post.",
+        "As with any website, these services can see your network (IP) address and browser type, and may record them under their own policies."
       ]
     },
     {
@@ -58,15 +69,16 @@
       "items": [
         "Content is kept until someone deletes it. A closed trip can still be viewed; it does not disappear by itself.",
         "While a trip is open, you can delete your own memories and comments on the device you posted them from. Deleting a memory also deletes its photo, hearts and comments.",
-        "If you changed devices, cleared your browser data or the trip is closed, contact us and we will delete it for you. You can also ask us to delete a whole trip.",
-        "Leaving a group does not delete the memories you posted."
+        "While a trip is open, the leader can delete anyone's memories and comments, but cannot edit them.",
+        "If you changed devices or cleared your browser data, ask the leader to delete your memory, or contact us. If the trip is closed, contact us. You can also ask us to delete a whole trip.",
+        "When you leave a group while online, the app removes you from the list of members. The memories you posted stay."
       ]
     },
     {
       "title": "Photos of other people",
       "items": [
         "Ask before you post a photo of someone else, especially a child.",
-        "If you find a photo of yourself that you do not want here, ask the person who posted it to delete it, or contact us."
+        "If you find a photo of yourself that you do not want here, ask the person who posted it or the leader to delete it, or contact us."
       ]
     },
     {

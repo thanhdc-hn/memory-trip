@@ -1,0 +1,60 @@
+{
+  "password": {
+    "resetTitle": "Set a new team password 🔑",
+    "resetDescription": "An admin removed the old password. Nobody new can join until you save your choice.",
+    "changeTitle": "Change team password",
+    "changeDescription": "The new password only applies to people who join later. Everyone already in the team stays in.",
+    "label": "New password",
+    "placeholder": "Leave empty for none",
+    "hint": "At least {{min}} characters. It cannot be shown again, so remember it to share with your friends.",
+    "tooShort": "The password needs at least {{min}} characters.",
+    "save": "Save password",
+    "saved": "New password saved",
+    "removed": "The team has no password now",
+    "failed": "Couldn't save the password. Please try again."
+  },
+  "noPassword": {
+    "title": "No password? 🔓",
+    "description": "Anyone with the invite link or code can join, and see and download every memory. You can set a password later.",
+    "goBack": "Let me set one",
+    "confirm": "Continue without one"
+  },
+  "leader": {
+    "name": "Leader: {{name}}",
+    "you": "You are the leader"
+  },
+  "notice": {
+    "title": "You are the new leader 👑",
+    "description": "From now on you can:",
+    "password": "Change the team password",
+    "delete": "Delete anyone's memories (the ⋯ button below each one) and comments",
+    "transfer": "Hand the leader role to someone else",
+    "where": "The password and the leader role are in the ⋮ menu, under \"Manage team\".",
+    "ok": "Got it"
+  },
+  "manage": {
+    "title": "Manage team",
+    "description": "Only the leader sees this.",
+    "password": "Change password",
+    "transfer": "Hand over the leader role"
+  },
+  "members": {
+    "joined": "Joined {{date}}",
+    "lastSeen": "Last opened {{date}}",
+    "suggested": "Suggested",
+    "empty": "Nobody else to show yet. People who joined earlier appear here once they open the app again.",
+    "failed": "Couldn't load the members. Please check your connection!"
+  },
+  "transfer": {
+    "title": "Hand over the leader role",
+    "description": "The person you choose will manage the team instead of you. You stay in the team as a member.",
+    "confirm": "Hand over",
+    "done": "{{name}} is the leader now 👑",
+    "failed": "Couldn't hand over the role. Please try again.",
+    "memberLeft": "This person has just left the team. Please choose someone else."
+  },
+  "quit": {
+    "successor": "Choose who leads the team after you:",
+    "failed": "Couldn't leave the team. A leader needs a connection to hand over the role."
+  }
+}

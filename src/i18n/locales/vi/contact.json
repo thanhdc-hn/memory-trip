@@ -14,7 +14,8 @@
   "topicsTitle": "Nên ghi gì trong tin nhắn",
   "topics": [
     "Tạo chuyến đi mới: tên chuyến đi, số người và ngày đi.",
-    "Mật khẩu nhóm chỉ được gửi một lần, lúc bạn yêu cầu tạo chuyến đi. Hãy lưu lại ngay.",
+    "Người đầu tiên vào nhóm sẽ đặt mật khẩu và làm nhóm trưởng. Hãy tự vào nhóm trước rồi mới gửi link cho mọi người.",
+    "Đổi nhóm trưởng hoặc đặt lại mật khẩu: tên nhóm và biệt danh của nhóm trưởng mới.",
     "Báo lỗi: tên nhóm, loại điện thoại và ảnh chụp màn hình.",
     "Xóa bài hoặc ảnh: tên nhóm và bài bạn muốn xóa.",
     "Đừng gửi mật khẩu của các tài khoản khác. Memory Trip không bao giờ hỏi mật khẩu đó."

@@ -26,6 +26,7 @@
   "location": "Location",
   "takenAt": "Photo date",
   "deleteTitle": "Delete this memory?",
+  "deleteOtherTitle": "Delete {{name}}'s memory?",
   "deleteDescription": "Its photo, hearts and comments will be removed for everyone. This can't be undone.",
   "updateFailed": "Couldn't save the changes. Please try again.",
   "deleteFailed": "Couldn't delete it. Please try again.",

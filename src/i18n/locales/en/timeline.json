@@ -1,5 +1,6 @@
 {
   "closed": "This trip memory book is closed 🌙",
+  "locked": "This team is locked 🔒 No new memories or members for now.",
   "limitReached": "This trip has reached its limit of {{count}} memories 📦",
   "closure": {
     "title": "This trip is closing soon 🌙",
@@ -91,7 +92,7 @@
     "sending": "Sending…",
     "waiting": "Waiting in line",
     "offline": "Will send when you're back online",
-    "failed": "Couldn't send: the trip is closed or has reached its memory limit.",
+    "failed": "Couldn't send: the team is locked, closed or has reached its memory limit.",
     "discard": "Discard"
   },
   "comments": {
@@ -104,6 +105,8 @@
     "send": "Send",
     "delete": "Delete comment",
     "failed": "Couldn't send the comment. Please try again.",
+    "tooFast": "You're sending comments too quickly. Wait about a minute, then try again.",
+    "full": "This memory has reached its limit of {{limit}} comments.",
     "deleteFailed": "Couldn't delete the comment. Please try again.",
     "loadFailed": "Couldn't load comments."
   },

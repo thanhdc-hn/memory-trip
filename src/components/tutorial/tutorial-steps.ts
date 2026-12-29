@@ -12,15 +12,20 @@ export const FIRST_POST = '[data-tour="first-post"]';
 export const MENU_PANEL = '[data-tour-panel]';
 
 interface TutorialOptions {
-  /** Closed trips take no new members, memories or comments. */
-  closed: boolean;
+  /** Takes no new members or memories. */
+  locked: boolean;
+  /** Closed trips take no comments or changes either. */
+  readOnly: boolean;
   canPost: boolean;
+  isLeader: boolean;
   canInstall: boolean;
 }
 
 export function getTutorialSteps({
-  closed,
+  locked,
+  readOnly,
   canPost,
+  isLeader,
   canInstall,
 }: TutorialOptions): TutorialStep[] {
   const steps: (TutorialStep | false)[] = [
@@ -28,17 +33,23 @@ export function getTutorialSteps({
     canPost && { id: 'manage' },
     { id: 'heart', target: FIRST_POST },
     {
-      id: closed ? 'commentsClosed' : 'comments',
+      id: readOnly ? 'commentsClosed' : 'comments',
       target: `${FIRST_POST} [data-tour="comments"]`,
     },
     { id: 'sort', target: '[data-tour="sort"]' },
-    !closed && { id: 'share', target: '[data-tour="share"]' },
+    !locked && { id: 'share', target: '[data-tour="share"]' },
     { id: 'menuExport', target: '[data-tour="menu-export"]', inMenu: true },
     { id: 'menuBook', target: '[data-tour="menu-book"]', inMenu: true },
     { id: 'menuPhotos', target: '[data-tour="menu-photos"]', inMenu: true },
+    isLeader &&
+      !readOnly && {
+        id: 'menuManage',
+        target: '[data-tour="menu-manage"]',
+        inMenu: true,
+      },
     { id: 'menuTutorial', target: '[data-tour="menu-tutorial"]', inMenu: true },
     {
-      id: closed ? 'menuQuitClosed' : 'menuQuit',
+      id: locked ? 'menuQuitClosed' : 'menuQuit',
       target: '[data-tour="menu-quit"]',
       inMenu: true,
     },

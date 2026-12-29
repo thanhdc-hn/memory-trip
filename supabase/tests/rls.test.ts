@@ -13,6 +13,8 @@ const SUPABASE_STUB = `
   create role anon; create role authenticated; create role service_role bypassrls;
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+  create schema extensions; create extension pgcrypto with schema extensions;
+  grant usage on schema extensions to anon, authenticated, service_role;
   create schema storage;
   create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
   create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, metadata jsonb, unique (bucket_id, name));
@@ -33,6 +35,7 @@ const ALICE = 'a'.repeat(64);
 const BOB = 'b'.repeat(64);
 
 let db: PGlite;
+let hashOfSecret: string;
 
 interface Caller {
   team?: string;
@@ -79,6 +82,36 @@ const join = async (code: string, password: string | null, ip?: string) =>
     ])
   )[0].r;
 
+/** Joins from a device, as the current app does. */
+const enter = async (
+  device: string,
+  nickname: string,
+  { code = 'beta', password = null as string | null, create = false } = {},
+) =>
+  (
+    await asAnon<{ r: any }>(
+      { device },
+      'select join_team($1, $2, $3, $4) as r',
+      [code, password, nickname, create],
+    )
+  )[0].r;
+
+const currentTeam = async (caller: Caller, nickname: string | null = null) =>
+  (
+    await asAnon<{ r: any }>(caller, 'select get_current_team($1) as r', [
+      nickname,
+    ])
+  )[0].r;
+
+const joinMode = async (device: string, code = 'beta') =>
+  (
+    await asAnon<{ r: any }>(
+      { device },
+      'select find_team_by_invite_code($1) as r',
+      [code],
+    )
+  )[0].r.join_mode;
+
 beforeAll(async () => {
   db = await PGlite.create({ extensions: { pgcrypto } });
   await db.exec(SUPABASE_STUB);
@@ -93,6 +126,14 @@ beforeAll(async () => {
   await db.exec(migration('20261225_hardening_and_memories.sql'));
   // Re-running must not fail.
   await db.exec(migration('20261225_hardening_and_memories.sql'));
+  await db.exec(migration('20261229_team_leader.sql'));
+  const { rows } = await db.query<{ password_hash: string }>(
+    `select password_hash from teams where id = '${TEAM_A}'`,
+  );
+  hashOfSecret = rows[0].password_hash;
+  await db.exec(migration('20261229_team_leader.sql'));
+  await db.exec(migration('20261230_comment_limits.sql'));
+  await db.exec(migration('20261230_comment_limits.sql'));
 }, 60_000);
 
 beforeEach(async () => {
@@ -101,15 +142,22 @@ beforeEach(async () => {
     delete from post_reactions; delete from post_comments;
     delete from content_owners; delete from auth_attempts;
     delete from storage.objects; delete from realtime.sent;
-    update teams set is_locked = false, close_at = null, post_limit = null;
+    delete from team_members;
+    update teams set is_locked = false, close_at = null, post_limit = null,
+      password_pending = false, password_hash = null;
+    update teams set password_hash = '${hashOfSecret}' where id = '${TEAM_A}';
   `);
 });
+
+const lock = () => db.exec('update teams set is_locked = true');
+const close = () =>
+  db.exec(`update teams set close_at = now() - interval '1 hour'`);
 
 describe('joining a team', () => {
   it('no longer lists teams or exposes ids to anonymous callers', async () => {
     await expect(
       asAnon({}, 'select * from public_team_preview'),
-    ).rejects.toThrow(/permission denied/);
+    ).rejects.toThrow(/does not exist/);
     expect(await asAnon({}, 'select * from teams')).toEqual([]);
 
     const [{ r }] = await asAnon<{ r: any }>(
@@ -119,6 +167,7 @@ describe('joining a team', () => {
     expect(r).toMatchObject({ name: 'Alpha', has_password: true });
     expect(JSON.stringify(r)).not.toContain(TEAM_A);
     expect(JSON.stringify(r)).not.toContain('secret');
+    expect(JSON.stringify(r)).not.toContain(hashOfSecret);
   });
 
   it('hands out the team id only for the right password', async () => {
@@ -133,8 +182,26 @@ describe('joining a team', () => {
   });
 
   it('refuses closed trips', async () => {
-    await db.exec(`update teams set close_at = now() - interval '1 hour'`);
+    await enter(ALICE, 'Alice');
+    await close();
     expect(await join('beta', null)).toEqual({ status: 'closed' });
+    expect(await enter(ALICE, 'Alice')).toEqual({ status: 'closed' });
+  });
+
+  it('only lets members back into a locked team', async () => {
+    await enter(ALICE, 'Alice');
+    await lock();
+    expect(await enter(BOB, 'Bob')).toEqual({ status: 'closed' });
+    expect(await enter(ALICE, 'Alice')).toMatchObject({ status: 'ok' });
+  });
+
+  it('tells a locked team from a closed trip', async () => {
+    const state = () => currentTeam({ team: TEAM_B });
+    expect(await state()).toMatchObject({ is_locked: false, is_closed: false });
+    await lock();
+    expect(await state()).toMatchObject({ is_locked: true, is_closed: false });
+    await close();
+    expect(await state()).toMatchObject({ is_locked: true, is_closed: true });
   });
 
   it('throttles repeated guesses per caller', async () => {
@@ -144,6 +211,10 @@ describe('joining a team', () => {
   });
 
   it('throttles guesses spread over many addresses', async () => {
+    // A cheap hash, as checking the real one 100 times is slow by design.
+    await db.exec(
+      `update teams set password_hash = extensions.crypt('secret', extensions.gen_salt('bf', 4)) where id = '${TEAM_A}'`,
+    );
     for (let i = 0; i < 100; i++) await join('alpha', 'x', `10.0.0.${i}`);
     expect((await join('alpha', 'secret', '9.9.9.9')).status).toBe('throttled');
   });
@@ -157,6 +228,295 @@ describe('joining a team', () => {
     });
     expect((await current({}))[0]?.r ?? null).toBeNull();
     expect((await current({ team: 'not-a-uuid' }))[0]?.r ?? null).toBeNull();
+  });
+});
+
+describe('first person to join', () => {
+  beforeEach(() =>
+    db.exec(`update teams set password_pending = true where id = '${TEAM_B}'`),
+  );
+
+  it('sets the password and becomes the leader', async () => {
+    expect(await joinMode(ALICE)).toBe('create');
+    expect(await enter(ALICE, 'Alice')).toEqual({ status: 'setup_required' });
+    expect(
+      await enter(ALICE, 'Alice', { password: ' beach ', create: true }),
+    ).toEqual({ status: 'ok', team_id: TEAM_B });
+    expect(
+      await currentTeam({ team: TEAM_B, device: ALICE }, 'Alice'),
+    ).toMatchObject({
+      is_leader: true,
+      leader_name: 'Alice',
+      has_password: true,
+      password_pending: false,
+    });
+
+    expect(await joinMode(BOB)).toBe('password');
+    expect(
+      await enter(BOB, 'Bob', { password: 'other', create: true }),
+    ).toEqual({ status: 'already_set_up' });
+    expect(await enter(BOB, 'Bob')).toEqual({ status: 'wrong_password' });
+    expect((await enter(BOB, 'Bob', { password: 'beach' })).status).toBe('ok');
+    expect(await currentTeam(outsider, 'Bob')).toMatchObject({
+      is_leader: false,
+      leader_name: 'Alice',
+    });
+  });
+
+  it('can leave the team without a password', async () => {
+    await enter(ALICE, 'Alice', { password: '  ', create: true });
+    expect(await joinMode(BOB)).toBe('open');
+    expect((await enter(BOB, 'Bob')).status).toBe('ok');
+  });
+
+  it('cannot use a password that is too short or too long', async () => {
+    for (const password of ['abc', 'x'.repeat(51)])
+      await expect(
+        enter(ALICE, 'Alice', { password, create: true }),
+      ).rejects.toThrow('invalid_password');
+    expect(await joinMode(ALICE)).toBe('create');
+  });
+
+  it('accepts the same accents typed on another keyboard', async () => {
+    await enter(ALICE, 'Alice', {
+      password: 'biển xanh'.normalize('NFD'),
+      create: true,
+    });
+    const password = 'biển xanh'.normalize('NFC');
+    expect((await enter(BOB, 'Bob', { password })).status).toBe('ok');
+  });
+});
+
+describe('team leader', () => {
+  const lead: Caller = { team: TEAM_B, device: ALICE };
+  const member: Caller = { team: TEAM_B, device: BOB };
+  const CAROL = 'c'.repeat(64);
+  const DAVE = 'd'.repeat(64);
+  const leaderName = async () =>
+    (await currentTeam({ team: TEAM_B }))?.leader_name;
+  const memberId = async (nickname: string) =>
+    (
+      await db.query<{ id: string }>(
+        'select id from team_members where nickname = $1',
+        [nickname],
+      )
+    ).rows[0].id;
+  const leave = (caller: Caller, successor: string | null = null) =>
+    asAnon(caller, 'select leave_team($1)', [successor]);
+  const reset = () =>
+    db.exec(
+      `update teams set password_hash = null, password_pending = true where id = '${TEAM_B}'`,
+    );
+
+  beforeEach(async () => {
+    await enter(ALICE, 'Alice');
+    await enter(BOB, 'Bob');
+  });
+
+  it('is the first one to open a team from before leaders existed', async () => {
+    expect(await currentTeam(bob)).toMatchObject({ leader_name: null });
+    expect(await currentTeam(bob, 'Bob')).toMatchObject({ is_leader: true });
+    expect(await currentTeam(alice, 'Alice')).toMatchObject({
+      is_leader: false,
+      leader_name: 'Bob',
+    });
+  });
+
+  it('sees members from before the update once they open the new app', async () => {
+    const names = async () =>
+      (
+        await asAnon<{ r: { nickname: string }[] }>(
+          alice,
+          'select get_team_members() as r',
+        )
+      )[0].r.map(({ nickname }) => nickname);
+    await currentTeam(alice, 'Alice');
+
+    // Older versions of the app do not send a nickname.
+    await currentTeam(bob);
+    expect(await names()).toEqual([]);
+    await currentTeam(bob, 'Bob');
+    expect(await names()).toEqual(['Bob']);
+  });
+
+  it('deletes any post and its photo, but edits only their own', async () => {
+    const id = await addPost(member, TEAM_B);
+    await db.query(
+      `insert into storage.objects (bucket_id, name) values ('memory-images', $1)`,
+      [`teams/${TEAM_B}/${id}.webp`],
+    );
+    const removePhoto = () =>
+      asAnon(lead, 'delete from storage.objects returning id');
+    expect(await removePhoto()).toHaveLength(0);
+    await expect(
+      asAnon(lead, `select update_post($1, 'new', null, null)`, [id]),
+    ).rejects.toThrow('not_owner');
+    await asAnon(lead, 'select delete_post($1)', [id]);
+    expect(await asAnon(lead, 'select id from posts')).toHaveLength(0);
+    expect(await removePhoto()).toHaveLength(1);
+  });
+
+  it('cannot touch other teams or closed trips', async () => {
+    const id = await addPost(member, TEAM_B);
+    const [comment] = await asAnon<{ id: string }>(
+      member,
+      `insert into post_comments (post_id, team_id, author_name, body) values ($1, $2, 'B', 'hi') returning id`,
+      [id, TEAM_B],
+    );
+
+    await asAnon(lead, 'select delete_post($1)', [LEGACY_POST]);
+    await expect(
+      asAnon(alice, 'select delete_post($1)', [LEGACY_POST]),
+    ).rejects.toThrow('not_owner');
+    expect(await asAnon(alice, 'select id from posts')).toHaveLength(1);
+
+    await close();
+    await expect(asAnon(lead, 'select delete_post($1)', [id])).rejects.toThrow(
+      'trip_closed',
+    );
+    await expect(
+      asAnon(lead, 'select delete_comment($1)', [comment.id]),
+    ).rejects.toThrow('trip_closed');
+  });
+
+  it('keeps every right while the team is locked', async () => {
+    const id = await addPost(member, TEAM_B);
+    await lock();
+    await reset();
+    await asAnon(lead, `select set_team_password('beach')`);
+    expect(await currentTeam(lead)).toMatchObject({
+      has_password: true,
+      password_pending: false,
+    });
+    await asAnon(lead, 'select delete_post($1)', [id]);
+    await asAnon(lead, 'select transfer_leadership($1)', [
+      await memberId('Bob'),
+    ]);
+    expect(await leaderName()).toBe('Bob');
+  });
+
+  it('is the only one who can manage the team', async () => {
+    for (const sql of [
+      'select get_team_members()',
+      `select set_team_password('mine')`,
+      `select transfer_leadership('${await memberId('Bob')}')`,
+    ])
+      for (const caller of [member, { team: TEAM_B }])
+        await expect(asAnon(caller, sql)).rejects.toThrow('not_leader');
+
+    const [{ r }] = await asAnon<{ r: any[] }>(
+      lead,
+      'select get_team_members() as r',
+    );
+    expect(r).toHaveLength(1);
+    expect(Object.keys(r[0]).sort()).toEqual([
+      'id',
+      'joined_at',
+      'last_seen_at',
+      'nickname',
+    ]);
+    await expect(asAnon(lead, 'select * from team_members')).rejects.toThrow(
+      /permission denied/,
+    );
+  });
+
+  it('can change the password without sending anyone away', async () => {
+    await asAnon(lead, `select set_team_password('sunny')`);
+    expect(await joinMode(CAROL)).toBe('password');
+    expect(await joinMode(BOB)).toBe('member');
+    expect((await enter(BOB, 'Bob')).status).toBe('ok');
+    await asAnon(lead, `select set_team_password('')`);
+    expect(await joinMode(CAROL)).toBe('open');
+  });
+
+  it('must set a new password after a reset before others can join', async () => {
+    await reset();
+    expect(await currentTeam(lead)).toMatchObject({ password_pending: true });
+    expect(await joinMode(CAROL)).toBe('waiting');
+    expect(await enter(CAROL, 'Carol')).toEqual({ status: 'password_pending' });
+    expect(await enter(CAROL, 'Carol', { create: true })).toEqual({
+      status: 'already_set_up',
+    });
+    expect((await enter(ALICE, 'Alice')).status).toBe('ok');
+
+    await asAnon(lead, 'select set_team_password(null)');
+    expect((await enter(CAROL, 'Carol')).status).toBe('ok');
+  });
+
+  it('can hand over the role', async () => {
+    await asAnon(lead, 'select transfer_leadership($1)', [
+      await memberId('Bob'),
+    ]);
+    expect(await currentTeam(lead)).toMatchObject({ is_leader: false });
+    expect(await currentTeam(member)).toMatchObject({ is_leader: true });
+    await expect(
+      asAnon(member, 'select transfer_leadership($1)', [LEGACY_POST]),
+    ).rejects.toThrow('member_left');
+    expect(await leaderName()).toBe('Bob');
+  });
+
+  it('chooses a successor when leaving', async () => {
+    await enter(CAROL, 'Carol');
+    await leave(lead, await memberId('Carol'));
+    expect(await leaderName()).toBe('Carol');
+    expect(await joinMode(ALICE)).toBe('open');
+  });
+
+  it('is replaced by the longest-standing active member otherwise', async () => {
+    await enter(CAROL, 'Carol');
+    await enter(DAVE, 'Dave');
+    await db.exec(`
+      update team_members set joined_at = now() - interval '9 days',
+        last_seen_at = now() - interval '8 days' where nickname = 'Bob';
+      update team_members set joined_at = now() - interval '2 days' where nickname = 'Dave';
+    `);
+    const [{ r }] = await asAnon<{ r: { nickname: string }[] }>(
+      lead,
+      'select get_team_members() as r',
+    );
+    expect(r.map(({ nickname }) => nickname)).toEqual(['Dave', 'Carol', 'Bob']);
+
+    // Someone who has left cannot be the successor.
+    const carol = await memberId('Carol');
+    await leave({ team: TEAM_B, device: CAROL });
+    expect(await leaderName()).toBe('Alice');
+    await leave(lead, carol);
+    expect(await leaderName()).toBe('Dave');
+  });
+
+  it('is the next one to join once everybody has left', async () => {
+    await asAnon(lead, `select set_team_password('sunny')`);
+    await leave(member);
+    await leave(lead);
+    expect(await leaderName()).toBeNull();
+    expect(await enter(CAROL, 'Carol')).toEqual({ status: 'wrong_password' });
+    await enter(CAROL, 'Carol', { password: 'sunny' });
+    expect(await leaderName()).toBe('Carol');
+
+    await leave({ team: TEAM_B, device: CAROL });
+    await reset();
+    expect(await joinMode(DAVE)).toBe('create');
+  });
+
+  it('can be appointed by the server only', async () => {
+    const bobId = await memberId('Bob');
+    const sql = 'select assign_team_leader($1, $2)';
+    await expect(asAnon(lead, sql, [TEAM_B, bobId])).rejects.toThrow(
+      /permission denied/,
+    );
+    await expect(db.query(sql, [TEAM_A, bobId])).rejects.toThrow('member_left');
+    await db.query(sql, [TEAM_B, bobId]);
+    expect(await leaderName()).toBe('Bob');
+  });
+
+  it('does not outlive a deleted team', async () => {
+    const id = '44444444-4444-4444-8444-444444444444';
+    await db.exec(
+      `insert into teams (id, name, invite_code) values ('${id}', 'Gamma', 'gamma')`,
+    );
+    await enter(ALICE, 'Alice', { code: 'gamma', create: true });
+    await db.exec(`delete from teams where id = '${id}'`);
+    expect(await currentTeam({ team: id, device: ALICE }, 'Alice')).toBeNull();
   });
 });
 
@@ -220,9 +580,17 @@ describe('posts', () => {
     expect(await asAnon(alice, 'select id from posts')).toHaveLength(1);
   });
 
+  it('can still be changed while the team is locked', async () => {
+    const id = await addPost(alice);
+    await lock();
+    await asAnon(alice, `select update_post($1, 'new', null, null)`, [id]);
+    await asAnon(alice, 'select delete_post($1)', [id]);
+    expect(await asAnon(alice, 'select id from posts')).toHaveLength(1);
+  });
+
   it('become read-only once the trip is closed', async () => {
     const id = await addPost(alice);
-    await db.exec('update teams set is_locked = true');
+    await close();
     await expect(asAnon(alice, 'select delete_post($1)', [id])).rejects.toThrow(
       'trip_closed',
     );
@@ -281,8 +649,89 @@ describe('reactions and comments', () => {
     expect(await asAnon(alice, 'select * from post_comments')).toEqual([]);
   });
 
-  it('blocks comments on closed trips', async () => {
-    await db.exec('update teams set is_locked = true');
+  it('lets the leader delete any comment, but nothing else with it', async () => {
+    const id = await comment(alice, LEGACY_POST);
+    const post = await addPost(alice);
+    await currentTeam(bob, 'Bob');
+    await asAnon(bob, 'select delete_comment($1)', [id]);
+    expect(await asAnon(alice, 'select * from post_comments')).toEqual([]);
+
+    await asAnon(bob, 'select delete_comment($1)', [post]);
+    await asAnon(alice, `select update_post($1, 'mine', null, null)`, [post]);
+
+    // Leading one team gives no rights in another.
+    const other = await comment(alice, LEGACY_POST);
+    await enter(BOB, 'Bob');
+    await asAnon({ team: TEAM_B, device: BOB }, 'select delete_comment($1)', [
+      other,
+    ]);
+    expect(await asAnon(alice, 'select * from post_comments')).toHaveLength(1);
+  });
+
+  describe('limits', () => {
+    const fill = (count: number, age: string) =>
+      db.exec(`
+        alter table post_comments disable trigger comments_enforce_rules;
+        insert into post_comments (post_id, team_id, author_name, body, created_at)
+          select '${LEGACY_POST}', '${TEAM_A}', 'A', 'x', now() - interval '${age}'
+          from generate_series(1, ${count});
+        insert into content_owners (content_id, team_id, owner_hash)
+          select id, team_id, 'other' from post_comments on conflict do nothing;
+        alter table post_comments enable trigger comments_enforce_rules;`);
+
+    it('stops a device after 10 comments a minute', async () => {
+      for (let i = 0; i < 10; i++) await comment(alice, LEGACY_POST);
+      await expect(comment(alice, LEGACY_POST)).rejects.toThrow(
+        'comments_too_fast',
+      );
+      await comment(bob, LEGACY_POST);
+      await db.exec(
+        `update post_comments set created_at = now() - interval '2 minutes'`,
+      );
+      await comment(alice, LEGACY_POST);
+    });
+
+    it('counts comments sent in one request or with an old date', async () => {
+      const send = (count: number) =>
+        asAnon(
+          alice,
+          `insert into post_comments (post_id, team_id, author_name, body, created_at)
+           select $1, $2, 'A', 'x', '2020-01-01' from generate_series(1, $3::int)`,
+          [LEGACY_POST, TEAM_A, count],
+        );
+      await expect(send(11)).rejects.toThrow('comments_too_fast');
+      await send(10);
+      await expect(send(1)).rejects.toThrow('comments_too_fast');
+    });
+
+    it('stops a team after 60 comments a minute from any device', async () => {
+      await fill(59, '10 seconds');
+      await comment(alice, LEGACY_POST);
+      await expect(comment(bob, LEGACY_POST)).rejects.toThrow(
+        'comments_too_fast',
+      );
+    });
+
+    it('takes up to 200 comments on a memory', async () => {
+      await fill(199, '1 day');
+      const id = await comment(alice, LEGACY_POST);
+      await expect(comment(bob, LEGACY_POST)).rejects.toThrow('comments_full');
+      await asAnon(alice, 'select delete_comment($1)', [id]);
+      await comment(bob, LEGACY_POST);
+    });
+
+    it('needs a device token', async () => {
+      await expect(comment({ team: TEAM_A }, LEGACY_POST)).rejects.toThrow(
+        'device_required',
+      );
+    });
+  });
+
+  it('allows comments in locked teams, but not on closed trips', async () => {
+    await lock();
+    const id = await comment(alice, LEGACY_POST);
+    await asAnon(alice, 'select delete_comment($1)', [id]);
+    await close();
     await expect(comment(alice, LEGACY_POST)).rejects.toThrow(
       /row-level security/,
     );
@@ -380,6 +829,9 @@ describe('internal functions', () => {
   it.each([
     `select register_auth_attempt('admin', 'x')`,
     'select get_storage_usage()',
+    `select store_team_password('${TEAM_A}', 'mine')`,
+    `select register_member('${TEAM_A}', 'x')`,
+    `select * from list_successors('${TEAM_A}')`,
   ])('denies anon: %s', async (sql) => {
     await expect(asAnon(alice, sql)).rejects.toThrow(/permission denied/);
   });

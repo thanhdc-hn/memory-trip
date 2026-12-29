@@ -142,6 +142,47 @@ export function useTeams() {
     throwOnError: (err: any) => err.message === 'Unauthorized',
   });
 
+  const resetPasswordMutation = useMutation({
+    mutationFn: (id: string) => teamService.resetPassword(id),
+    onSuccess: () => {
+      toast({
+        title: 'Password Reset',
+        description: 'The team can now choose a new password.',
+      });
+      return refreshTeams();
+    },
+    onError: (err: any) => {
+      toast({
+        title: 'Error',
+        description: err.message || 'Failed to reset the password.',
+        variant: 'destructive',
+      });
+    },
+    throwOnError: (err: any) => err.message === 'Unauthorized',
+  });
+
+  const setLeaderMutation = useMutation({
+    mutationFn: ({ id, memberId }: { id: string; memberId: string }) =>
+      teamService.setLeader(id, memberId),
+    onSuccess: () => {
+      toast({
+        title: 'Leader Changed',
+        description: 'The new leader is told the next time they open the app.',
+      });
+      return refreshTeams();
+    },
+    onError: (err: any) => {
+      toast({
+        title: 'Error',
+        description: err.message?.includes('member_left')
+          ? 'This person has just left the team.'
+          : err.message || 'Failed to change the leader.',
+        variant: 'destructive',
+      });
+    },
+    throwOnError: (err: any) => err.message === 'Unauthorized',
+  });
+
   const toggleLockMutation = useMutation({
     mutationFn: ({ id, isLocked }: { id: string; isLocked: boolean }) =>
       teamService.toggleTeamLock(id, isLocked),
@@ -188,6 +229,8 @@ export function useTeams() {
     updateTeam: updateMutation.mutateAsync,
     deleteTeam: deleteMutation.mutateAsync,
     clearTeamData: clearDataMutation.mutateAsync,
+    resetPassword: resetPasswordMutation.mutateAsync,
+    setLeader: setLeaderMutation.mutateAsync,
     toggleTeamLock: (id: string, isLocked: boolean) =>
       toggleLockMutation.mutateAsync({ id, isLocked }),
     refetch,

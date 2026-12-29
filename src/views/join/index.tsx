@@ -11,14 +11,21 @@ import { JoinLayout } from '@/components/join/JoinLayout';
 import { JoinSkeleton } from '@/components/join/JoinSkeleton';
 import { NicknameInput } from '@/components/join/NicknameInput';
 import { PasswordInput } from '@/components/join/PasswordInput';
+import { WaitingTeamState } from '@/components/join/WaitingTeamState';
+import { NoPasswordDialog } from '@/components/team/no-password-dialog';
 import { generateRandomNickname } from '@/features/join/utils/randomNickname';
 import { usePublicTeam } from '@/hooks/use-public-team';
 import { useHoldAppUpdate } from '@/lib/app-update';
+import {
+  PASSWORD_MIN_LENGTH,
+  isPasswordTooShort,
+} from '@/services/public-team.service';
 
 export default function JoinPage() {
   const { inviteCode } = useParams<{ inviteCode: string }>();
   const { t, i18n } = useTranslation('join');
-  const { team, loading, failed, joinTeam } = usePublicTeam(inviteCode);
+  const { team, loading, failed, joinTeam, refreshTeam } =
+    usePublicTeam(inviteCode);
   useHoldAppUpdate(true);
 
   const welcomeMessages = t('welcomeMessages', {
@@ -32,18 +39,29 @@ export default function JoinPage() {
   const [passwordError, setPasswordError] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
   const [isJoining, setIsJoining] = useState(false);
+  const [confirmNoPassword, setConfirmNoPassword] = useState(false);
   const [welcomeIndex] = useState(() =>
     Math.floor(Math.random() * welcomeMessages.length),
   );
   const welcomeMessage = welcomeMessages[welcomeIndex];
 
-  const handleJoin = async (e: React.FormEvent) => {
+  const isCreating = team?.join_mode === 'create';
+  const needsPassword = team?.join_mode === 'password';
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!team) return;
+    if (!team || !nickname.trim()) return;
 
-    // Validate nickname
-    if (!nickname.trim()) return;
+    if (isCreating && isPasswordTooShort(password)) {
+      setJoinError(t('team:password.tooShort', { min: PASSWORD_MIN_LENGTH }));
+    } else if (isCreating && !password.trim()) {
+      setConfirmNoPassword(true);
+    } else {
+      void join();
+    }
+  };
 
+  const join = async () => {
     setIsJoining(true);
     setJoinError(null);
 
@@ -56,10 +74,20 @@ export default function JoinPage() {
       setPasswordError(true);
       setJoinError(t('errors.wrongPassword'));
       setTimeout(() => setPasswordError(false), 1000);
+      // The leader has set a password since the page was opened.
+      if (!needsPassword) await refreshTeam();
     } else if (status === 'throttled') {
       setJoinError(t('errors.throttled'));
     } else if (status === 'closed') {
       setJoinError(t('archived.description'));
+    } else if (
+      status === 'already_set_up' ||
+      status === 'setup_required' ||
+      status === 'password_pending'
+    ) {
+      setPassword('');
+      if (status === 'already_set_up') setJoinError(t('errors.alreadySetUp'));
+      await refreshTeam();
     } else {
       setJoinError(
         t(status === 'error' ? 'errors.network' : 'errors.notFound'),
@@ -89,7 +117,8 @@ export default function JoinPage() {
     );
   }
 
-  if (team.is_locked) {
+  // A lock only keeps new people out.
+  if (team.is_closed || (team.is_locked && team.join_mode !== 'member')) {
     return (
       <JoinLayout>
         <ArchivedTeamState name={team.name} />
@@ -97,9 +126,17 @@ export default function JoinPage() {
     );
   }
 
+  if (team.join_mode === 'waiting') {
+    return (
+      <JoinLayout>
+        <WaitingTeamState name={team.name} onRetry={refreshTeam} />
+      </JoinLayout>
+    );
+  }
+
   return (
     <JoinLayout>
-      <form onSubmit={handleJoin}>
+      <form onSubmit={handleSubmit}>
         <JoinCard>
           <div className="space-y-1">
             <h1 className="text-primary text-3xl font-bold">{team.name}</h1>
@@ -112,6 +149,12 @@ export default function JoinPage() {
             <div className="my-2 text-7xl">📸</div>
           </Float>
 
+          {isCreating && (
+            <p className="bg-primary/10 text-paper-text font-rounded rounded-2xl p-3 text-sm">
+              {t('firstMember')}
+            </p>
+          )}
+
           <div className="w-full space-y-6">
             <NicknameInput
               value={nickname}
@@ -122,8 +165,9 @@ export default function JoinPage() {
               disabled={isJoining}
             />
 
-            {team.has_password && (
+            {(isCreating || needsPassword) && (
               <PasswordInput
+                create={isCreating}
                 value={password}
                 onChange={setPassword}
                 error={passwordError}
@@ -143,10 +187,16 @@ export default function JoinPage() {
 
           <JoinButton
             loading={isJoining}
-            disabled={!nickname.trim() || (team.has_password && !password)}
+            disabled={!nickname.trim() || (needsPassword && !password)}
           />
         </JoinCard>
       </form>
+
+      <NoPasswordDialog
+        open={confirmNoPassword}
+        onOpenChange={setConfirmNoPassword}
+        onConfirm={() => void join()}
+      />
 
       {/* Decorative stickers */}
       <div className="pointer-events-none fixed inset-0 hidden overflow-hidden md:block">

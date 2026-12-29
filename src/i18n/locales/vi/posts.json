@@ -26,6 +26,7 @@
   "location": "Địa điểm",
   "takenAt": "Ngày chụp",
   "deleteTitle": "Xóa kỷ niệm này?",
+  "deleteOtherTitle": "Xóa kỷ niệm của {{name}}?",
   "deleteDescription": "Ảnh, tim và bình luận sẽ bị xóa với cả nhóm. Không thể hoàn tác.",
   "updateFailed": "Không lưu được thay đổi. Vui lòng thử lại.",
   "deleteFailed": "Không xóa được. Vui lòng thử lại.",

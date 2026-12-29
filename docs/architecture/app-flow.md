@@ -14,11 +14,14 @@ flowchart TD
 
     JoinRoute --> JP{usePublicTeam}
     JP -->|"invalid code"| Invalid[InvalidTeamState]
-    JP -->|"is_locked"| Archived[ArchivedTeamState]
+    JP -->|"locked, and not a member / closed"| Archived[ArchivedTeamState]
     JP -->|"saved team == this team"| TL
-    JP -->|"valid"| JoinCard[Nickname + optional Password]
+    JP -->|"waiting: password was reset"| Waiting[WaitingTeamState]
+    JP -->|"create: first person"| FirstCard["Nickname + choose a password<br/>(empty = none, after a warning)"]
+    JP -->|"password / open / member"| JoinCard[Nickname + Password if needed]
 
-    JoinCard -->|submit| Verify{"join_team RPC"}
+    FirstCard -->|submit| Verify{"join_team RPC"}
+    JoinCard -->|submit| Verify
     Verify -->|"wrong password / throttled / closed"| ShakeErr[Join error] --> JoinCard
     Verify -->|"ok, returns team_id"| Save["Save team_id + nickname<br/>to localStorage"]
     Save -->|"full reload -> sets x-team-id header"| TL
@@ -31,6 +34,8 @@ flowchart TD
     Feed -->|"double-tap / heart"| React["Reactions (hearts)"]
     Feed -->|"comment"| Comments[CommentsSheet]
     Feed -->|"own post"| Manage["Edit / delete"]
+    Feed -->|"any post, leader only"| LeaderDelete["Delete"]
+    TLView -->|"leader only"| ManageTeam["Manage team:<br/>password, hand over the role"]
 ```
 
 ## Architecture & Data Security Layers
@@ -55,7 +60,7 @@ flowchart LR
         SRK["SUPABASE_SERVICE_ROLE_KEY<br/>(server only, bypasses RLS)"]
     end
 
-    DB[("Supabase<br/>Postgres + Storage + Realtime<br/>teams · posts · reactions · comments · RLS")]
+    DB[("Supabase<br/>Postgres + Storage + Realtime<br/>teams · members · posts · reactions · comments · RLS")]
 
     Views --> Hooks --> Svc
     Svc --> PostsSvc --> SB -->|"RLS by team_id"| DB
@@ -84,5 +89,12 @@ flowchart LR
   bypass RLS. Admin is a separate site (`admin/`) on its own origin, so the public site holds no secrets.
 - **Ownership**: `x-device-token` is random per device. The database keeps only its
   hash, in `content_owners`, and checks it when a post or comment is edited or deleted.
+- **Leader**: the first person to join sets the password and becomes the leader, stored in
+  `team_members` by device hash. They can delete any post, change the password and hand over the role.
+  `join_team`, `leave_team` and `get_current_team` keep the rule that a team with members has one leader:
+  a leader who leaves picks a successor, and a team without one gives the role to the next person who
+  joins or opens it. A lost device cannot be recovered, so an admin appoints a new leader.
+- **Password**: only a bcrypt hash is stored. An admin can reset it but not set it. Until the leader
+  chooses a new one (`password_pending`), nobody new can join. Members are never signed out.
 - **Offline**: seen posts are persisted by React Query, photos by the service worker,
   and new posts wait in the outbox (`src/features/outbox`) until they are sent.

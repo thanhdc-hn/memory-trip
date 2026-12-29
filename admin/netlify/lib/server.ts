@@ -9,7 +9,11 @@ export const IMAGE_BUCKET = 'memory-images';
 
 export const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-function jsonError(statusCode: number, error: string) {
+/** Columns sent to the admin site. Leaves out the password hash. */
+export const TEAM_COLUMNS =
+  'id, name, invite_code, is_locked, close_at, post_limit, created_at, password_pending';
+
+export function jsonError(statusCode: number, error: string) {
   return { statusCode, body: JSON.stringify({ error }) };
 }
 

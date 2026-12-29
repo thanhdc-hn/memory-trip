@@ -12,10 +12,14 @@
     "tooltip": "✨ Not feeling this one? Try another nickname!",
     "randomize": "Randomize nickname"
   },
+  "firstMember": "You are the first one here, so you will lead the team 👑",
   "password": {
     "label": "Secret Key",
     "placeholder": "Enter team password",
-    "error": "Oops! Wrong password ✨"
+    "error": "Oops! Wrong password ✨",
+    "createLabel": "Choose a team password",
+    "createPlaceholder": "Leave empty for none",
+    "createHint": "At least {{min}} characters. Remember it to share with your friends, as it cannot be shown again."
   },
   "submit": "JOIN MEMORY SPACE",
   "joining": "JOINING...",
@@ -28,6 +32,11 @@
     "label": "ARCHIVED",
     "description": "This memory space has been locked. New explorers cannot join at this time.",
     "contact": "Contact the space admin for help."
+  },
+  "waiting": {
+    "label": "WAITING FOR A NEW PASSWORD",
+    "description": "The team password was just reset. Ask the leader to open the app and choose a new one!",
+    "retry": "Check again"
   },
   "codeModal": {
     "title": "Enter Team Code",
@@ -43,6 +52,7 @@
     "notFound": "Oops! Team not found. Please ask your trip organizer! 💫",
     "network": "Network error. Please check your connection! 🌐",
     "throttled": "Too many tries. Please wait about 10 minutes and try again! ⏳",
-    "wrongPassword": "That secret key is not right. Try again! 🔑"
+    "wrongPassword": "That secret key is not right. Try again! 🔑",
+    "alreadySetUp": "Someone joined just before you and now leads the team. Please join again!"
   }
 }

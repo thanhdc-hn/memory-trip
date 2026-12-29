@@ -1,5 +1,6 @@
 import { outboxDb } from '@/features/outbox/outbox-db';
 import { clearOfflineCache } from '@/lib/query-client';
+import { publicTeamService } from '@/services/public-team.service';
 import { IMAGE_CACHE_NAME, STORAGE_KEY } from '@/utils/constants';
 import { replaceFingerprintId } from '@/utils/identity';
 import storage from '@/utils/storage';
@@ -29,7 +30,31 @@ export async function enterTeam(
   window.location.assign(url);
 }
 
-export async function leaveTeam(): Promise<void> {
+const LEAVE_TIMEOUT_MS = 3000;
+
+/**
+ * Leaves the team for good. A leader has to reach the server, so that the role
+ * passes on; anyone else can also leave while offline.
+ */
+export async function leaveTeam(
+  asLeader = false,
+  successorId?: string,
+): Promise<void> {
+  if (asLeader) {
+    await publicTeamService.leaveTeam(successorId);
+  } else {
+    await Promise.race([
+      publicTeamService
+        .leaveTeam()
+        .catch((err) => console.warn('Could not tell the team:', err)),
+      new Promise((resolve) => setTimeout(resolve, LEAVE_TIMEOUT_MS)),
+    ]);
+  }
+  await forgetTeam();
+}
+
+/** Clears the team from this device only. */
+export async function forgetTeam(): Promise<void> {
   const teamId = storage.get<string>(STORAGE_KEY.TEAM_ID);
   storage.remove(STORAGE_KEY.TEAM_ID);
   storage.remove(STORAGE_KEY.NICKNAME);

@@ -1,0 +1,60 @@
+{
+  "password": {
+    "resetTitle": "Đặt lại mật khẩu nhóm 🔑",
+    "resetDescription": "Mật khẩu cũ đã được quản trị viên xóa. Người mới chưa vào nhóm được cho đến khi bạn lưu lựa chọn mới.",
+    "changeTitle": "Đổi mật khẩu nhóm",
+    "changeDescription": "Mật khẩu mới chỉ áp dụng cho người vào sau. Ai đang ở trong nhóm vẫn dùng bình thường.",
+    "label": "Mật khẩu mới",
+    "placeholder": "Để trống nếu không cần",
+    "hint": "Từ {{min}} ký tự. Mật khẩu không xem lại được, nên hãy ghi nhớ để gửi cho bạn bè.",
+    "tooShort": "Mật khẩu cần ít nhất {{min}} ký tự.",
+    "save": "Lưu mật khẩu",
+    "saved": "Đã lưu mật khẩu mới",
+    "removed": "Nhóm không còn mật khẩu",
+    "failed": "Không lưu được mật khẩu. Vui lòng thử lại."
+  },
+  "noPassword": {
+    "title": "Không đặt mật khẩu? 🔓",
+    "description": "Ai có link hoặc mã mời đều vào được nhóm, xem và tải mọi kỷ niệm. Bạn có thể đặt mật khẩu sau.",
+    "goBack": "Để mình đặt mật khẩu",
+    "confirm": "Tiếp tục, không mật khẩu"
+  },
+  "leader": {
+    "name": "Nhóm trưởng: {{name}}",
+    "you": "Bạn là nhóm trưởng"
+  },
+  "notice": {
+    "title": "Bạn là nhóm trưởng mới 👑",
+    "description": "Từ giờ bạn có thể:",
+    "password": "Đổi mật khẩu của nhóm",
+    "delete": "Xóa kỷ niệm (nút ⋯ dưới mỗi kỷ niệm) và bình luận của mọi người",
+    "transfer": "Chuyển quyền nhóm trưởng cho người khác",
+    "where": "Mật khẩu và chuyển quyền nằm trong menu ⋮, mục \"Quản lý nhóm\".",
+    "ok": "Đã hiểu"
+  },
+  "manage": {
+    "title": "Quản lý nhóm",
+    "description": "Chỉ nhóm trưởng thấy mục này.",
+    "password": "Đổi mật khẩu",
+    "transfer": "Chuyển nhóm trưởng"
+  },
+  "members": {
+    "joined": "Vào nhóm {{date}}",
+    "lastSeen": "Mở app gần nhất {{date}}",
+    "suggested": "Gợi ý",
+    "empty": "Chưa thấy ai khác. Người đã vào nhóm từ trước sẽ hiện ở đây sau khi họ mở lại app.",
+    "failed": "Không tải được danh sách thành viên. Hãy kiểm tra kết nối nhé!"
+  },
+  "transfer": {
+    "title": "Chuyển quyền nhóm trưởng",
+    "description": "Người được chọn sẽ quản lý nhóm thay bạn. Bạn vẫn ở lại nhóm như một thành viên.",
+    "confirm": "Chuyển quyền",
+    "done": "{{name}} đã là nhóm trưởng 👑",
+    "failed": "Không chuyển được quyền. Vui lòng thử lại.",
+    "memberLeft": "Người này vừa rời nhóm. Hãy chọn người khác."
+  },
+  "quit": {
+    "successor": "Chọn người làm nhóm trưởng thay bạn:",
+    "failed": "Chưa rời được nhóm. Nhóm trưởng cần có mạng để chuyển quyền."
+  }
+}

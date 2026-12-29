@@ -21,7 +21,8 @@ export function UploadFabButton({
   return (
     <div
       data-tour="post"
-      className="animate-bounce-slow hover:pause fixed bottom-8 left-1/2 z-50 -translate-x-1/2"
+      // Last in the page, so it floats while scrolling but stops above the footer.
+      className="animate-bounce-slow hover:pause sticky bottom-8 z-50 my-4"
     >
       <Button
         disabled={loading}

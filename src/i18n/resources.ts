@@ -9,6 +9,7 @@ import enMisc from './locales/en/misc.json';
 import enPosts from './locales/en/posts.json';
 import enPrivacy from './locales/en/privacy.json';
 import enShare from './locales/en/share.json';
+import enTeam from './locales/en/team.json';
 import enTimeline from './locales/en/timeline.json';
 import enTutorial from './locales/en/tutorial.json';
 import jaCommon from './locales/ja/common.json';
@@ -22,6 +23,7 @@ import jaMisc from './locales/ja/misc.json';
 import jaPosts from './locales/ja/posts.json';
 import jaPrivacy from './locales/ja/privacy.json';
 import jaShare from './locales/ja/share.json';
+import jaTeam from './locales/ja/team.json';
 import jaTimeline from './locales/ja/timeline.json';
 import jaTutorial from './locales/ja/tutorial.json';
 import viCommon from './locales/vi/common.json';
@@ -35,6 +37,7 @@ import viMisc from './locales/vi/misc.json';
 import viPosts from './locales/vi/posts.json';
 import viPrivacy from './locales/vi/privacy.json';
 import viShare from './locales/vi/share.json';
+import viTeam from './locales/vi/team.json';
 import viTimeline from './locales/vi/timeline.json';
 import viTutorial from './locales/vi/tutorial.json';
 
@@ -45,6 +48,7 @@ export const resources = {
     common: enCommon,
     home: enHome,
     join: enJoin,
+    team: enTeam,
     timeline: enTimeline,
     posts: enPosts,
     share: enShare,
@@ -60,6 +64,7 @@ export const resources = {
     common: viCommon,
     home: viHome,
     join: viJoin,
+    team: viTeam,
     timeline: viTimeline,
     posts: viPosts,
     share: viShare,
@@ -75,6 +80,7 @@ export const resources = {
     common: jaCommon,
     home: jaHome,
     join: jaJoin,
+    team: jaTeam,
     timeline: jaTimeline,
     posts: jaPosts,
     share: jaShare,

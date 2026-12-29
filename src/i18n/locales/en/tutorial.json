@@ -37,7 +37,7 @@
     },
     "share": {
       "title": "Invite your friends",
-      "body": "Send a link or a QR code so the whole group can join."
+      "body": "Send a link or a QR code so the whole group can join. If the team has a password, send it along too."
     },
     "menuExport": {
       "title": "Export memories 📖",
@@ -51,17 +51,21 @@
       "title": "Download photos 📦",
       "body": "Save all the trip's photos to your device in one ZIP file. Keep the app open until it's done."
     },
+    "menuManage": {
+      "title": "Manage team 👑",
+      "body": "Only the leader has this. Change the password or hand over your role here. You can also delete anyone's memories (the ⋯ button below each one) and comments."
+    },
     "menuTutorial": {
       "title": "Tutorial",
       "body": "Open this tutorial again anytime."
     },
     "menuQuit": {
       "title": "Quit the team 👋",
-      "body": "Leave the trip on this device. Memories you posted stay with the group, but unsent ones are deleted. You'll need the team code or an invite link to come back."
+      "body": "Leave the trip on this device. Memories you posted stay with the group, but unsent ones are deleted. To come back you'll need the team code or an invite link, and the password if the team has one."
     },
     "menuQuitClosed": {
       "title": "Quit the team 👋",
-      "body": "Leave the trip on this device. This trip is closed, so you can't come back once you leave. Save the memory book and photos first."
+      "body": "Leave the trip on this device. The team takes nobody in right now, so you can't come back once you leave. Save the memory book and photos first."
     },
     "settings": {
       "title": "Settings",

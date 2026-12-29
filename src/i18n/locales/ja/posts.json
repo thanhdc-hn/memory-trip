@@ -26,6 +26,7 @@
   "location": "場所",
   "takenAt": "撮影日",
   "deleteTitle": "この思い出を削除しますか？",
+  "deleteOtherTitle": "{{name}} さんの思い出を削除しますか？",
   "deleteDescription": "写真、ハート、コメントが全員から削除されます。元に戻せません。",
   "updateFailed": "変更を保存できませんでした。もう一度お試しください。",
   "deleteFailed": "削除できませんでした。もう一度お試しください。",

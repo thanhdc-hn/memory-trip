@@ -44,6 +44,15 @@ function scrollToStep(step: TutorialStep, behavior: ScrollBehavior) {
   window.scrollTo({ top, behavior });
 }
 
+/** Short screens show only part of the menu during the tour. */
+function scrollMenuToStep(step: TutorialStep) {
+  const target = findTarget(step);
+  const panel = target?.closest(MENU_PANEL);
+  if (!(target instanceof HTMLElement) || !panel) return;
+  panel.scrollTop =
+    target.offsetTop - (panel.clientHeight - target.offsetHeight) / 2;
+}
+
 function getLayout(step: TutorialStep, card: HTMLElement): Layout {
   const { clientWidth: viewWidth } = document.documentElement;
   const viewHeight = window.innerHeight;
@@ -128,6 +137,7 @@ export function TutorialTour({
   useEffect(() => {
     let frame = requestAnimationFrame(function track() {
       if (cardRef.current) {
+        scrollMenuToStep(step);
         const next = getLayout(step, cardRef.current);
         setLayout((current) =>
           JSON.stringify(current) === JSON.stringify(next) ? current : next,

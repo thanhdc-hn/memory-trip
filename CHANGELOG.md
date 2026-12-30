@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The leader can delete any comment. Comments are limited to 10 a minute per person, 60 a minute per team and 200 per memory. **Run `20261230_comment_limits.sql`**
 - Admin can appoint a new leader and reset the password. Nobody new can join after a reset until the leader has chosen a new password
 - Privacy page: what not to post, and what the app stores about members
-- Memory book: the whole trip as one HTML file with photos, captions, places, hearts and comments, readable offline. Phones can send it or save it from the share sheet. In the ⋮ menu, explained before the download and in the tutorial
+- Memory book: the whole trip as one HTML file with photos, captions, places, hearts and comments, readable offline. Phones can send it or save it from the share sheet. In the ⋮ menu, explained before the download and in the tutorial. Memories with more than 7 comments show the first 5 and fold the rest
 - Tutorial for the PDF export page, in three languages. Starts the first time the page is opened on a device, and can be reopened from the ? button in the header
 - Tutorial that points at the real buttons of the timeline, in three languages. Offered once per device after joining a trip, and always available from the ⋮ menu. It opens that menu to explain each of its items
 - Install guide for iPhone/iPad and Android in three languages, opened from a floating button above settings. Only shown on phones and tablets that run the app in a browser

@@ -52,6 +52,10 @@
     "memories_one": "{{count}} kỷ niệm",
     "memories_other": "{{count}} kỷ niệm",
     "photoMissing": "Không tải được ảnh này",
+    "moreComments_one": "Xem thêm {{count}} bình luận",
+    "moreComments_other": "Xem thêm {{count}} bình luận",
+    "fewerComments": "Thu gọn bình luận",
+    "firstComment": "↑ Về đầu bình luận",
     "savedOn": "Lưu từ Memory Trip ngày {{date}}"
   },
   "fab": {

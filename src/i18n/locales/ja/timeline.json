@@ -52,6 +52,10 @@
     "memories_one": "{{count}} 個の思い出",
     "memories_other": "{{count}} 個の思い出",
     "photoMissing": "この写真はダウンロードできませんでした",
+    "moreComments_one": "残り {{count}} 件のコメントを表示",
+    "moreComments_other": "残り {{count}} 件のコメントを表示",
+    "fewerComments": "コメントを折りたたむ",
+    "firstComment": "↑ 最初のコメントへ",
     "savedOn": "{{date}} に Memory Trip から保存"
   },
   "fab": {

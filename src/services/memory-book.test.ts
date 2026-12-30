@@ -177,6 +177,32 @@ describe('createMemoryBook', () => {
     expect(doc.querySelectorAll('.comments li')).toHaveLength(1001);
   });
 
+  it('folds a long list of comments after the first few', async () => {
+    const comments = (postId: string, count: number) =>
+      Array.from({ length: count }, (_, i) =>
+        comment(`${postId}-${i}`, postId),
+      );
+    db.posts = [post('1'), post('2')];
+    db.comments = [...comments('1', 7), ...comments('2', 8)];
+    const { doc } = await openBook();
+    const [short, long] = doc.querySelectorAll('.memory');
+
+    expect(short.querySelector('details')).toBeNull();
+    expect(short.querySelectorAll('.comments li')).toHaveLength(7);
+
+    expect(long.querySelector('.meta')!.textContent).toContain('💬 8');
+    expect(long.querySelector('.more')!.textContent).toBe(
+      'Show 3 more comments',
+    );
+    expect(long.querySelectorAll('details li')).toHaveLength(3);
+    expect(
+      doc.querySelector(long.querySelector('.to-top')!.getAttribute('href')!),
+    ).toBe(long.querySelector('.comments'));
+    expect(
+      [...long.querySelectorAll('.comments li')].map((li) => li.textContent),
+    ).toEqual(comments('2', 8).map(({ body }) => `@Bình ${body}`));
+  });
+
   it('fails instead of saving a book without its comments', async () => {
     db.posts = [post('1')];
     db.commentsError = new Error('offline');

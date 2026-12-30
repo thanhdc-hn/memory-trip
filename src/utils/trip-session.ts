@@ -1,5 +1,6 @@
 import { outboxDb } from '@/features/outbox/outbox-db';
 import { clearOfflineCache } from '@/lib/query-client';
+import { isTeamOutdated } from '@/lib/supabase';
 import { publicTeamService } from '@/services/public-team.service';
 import { IMAGE_CACHE_NAME, STORAGE_KEY } from '@/utils/constants';
 import { replaceFingerprintId } from '@/utils/identity';
@@ -55,6 +56,11 @@ export async function leaveTeam(
 
 /** Clears the team from this device only. */
 export async function forgetTeam(): Promise<void> {
+  // Another team was joined since this page was loaded. Keep that one.
+  if (isTeamOutdated()) {
+    window.location.assign('/');
+    return;
+  }
   const teamId = storage.get<string>(STORAGE_KEY.TEAM_ID);
   storage.remove(STORAGE_KEY.TEAM_ID);
   storage.remove(STORAGE_KEY.NICKNAME);

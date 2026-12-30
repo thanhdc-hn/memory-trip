@@ -25,7 +25,7 @@ const Home: FC = () => {
     const teamId = storage.get<string>(STORAGE_KEY.TEAM_ID);
     const nickname = storage.get<string>(STORAGE_KEY.NICKNAME);
     if (teamId && nickname) {
-      navigate(URL_PATH.TIMELINE);
+      navigate(URL_PATH.TIMELINE, { replace: true });
     } else {
       // storage.clear();
     }

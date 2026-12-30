@@ -98,3 +98,6 @@ flowchart LR
   chooses a new one (`password_pending`), nobody new can join. Members are never signed out.
 - **Offline**: seen posts are persisted by React Query, photos by the service worker,
   and new posts wait in the outbox (`src/features/outbox`) until they are sent.
+- **App updates**: the page always comes from the network, with a saved copy for offline or very slow
+  networks. The copy is written by `src/lib/app-version.ts` once all of its files are saved, never by
+  the service worker. The same file checks for a new version every minute and reloads when the user is idle.

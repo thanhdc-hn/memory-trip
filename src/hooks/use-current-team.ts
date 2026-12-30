@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { offlineQuery } from '@/lib/query-client';
+import { isTeamOutdated } from '@/lib/supabase';
 import { publicTeamService } from '@/services/public-team.service';
 import { STORAGE_KEY } from '@/utils/constants.ts';
 import { queryKeys } from '@/utils/query-keys';
@@ -15,21 +16,23 @@ export function useCurrentTeam() {
   const hasJoined =
     !!storage.get<string>(STORAGE_KEY.TEAM_ID) &&
     !!storage.get<string>(STORAGE_KEY.NICKNAME);
+  const [outdated] = useState(isTeamOutdated);
 
   const { data, isPending, isError, fetchStatus, refetch } = useQuery({
     ...offlineQuery,
     queryKey: queryKeys.currentTeam,
     queryFn: publicTeamService.getCurrentTeam,
-    enabled: hasJoined,
+    enabled: hasJoined && !outdated,
     // Picks up a closed trip or a new post limit when the app is reopened.
     refetchOnWindowFocus: true,
   });
 
   useEffect(() => {
     if (!hasJoined) navigate('/');
+    else if (outdated) window.location.reload();
     // The team was deleted.
     else if (data === null) void forgetTeam();
-  }, [hasJoined, data, navigate]);
+  }, [hasJoined, outdated, data, navigate]);
 
   const unavailable =
     !data && (isError || (isPending && fetchStatus === 'paused'));

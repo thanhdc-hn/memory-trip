@@ -63,6 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The settings and install buttons no longer cover the "Create Album" button on phones
 - App updates no longer reload the page while a memory is being written, sent or exported
 - Apps installed before this release pick up the new version by themselves instead of waiting for every tab to close
+- A new version shows the first time the app is opened after a deploy, instead of the old one first and a reload several seconds later. Offline, only the home page, the timeline and screens opened before are available
+- Going back in the browser after joining a team no longer signs the person out and deletes their unsent memories
 - Memories no longer repeat when new ones arrive while scrolling; hearts load in one request per page
 - Hearts use a random id instead of a browser fingerprint, which similar phones could share
 - Cancelling the theme or effect picker restores the previous choice

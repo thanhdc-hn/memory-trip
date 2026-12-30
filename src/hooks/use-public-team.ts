@@ -36,7 +36,7 @@ export function usePublicTeam(inviteCode: string | undefined) {
         const data = await publicTeamService.getTeamByInviteCode(inviteCode);
 
         if (data && (await isCurrentTeam(data.invite_code))) {
-          navigate(URL_PATH.TIMELINE);
+          navigate(URL_PATH.TIMELINE, { replace: true });
           return;
         }
 

@@ -33,16 +33,56 @@ export default defineConfig(({ command }) => {
       react(),
       tailwindcss(),
       VitePWA({
-        // main.tsx decides when an update may reload the page.
-        registerType: 'prompt',
-        includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+        // Registered in src/lib/app-version.ts, which also handles updates.
+        injectRegister: false,
+        includeManifestIcons: false,
         workbox: {
-          // Make sure the browser never keeps serving assets/caches from a
-          // previous deployment once a new service worker takes over.
-          cleanupOutdatedCaches: true,
+          // The app is not precached: that would show the old version first
+          // after every deploy.
+          globPatterns: [],
+          navigateFallback: null,
           clientsClaim: true,
           importScripts: ['sw-takeover.js'],
           runtimeCaching: [
+            {
+              // Always the latest page. The copy is for offline or very slow
+              // networks, and only app-version.ts writes it.
+              urlPattern: ({ request, url }) =>
+                request.mode === 'navigate' && !/\.\w+$/.test(url.pathname),
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'app-shell',
+                networkTimeoutSeconds: 3,
+                plugins: [
+                  {
+                    cacheKeyWillBeUsed: async () => '/index.html',
+                    cacheWillUpdate: async () => null,
+                  },
+                ],
+              },
+            },
+            {
+              urlPattern: ({ sameOrigin, url }) =>
+                sameOrigin && url.pathname.startsWith('/assets/'),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'app-assets',
+                // About two versions. No max age: file names are hashed.
+                expiration: { maxEntries: 80 },
+                plugins: [
+                  {
+                    // A host may answer a missing file with index.html.
+                    cacheWillUpdate: async ({ response }) =>
+                      response.status === 200 &&
+                      !response.headers
+                        .get('content-type')
+                        ?.includes('text/html')
+                        ? response
+                        : null,
+                  },
+                ],
+              },
+            },
             {
               // Photos already seen stay available offline.
               urlPattern: ({ url }) =>

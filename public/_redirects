@@ -1,1 +1,4 @@
-/*    /index.html   200
+# A tab from before a deploy may ask for a file that is gone. Without this it
+# would get index.html with status 200.
+/assets/*  /index.html  404
+/*  /index.html  200

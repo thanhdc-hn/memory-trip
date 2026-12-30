@@ -189,4 +189,5 @@ Dự án đã tích hợp Service Worker để hỗ trợ cài đặt ứng dụ
 
 - Bài và ảnh đã xem được lưu trên máy, mở lại được khi mất mạng.
 - Bài đăng lúc mất mạng nằm trong hàng đợi (`src/features/outbox`) và tự gửi khi có mạng, miễn là app đang mở.
-- Bản cập nhật chỉ được áp dụng khi không có việc dở dang như soạn bài hoặc xuất album (`src/lib/app-update.ts`).
+- Có mạng thì app luôn mở bản mới nhất. Bản lưu trên máy chỉ dùng khi mất mạng hoặc mạng quá chậm (trên 3 giây), gồm trang chủ, timeline và các màn hình đã mở.
+- Tab đang mở tự kiểm tra bản mới mỗi phút (`src/lib/app-version.ts`). Bản cập nhật chỉ được áp dụng khi không có việc dở dang như soạn bài hoặc xuất album (`src/lib/app-update.ts`).

@@ -27,6 +27,10 @@ export interface BookEntry {
   photo: BookPhoto | null;
 }
 
+/** Longer lists show the first few comments and fold the rest. */
+const MAX_UNFOLDED_COMMENTS = 7;
+const COMMENTS_BEFORE_FOLD = 5;
+
 const THEME_TOKENS = [
   '--primary',
   '--accent',
@@ -66,10 +70,21 @@ img { display: block; width: 100%; height: auto; border-radius: 2px; }
 .frame .note { margin: 2.5rem 1rem; font-size: 1.5rem; }
 .frame .missing { margin: 3rem 1rem; color: var(--frame-ink-muted); font-size: 1rem; }
 .meta { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 1rem .5rem 0; font-size: .9rem; }
-.comments { margin: .75rem 0 0; padding: .5rem 1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); list-style: none; font-size: .95rem; }
+.comments { margin: .75rem 0 0; padding: .5rem 1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); font-size: .95rem; }
+.comments ul { margin: 0; padding: 0; list-style: none; }
 .comments li { padding: .25rem 0; white-space: pre-wrap; }
+summary { padding: .5rem 0; color: var(--text-h); cursor: pointer; }
+/* A sticky summary would close the list but leave the reader memories further down. */
+.to-top { position: sticky; bottom: 0; display: block; padding: .5rem 0; background: var(--card); color: var(--text-h); text-align: center; }
+details[open] .more, details:not([open]) .less { display: none; }
 footer { margin-top: 4rem; text-align: center; font-size: .9rem; }
-@media print { .cover { min-height: 0; padding: 4rem 0; } }
+@media print { .cover { min-height: 0; padding: 4rem 0; } .to-top { display: none; } }
+@supports selector(::details-content) {
+  @media print {
+    details::details-content { content-visibility: visible; }
+    summary { display: none; }
+  }
+}
 `;
 
 const ESCAPES: Record<string, string> = {
@@ -148,6 +163,23 @@ export function renderBookDay(date: string): string {
   return `<h2>${escapeHtml(formatDay(date))}</h2>\n`;
 }
 
+function renderComments(postId: string, comments: PostComment[]): string {
+  if (comments.length === 0) return '';
+  const items = comments.map(
+    ({ author_name, body }) =>
+      `<li><b>@${escapeHtml(author_name)}</b> ${escapeHtml(body)}</li>`,
+  );
+  const shown =
+    items.length > MAX_UNFOLDED_COMMENTS ? COMMENTS_BEFORE_FOLD : items.length;
+  const folded = items.slice(shown);
+  const id = `comments-${escapeHtml(postId)}`;
+  const rest =
+    folded.length > 0
+      ? `<details><summary><span class="more">${t('moreComments', { count: folded.length })}</span><span class="less">${t('fewerComments')}</span></summary><ul>${folded.join('')}</ul><a class="to-top" href="#${id}">${t('firstComment')}</a></details>`
+      : '';
+  return `<div class="comments" id="${id}"><ul>${items.slice(0, shown).join('')}</ul>${rest}</div>`;
+}
+
 export function renderBookEntry({
   post,
   hearts,
@@ -172,21 +204,16 @@ export function renderBookEntry({
     dayjs(post.taken_at).format('HH:mm'),
     post.location && `📍 ${escapeHtml(post.location)}`,
     hearts > 0 && `❤️ ${hearts}`,
+    comments.length > 0 && `💬 ${comments.length}`,
   ]
     .filter(Boolean)
     .map((item) => `<span>${item}</span>`)
-    .join('');
-  const list = comments
-    .map(
-      ({ author_name, body }) =>
-        `<li><b>@${escapeHtml(author_name)}</b> ${escapeHtml(body)}</li>`,
-    )
     .join('');
 
   return `<article class="memory">
 <div class="frame" data-deco="${getFrameDecoration(post.id)}" style="transform: rotate(${rotation}deg)">${content}</div>
 <div class="meta">${meta}</div>
-${list && `<ul class="comments">${list}</ul>`}
+${renderComments(post.id, comments)}
 </article>
 `;
 }

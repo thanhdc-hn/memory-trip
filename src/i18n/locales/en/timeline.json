@@ -52,6 +52,10 @@
     "memories_one": "{{count}} memory",
     "memories_other": "{{count}} memories",
     "photoMissing": "This photo could not be downloaded",
+    "moreComments_one": "Show {{count}} more comment",
+    "moreComments_other": "Show {{count}} more comments",
+    "fewerComments": "Show fewer comments",
+    "firstComment": "↑ Back to the first comment",
     "savedOn": "Saved from Memory Trip on {{date}}"
   },
   "fab": {
